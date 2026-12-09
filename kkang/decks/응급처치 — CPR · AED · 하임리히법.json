@@ -847,7 +847,8 @@
     }
    ],
    "image": {
-    "src": "media/em-check.jpg"
+    "src": "media/cpr-check-response.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[1분] 시연.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 15장",
@@ -865,7 +866,8 @@
     }
    ],
    "image": {
-    "src": "media/em-call.jpg"
+    "src": "media/cpr-call-119-aed.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 16장",
@@ -886,7 +888,8 @@
     }
    ],
    "image": {
-    "src": "media/em-breath.jpg"
+    "src": "media/cpr-approach.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 17장",
@@ -907,7 +910,7 @@
     }
    ],
    "image": {
-    "src": "media/em-pos.jpg"
+    "src": "media/cpr-hands-chest.webp"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 18장",
@@ -928,7 +931,7 @@
     }
    ],
    "image": {
-    "src": "media/em-heel.jpg"
+    "src": "media/cpr-heel-two.webp"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 19장",
@@ -949,8 +952,8 @@
     }
    ],
    "image": {
-    "src": "media/em-ds.jpg",
-    "caption": "왼쪽 D라인 (X) · 오른쪽 S라인 (O)"
+    "src": "media/cpr-dline-sline.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[2분] 두 사진을 비교하며 설명.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 19 · 20장",
@@ -1013,7 +1016,7 @@
     }
    ],
    "image": {
-    "src": "media/em-adult.jpg"
+    "src": "media/cpr-position-steps.webp"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 21장",
@@ -1053,8 +1056,8 @@
     }
    ],
    "image": {
-    "src": "media/em-infant.jpg",
-    "caption": "두 손가락 압박법(2-finger) → 양손 감싼 두 엄지 압박법(2-thumb)"
+    "src": "media/cpr-infant-thumbs.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 23장",
@@ -1079,7 +1082,8 @@
     }
    ],
    "image": {
-    "src": "media/em-rescue.jpg"
+    "src": "media/cpr-rescue-breath.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 24장",
@@ -1125,8 +1129,9 @@
     }
    ],
    "image": {
-    "src": "media/em-recovery.jpg",
-    "caption": "회복자세 만드는 순서"
+    "src": "media/em-recovery-steps.webp",
+    "caption": "회복자세 만드는 순서",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[2분] 시연.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 27장",
@@ -1394,7 +1399,8 @@
     }
    ],
    "image": {
-    "src": "media/em-heim-caution.jpg"
+    "src": "media/heimlich-chest-thrust.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[1분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 39장",
