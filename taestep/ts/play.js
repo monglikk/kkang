@@ -1,0 +1,301 @@
+/* TAESTEP 발표 화면
+   play.html?deck=<이름>            발표
+   play.html?deck=<이름>&view=presenter   발표자 화면 (노트 · 다음 장 · 시계) — 발표 창과 서로 따라감
+   play.html?deck=<이름>&print=1    PDF 로 인쇄 */
+'use strict';
+(async () => {
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search); const id = q.get('deck') || '';
+  const ALONE = !!window.TS_DECK, EMBED = !!q.get('embed') && window.parent !== window; // 단독 HTML · 편집 화면 안에서 띄운 발표
+  const deck = window.TS_DECK || (id ? await TSStore.load(id) : null);
+  if (deck && deck.locked) { document.body.innerHTML = '<div class="empty-page"><h1>잠긴 폴더의 교안입니다</h1><p>내용이 암호화되어 있어 관리자만 열 수 있습니다.</p><p class="row" style="justify-content:center;gap:10px"><button class="btn pri" id="gIn">관리자로 들어가기</button><a class="btn ghost" href="./#slides">목록으로</a></p></div>'; document.getElementById('gIn').onclick = () => TSAccess.askLogin(() => location.reload()); return; }
+  if (!deck || !Array.isArray(deck.slides) || !deck.slides.length) { document.body.innerHTML = '<div class="empty-page"><h1>교안을 찾지 못했습니다</h1><p><a href="./#slides">목록으로 돌아가기</a></p></div>'; return; }
+  /* 보기 전용(게스트): 발표만. 잠근 폴더의 교안과 인쇄(PDF · 유인물)는 관리자만 */
+  if (!ALONE && typeof TSAccess !== 'undefined') { await TSAccess.ready; if (TSAccess.isGuest && (!TSAccess.guestCan(deck.folder) || q.get('print'))) { const why = TSAccess.isLocked(deck.folder) ? '잠긴 폴더의 교안입니다' : !TSAccess.guestCan(deck.folder) ? '게스트에게 공유되지 않은 교안입니다' : '인쇄 · PDF 내보내기는 관리자만 할 수 있습니다';
+    document.body.innerHTML = `<div class="empty-page"><h1>${why}</h1><p>지금은 보기 전용(게스트)입니다.</p><p class="row" style="justify-content:center;gap:10px"><button class="btn pri" id="gIn">관리자로 들어가기</button><a class="btn ghost" href="./#slides">목록으로</a></p></div>`; document.getElementById('gIn').onclick = () => TSAccess.askLogin(() => location.reload()); return; } }
+  document.title = deck.title + ' — TAESTEP';
+  /* 첫 화면의 '최근 연 교안' */
+  if (!ALONE && !EMBED && id) { try { const r = JSON.parse(localStorage.getItem('taestep:recent') || '[]').filter(x => x !== id); r.unshift(id); localStorage.setItem('taestep:recent', JSON.stringify(r.slice(0, 12))); } catch (e) { } }
+  const S = deck.slides, N = S.length;
+  const ch = 'BroadcastChannel' in window && !ALONE ? new BroadcastChannel('taestep:' + id) : null;
+  const back = () => { if (ALONE) return; if (EMBED) return parent.postMessage({ type: 'taestep-play-close', slide: cur + 1 }, location.origin); location.href = q.get('from') === 'studio' ? `studio.html?deck=${encodeURIComponent(id)}${location.hash}` : './#slides'; };
+  let cur = -1, step = 0;
+
+  /* ---------- PDF 인쇄 ---------- */
+  if (q.get('print')) {
+    const notes = q.get('print') === 'notes'; document.body.className = notes ? 'ts-handout' : 'ts-print'; document.body.innerHTML = '';
+    const st = document.createElement('style'); st.textContent = notes ? '@page { size: A4 portrait; margin: 0; }' : '@page { size: 1920px 1080px; margin: 0; }'; document.head.appendChild(st);
+    const P = S.map((s, i) => ({ s, i })).filter(o => !o.s.hidden); // 숨긴 장은 인쇄하지 않는다
+    if (notes) P.forEach(({ s, i }) => { const pg = document.createElement('section'); pg.className = 'ho-page'; pg.innerHTML = `<header><b>${TS.E(deck.title || '')}</b><span>${i + 1} / ${N}${s.time ? ' · ' + TS.E(s.time) : ''}</span></header><div class="ho-pic"></div><h4>발표 노트</h4><div class="ho-notes">${TS.E(s.notes || '(노트 없음)')}</div>`; document.body.appendChild(pg); const h = pg.querySelector('.ho-pic'); const el = TS.slideEl(deck, s, i, N); h.appendChild(el); TS.fit(el); el.style.zoom = h.clientWidth / 1920; });
+    else P.forEach(({ s, i }) => { const el = TS.slideEl(deck, s, i, N); document.body.appendChild(el); TS.fit(el); });
+    const imgs = [...new Set(S.flatMap(s => [s.bg && s.bg.src, s.image && s.image.src]).filter(x => x && !TS.isVideo(x)))];
+    await Promise.all(imgs.map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    setTimeout(() => window.print(), 400); return;
+  }
+
+  /* ---------- 발표자 화면 ---------- */
+  if (q.get('view') === 'presenter') {
+    document.body.className = 'presenter';
+    document.body.innerHTML = `<div class="pv"><div class="pv-top"><b>${TS.E(deck.title)}</b><span id="pvPage"></span><span class="sp"></span><span id="pvTimer" title="누르면 0으로">00:00</span><span id="pvClock"></span></div>
+      <div class="pv-main"><div class="pv-cur"><div id="pvCur"></div></div><div class="pv-side"><div class="pv-label">다음 장</div><div id="pvNext"></div><div class="pv-label">발표 노트</div><div id="pvNotes"></div></div></div>
+      <div class="pv-bar"><button id="pvPrev">◀ 이전</button><button id="pvNextBtn" class="pri">다음 ▶</button></div></div>`;
+    let t0 = 0;
+    const draw = (cur, step) => {
+      TS.thumb(deck, S[cur], cur, N, $('pvCur'));
+      if (cur + 1 < N) TS.thumb(deck, S[cur + 1], cur + 1, N, $('pvNext')); else $('pvNext').innerHTML = '<div class="pv-end">마지막 장입니다</div>';
+      $('pvNotes').textContent = S[cur].notes || '(노트 없음)'; $('pvPage').textContent = `${cur + 1} / ${N}` + (step ? ` · ${step}번째 클릭` : '');
+    };
+    draw(0, 0);
+    if (ch) { ch.onmessage = e => { const m = e.data || {}; if (m.type === 'state') { if (!t0 && (m.cur || m.step)) t0 = Date.now(); draw(m.cur, m.step); } }; ch.postMessage({ type: 'hello' }); }
+    const cmd = c => { if (!t0) t0 = Date.now(); if (ch) ch.postMessage({ type: 'cmd', cmd: c }); };
+    $('pvPrev').onclick = () => cmd('prev'); $('pvNextBtn').onclick = () => cmd('next'); $('pvTimer').onclick = () => { t0 = Date.now(); };
+    addEventListener('keydown', e => { if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); cmd('next'); } else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); cmd('prev'); } });
+    setInterval(() => { const d = new Date(); $('pvClock').textContent = d.toTimeString().slice(0, 5); const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; $('pvTimer').textContent = TS.pad(Math.floor(s / 60)) + ':' + TS.pad(s % 60); }, 500);
+    return;
+  }
+
+  /* ---------- 발표 ---------- */
+  const stage = $('stage'), wrap = $('wrap');
+  if (q.get('motion') === '0') stage.classList.add('no-motion');
+  const els = S.map((s, i) => { const el = TS.slideEl(deck, s, i, N); stage.appendChild(el); return el; });
+  const fitAll = () => els.forEach(TS.fit);
+  fitAll(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  const scale = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
+  scale(); addEventListener('resize', scale);
+
+  /* 장마다 머문 시간(끝 화면에서 쓴다). 창을 가려 두면 멈춘다 */
+  const TM = new Array(N).fill(0), VS = new Array(N).fill(0); let t0 = Date.now(), ended = false, endEl = null, qa0 = 0, qaSum = 0, qaT = 0, runAt = new Date().toISOString();
+  const tick = () => { const now = Date.now(); if (cur >= 0 && t0 && !ended) TM[cur] += Math.min(now - t0, 36e5); t0 = document.hidden ? 0 : now; };
+  document.addEventListener('visibilitychange', tick);
+  const tell = () => { if (ch) ch.postMessage({ type: 'state', cur, step }); };
+  /* 장 넘김: 앞으로 갈 때는 들어오는 장의 효과, 뒤로 갈 때는 방금 있던 장의 효과를 거꾸로 */
+  function show(n, fromBack) {
+    if (ended) endClose();
+    n = Math.max(0, Math.min(N - 1, n)); if (n === cur) return; tick(); VS[n]++;
+    const old = els[cur], el = els[n]; const still = stage.classList.contains('no-motion');
+    const tr = !old || still ? 'none' : TS.trOf(deck, fromBack ? S[cur] : S[n]);
+    if (old) { old.classList.remove('is-active', 'morphing'); old.dataset.leave = tr; old.classList.toggle('back', !!fromBack); old.classList.add('is-leaving'); clearTimeout(old._lt); old._lt = setTimeout(() => old.classList.remove('is-leaving'), 920); old.querySelectorAll('.ts-bg video, video.ts-vid').forEach(v => v.pause()); }
+    el.classList.remove('is-leaving'); clearTimeout(el._lt); el.dataset.tr = tr; el.classList.toggle('back', !!fromBack);
+    const c = TS.live(el); c.reset(!!fromBack); cur = n; step = c.step;
+    const mo = tr === 'morph' && old ? TS.morph(old, el) : null; // 같은 요소의 자리를 재 둔다 (장을 바꾸기 전에)
+    el.classList.toggle('morphing', !!mo); void el.offsetWidth; el.classList.add('is-active'); if (mo) mo.run();
+    el.querySelectorAll('.ts-bg video, video.ts-vid').forEach(v => { try { v.currentTime = 0; const pl = v.play(); if (pl && pl.catch) pl.catch(() => { }); } catch (e) { } });
+    embeds(old, false); embeds(el, true);
+    armAuto(n, el);
+    setTimeout(() => { if (cur === n) TS.countUp(fromBack ? el : { querySelectorAll: q2 => [...el.querySelectorAll(q2)].filter(x => !x.closest('[data-step]')) }); }, 450);
+    $('pgNow').textContent = n + 1; $('notesText').textContent = S[n].notes || '(노트 없음)';
+    try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { }
+    if (EMBED) parent.postMessage({ type: 'taestep-play-slide', slide: n + 1 }, location.origin);
+    tell();
+  }
+  /* 영상 · 웹: 장이 열리면 자동 재생으로 정한 것을 틀고, 나머지는 누르면 튼다. 장을 떠나면 멈추고 걷어 낸다 */
+  const elOf = (slideIdx, id) => ((S[slideIdx] || {}).els || []).find(x => x.id === id);
+  function mount(box, autoplay) { const host = box.closest('.ts-el'); if (!host || box.querySelector('video, iframe')) return; const e = elOf(+host.closest('.ts-slide').dataset.index, host.dataset.el); if (!e) return; const pl = TS.embedPlayer(e, autoplay); if (!pl) return; if (pl.tagName === 'VIDEO' && !ALONE && typeof TSAccess !== 'undefined' && TSAccess.isGuest) { pl.setAttribute('controlslist', 'nodownload noremoteplayback'); pl.disablePictureInPicture = true; } /* 게스트: 영상 내려받기 단추를 감춘다 */ box.appendChild(pl); const ph = box.querySelector('.ts-embed-ph'); if (ph) ph.hidden = true; }
+  function embeds(el, on) { if (!el) return; el.querySelectorAll('.ts-embed').forEach(box => { if (on) { const host = box.closest('.ts-el'); const e = elOf(+el.dataset.index, host.dataset.el); if (e && e.autoplay && !stage.classList.contains('no-motion')) mount(box, true); } else { box.querySelectorAll('video, iframe').forEach(x => { try { if (x.pause) x.pause(); } catch (err) { } x.remove(); }); const ph = box.querySelector('.ts-embed-ph'); if (ph) ph.hidden = false; } }); }
+  /* 링크: slide:<장 id> · next · prev · first · last · url:<주소> */
+  function follow(l) { if (l.startsWith('slide:')) { const i = S.findIndex(s => s.id === l.slice(6)); if (i >= 0) show(i); return; } if (l === 'next') return next(); if (l === 'prev') return prev(); if (l === 'first') return show(0); if (l === 'last') return show(N - 1); const u = l.replace(/^url:/, ''); if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener'); }
+  addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'IFRAME') { a.blur(); window.focus(); } }, 0)); // 영상을 누른 뒤에도 키보드 · 리모컨이 발표를 넘기게
+  /* 숨긴 장은 넘길 때 건너뛴다 (번호를 눌러 직접 갈 수는 있음) */
+  /* 교안의 loop = 마지막 장 다음은 첫 장(끝없이 반복) */
+  const seek = (from, d) => { let n = from + d, k = 0; while (k++ <= N) { if (deck.loop) n = (n + N) % N; if (n < 0 || n >= N) return -1; if (!S[n].hidden) return n; n += d; } return -1; };
+  /* 자동 넘김: 장의 auto = 초(그 시간이 지나면 다음 장) · "video"(자동 재생 영상이 끝나면 다음 장). 손으로 넘기면 새 장 기준으로 다시 잰다 */
+  let autoT = 0;
+  /* 음량(이 기기에 기억): v = 0~1, off = 음소거 */
+  const vol = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('taestep:vol') || '{}') || {}; } catch (e) { } return { v: typeof o.v === 'number' ? Math.max(0, Math.min(1, o.v)) : 1, off: !!o.off }; })();
+  /* 배경 음악: 교안의 music = { src, vol } — 장이 넘어가도 끊기지 않고 반복. 소리 있는 자동 재생이 막히면 첫 클릭 · 키에 시작, M 키로 끄고 켬. 음악이 있으면 자동 넘김 영상은 소리 없이 */
+  const music = deck.music && deck.music.src && !EMBED ? new Audio(deck.music.src) : null; let musicOff = vol.off || vol.v <= 0, musicCtl = null;
+  if (music) {
+    const VOL = Math.min(1, +deck.music.vol || 0.8); let fadeT = 0; music.loop = true; music.volume = 0;
+    const fade = (to, sec, done) => { clearInterval(fadeT); const from = music.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); music.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(fadeT); if (done) done(); } }, 50); };
+    const go = () => { if (music.paused && !musicOff) music.play().then(() => fade(VOL * vol.v, 3)).catch(() => { }); };
+    go(); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true));
+    musicCtl = { apply(v, off) { musicOff = off || v <= 0; if (musicOff) fade(0, .5, () => music.pause()); else if (music.paused) music.play().then(() => fade(VOL * v, .6)).catch(() => { }); else fade(VOL * v, .3); }, target: () => VOL * vol.v };
+  }
+  function armAuto(n, el) {
+    clearTimeout(autoT); const a = S[n].auto; if (!a || stage.classList.contains('no-motion')) return;
+    const go = () => { if (cur !== n) return; const m = seek(n, 1); if (m >= 0 && m !== n) show(m); };
+    if (a === 'video') {
+      const v = el.querySelector('.ts-embed video'); if (!v) { autoT = setTimeout(go, 15000); return; }
+      v.loop = false; v.controls = false; v.onended = go;
+      if (music) v.muted = true;
+      const p = v.play && v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => { autoT = setTimeout(go, 15000); }); }); // 소리 있는 자동 재생을 막는 브라우저는 소리 없이
+      return;
+    }
+    const sec = +a; if (sec > 0) autoT = setTimeout(go, sec * 1000);
+  }
+  function next() { if (ended) return; const c = TS.live(els[cur]); if (c.next()) { step = c.step; tell(); } else { const n = seek(cur, 1); if (n >= 0) show(n); else endOpen(); } }
+  function prev() { if (ended) return endClose(); const c = TS.live(els[cur]); if (c.prev()) { step = c.step; tell(); } else { const n = seek(cur, -1); if (n >= 0) show(n, true); } }
+  $('pgAll').textContent = N;
+  show(Math.max(1, parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+  /* 도구 · 목록 · 노트 */
+  const full = () => { const d = document, el = d.documentElement; try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else if (el.requestFullscreen) el.requestFullscreen().catch(() => { }); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); else alert('이 기기의 브라우저는 전체 화면을 지원하지 않습니다.\n아이폰은 공유 → "홈 화면에 추가"로 앱처럼 열면 주소창 없이 볼 수 있습니다.'); } catch (e) { } };
+  const overview = on => {
+    const o = $('overview'); const want = on == null ? o.hidden : on; o.hidden = !want; if (!want) return;
+    if (!o.dataset.ready) { o.dataset.ready = '1'; S.forEach((s, i) => { if (s.section) { const h = document.createElement('div'); h.className = 'ov-sec'; h.textContent = s.section; o.querySelector('.ov-grid').appendChild(h); } const b = document.createElement('button'); b.className = 'ov-item'; b.innerHTML = `<div class="ov-pic"></div><span>${i + 1}${s.hidden ? ' · 숨김' : ''}</span>`; if (s.hidden) b.classList.add('hid'); b.onclick = () => { overview(false); show(i); }; o.querySelector('.ov-grid').appendChild(b); TS.thumb(deck, s, i, N, b.firstChild); }); }
+    o.querySelectorAll('.ov-item').forEach((b, i) => b.classList.toggle('cur', i === cur));
+    const c = o.querySelector('.ov-item.cur'); if (c) c.scrollIntoView({ block: 'center' });
+  };
+  const notes = () => { $('notes').hidden = !$('notes').hidden; };
+  const presenter = () => window.open(`play.html?deck=${encodeURIComponent(id)}&view=presenter`, 'taestep-presenter', 'width=1100,height=720');
+  /* 모드 스위치: 발표 화면에서는 그 자리에서 바뀐다(잠긴 폴더의 교안이면 게스트로 바꿀 때 다시 연다) */
+  let toastT = 0; const toast = t => { let o = document.getElementById('toast'); if (!o) { o = document.createElement('div'); o.id = 'toast'; o.className = 'toast'; document.body.appendChild(o); } o.textContent = t; o.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { o.hidden = true; }, 2600); };
+  if (!ALONE && !EMBED && typeof TSAccess !== 'undefined') { const paint = TSAccess.modeSwitch($('modeSw'), { cls: 'dark', say: t => toast(t), changed: () => { if (TSAccess.isGuest && !TSAccess.guestCan(deck.folder)) return location.reload(); toast(TSAccess.isGuest ? '게스트(보기 전용)로 바꿨습니다' : '관리자로 바꿨습니다'); } }); TSAccess.ready.then(() => { paint(); $('modeSep').hidden = $('modeSw').hidden; }); }
+  $('btPrev').onclick = prev; $('btNext').onclick = next; $('btGrid').onclick = () => overview(); $('btNotes').onclick = notes; $('btPres').onclick = presenter; $('btFull').onclick = full; $('btExit').onclick = back;
+  $('ovClose').onclick = () => overview(false);
+  if (ch) ch.onmessage = e => { const m = e.data || {}; if (m.type === 'hello') tell(); else if (m.type === 'cmd') { if (m.cmd === 'next') next(); else if (m.cmd === 'prev') prev(); } };
+
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (!$('overview').hidden) { if (k === 'Escape' || k === 'g' || k === 'G') overview(false); return; }
+    if (/^\d$/.test(k)) { typed += k; return; }
+    if (k === 'Enter' && typed) { show(parseInt(typed, 10) - 1); typed = ''; return; }
+    typed = '';
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (ended && (k === 'h' || k === 'H')) endAct('hide');
+    else if (k === 'Home') show(0); else if (k === 'End') show(N - 1);
+    else if (k === 'f' || k === 'F') full(); else if (k === 'g' || k === 'G') overview(); else if (k === 'n' || k === 'N') notes();
+    else if (k === 'p' || k === 'P') presenter(); else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('blackout');
+    else if (k === 'Escape' && ended) endClose();
+    else if (k === 'Escape') { if (!$('notes').hidden) notes(); else if (!document.fullscreenElement || EMBED) back(); }
+  });
+  /* ---------- 메뉴 막대: 기본은 숨김 ----------
+     장을 넘기는 동작으로는 뜨지 않는다. 꺼내는 길: 아래 손잡이 누르기 · 아래 가장자리에서 밀어 올리기 · 길게 누르기(터치), 마우스를 맨 아래로(PC).
+     3초쯤 쓰지 않으면 사라지고, 떠 있을 때 슬라이드를 누르면 (장은 넘기지 않고) 닫힌다. */
+  const B = document.body, bar = $('bar'), LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const mk = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html) d.innerHTML = html; return d; };
+  const grip = mk('button', 'play-grip'); grip.type = 'button'; grip.title = '메뉴'; grip.setAttribute('aria-label', '메뉴 열기'); grip.innerHTML = '<i></i>'; B.appendChild(grip);
+  const corner = mk('div', 'play-pg'); B.appendChild(corner);
+  let barT = 0, hold = false; const barOn = () => B.classList.contains('bar-on');
+  const hideBar = () => { clearTimeout(barT); B.classList.remove('bar-on'); pop.hidden = true; };
+  const showBar = () => { B.classList.add('bar-on'); clearTimeout(barT); barT = setTimeout(() => { if (hold || !pop.hidden && pop.matches(':hover')) return showBar(); hideBar(); }, 3200); };
+  bar.addEventListener('pointerenter', () => { hold = true; }); bar.addEventListener('pointerleave', () => { hold = false; if (barOn()) showBar(); });
+  bar.addEventListener('click', () => { if (barOn()) showBar(); }, true);
+  grip.addEventListener('click', e => { e.stopPropagation(); barOn() ? hideBar() : showBar(); });
+  grip.addEventListener('touchend', e => { e.preventDefault(); showBar(); }); // 손잡이는 눌러도 · 그 위에서 밀어 올려도 열린다
+  addEventListener('mousemove', e => { if (e.clientY > innerHeight - 64) showBar(); }); // PC: 마우스를 맨 아래로
+  /* 쪽 번호(구석) — 켜고 끄기는 막대의 [쪽 번호] */
+  const btPg = mk('button', '', '쪽<span> 번호</span>'); btPg.id = 'btPg'; btPg.title = '구석의 쪽 번호 보이기 · 감추기'; const pgSet = on => { B.classList.toggle('pg-off', !on); btPg.classList.toggle('on', on); LSS('taestep:pg', on ? '1' : '0'); };
+  btPg.onclick = () => pgSet(B.classList.contains('pg-off')); pgSet(LS('taestep:pg') !== '0');
+  new MutationObserver(() => { corner.textContent = $('pgNow').textContent + ' / ' + $('pgAll').textContent; }).observe($('pgNow'), { childList: true, characterData: true, subtree: true }); corner.textContent = $('pgNow').textContent + ' / ' + $('pgAll').textContent;
+  /* ---------- 소리: 누르면 음량 막대가 펼쳐진다(음소거는 따로) ---------- */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const SPK = n => `<svg class="hi" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/>${n === 0 ? '<path d="m16 9.5 5 5M21 9.5l-5 5"/>' : n === 1 ? '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>' : '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'}</svg>`;
+  const btVol = mk('button', 'play-vol'); btVol.id = 'btVol'; btVol.title = '소리 (＋ · － 음량, M 음소거)';
+  const pop = mk('div', 'play-volpop', `<div class="pv-row"><button type="button" id="vMute" title="음소거 (M)"></button><input type="range" id="vRange" min="0" max="100" step="1" aria-label="음량"><b id="vNum" class="pv-num"></b></div><p id="vWhat"></p>`); pop.hidden = true; B.appendChild(pop);
+  const anchor = $('btFull') || $('btExit'); if (anchor) { bar.insertBefore(btVol, anchor); bar.insertBefore(btPg, anchor); } else { bar.appendChild(btVol); bar.appendChild(btPg); }
+  const level = () => vol.off || vol.v <= 0 ? 0 : vol.v < .5 ? 1 : 2;
+  const vids = () => [...stage.querySelectorAll('.ts-slide.is-active video')], frames = () => stage.querySelectorAll('.ts-slide.is-active .ts-embed iframe').length;
+  function applyVol() { // 배경 음악 + 지금 장의 영상. 일부러 소리를 끈 영상(교안 설정 · 음악과 겹치는 자동 영상)은 그대로 둔다
+    if (musicCtl) musicCtl.apply(vol.v, vol.off);
+    vids().forEach(v => { if (!v.dataset.vi) { v.dataset.vi = '1'; v.dataset.dm = v.muted ? '1' : ''; } try { v.volume = vol.v; } catch (e) { } v.muted = v.dataset.dm === '1' || vol.off || vol.v <= 0; });
+  }
+  function paintVol() {
+    const n = level(); btVol.innerHTML = SPK(n) + '<span>소리</span>'; pop.querySelector('#vMute').innerHTML = SPK(n) + `<span>${vol.off ? '음소거 풀기' : '음소거'}</span>`; pop.querySelector('#vMute').classList.toggle('on', vol.off);
+    const r = pop.querySelector('#vRange'); r.value = Math.round(vol.v * 100); r.style.setProperty('--p', Math.round(vol.v * 100) + '%'); pop.querySelector('#vNum').textContent = vol.off ? '꺼짐' : Math.round(vol.v * 100) + '%';
+    const live = vids().filter(v => v.dataset.dm !== '1').length, what = [music ? '배경 음악' : '', live ? '이 장의 영상' : ''].filter(Boolean);
+    pop.querySelector('#vWhat').innerHTML = (what.length ? '조절 대상: <b>' + what.join(' · ') + '</b>' : '지금 장에는 소리 나는 것이 없습니다. 정해 둔 음량은 다음 영상 · 음악에 쓰입니다.') + (frames() ? '<br>유튜브 등 바깥 영상은 영상 안의 소리 단추로 조절합니다.' : '') + (IOS ? '<br>아이폰 · 아이패드는 브라우저가 음량 변경을 막습니다. 크기는 기기 옆 버튼으로, 음소거는 여기서 됩니다.' : '');
+  }
+  const setVol = (v, off, quiet) => { vol.v = Math.max(0, Math.min(1, v)); vol.off = !!off; LSS('taestep:vol', JSON.stringify(vol)); applyVol(); paintVol(); if (!quiet && pop.hidden) tipSay(vol.off ? '소리 꺼짐' : '소리 ' + Math.round(vol.v * 100) + '%'); };
+  const tip = mk('div', 'play-tip'); B.appendChild(tip); let tipT = 0; const tipSay = t => { tip.textContent = t; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 1400); };
+  btVol.onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; if (!pop.hidden) { tip.classList.remove('on'); paintVol(); const r = btVol.getBoundingClientRect(), w = Math.min(320, innerWidth - 16); pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; pop.style.bottom = (innerHeight - r.top + 12) + 'px'; } };
+  pop.addEventListener('pointerdown', e => { e.stopPropagation(); hold = true; }); pop.addEventListener('click', e => e.stopPropagation()); addEventListener('pointerup', () => { if (hold && !bar.matches(':hover')) { hold = false; if (barOn()) showBar(); } });
+  pop.querySelector('#vRange').addEventListener('input', e => { setVol(+e.target.value / 100, false, true); showBar(); });
+  pop.querySelector('#vMute').onclick = () => { setVol(vol.v <= 0 ? .5 : vol.v, !vol.off); showBar(); };
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest && e.target.closest('input, textarea, #accModal')) return; const k = e.key;
+    if (k === '-' || k === '_' || k === '+' || k === '=') setVol(vol.v + (k === '-' || k === '_' ? -.1 : .1), false);
+    else if (k === 'm' || k === 'M') setVol(vol.v <= 0 ? .5 : vol.v, !vol.off); });
+  new MutationObserver(() => { applyVol(); if (!pop.hidden) paintVol(); }).observe(stage, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); // 장이 바뀌거나 영상이 올라올 때
+  applyVol(); paintVol();
+  /* ---------- 발표 시간 재기 · 끝 화면 ----------
+     장마다 머문 시간을 잰다(창을 가려 두면 멈춘다). 마지막 장에서 한 번 더 넘기면 끝 화면이 뜬다:
+     발표 시간 · 목표와의 차이 · 장별 막대 · 오래 머문 장 · 구간별 시간 · 지난 발표와 견주기 · 질의응답 시계. 기록은 이 브라우저에만 남는다. */
+  const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : String(Math.floor(s / 60)).padStart(2, '0')) + ':' + String(s % 60).padStart(2, '0'); };
+  const planOf = s => { const t = String(s.time || ''); const m = /(\d+(?:\.\d+)?)\s*분/.exec(t), c = /(\d+)\s*초/.exec(t); return ((m ? +m[1] * 60 : 0) + (c ? +c[1] : 0)) * 1000; };
+  const nameOf = i => { const s = S[i]; let t = String(s.title || '').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim(); if (!t) { const w = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT), a = []; let k = 0; while (w.nextNode() && k < 60) { const x = w.currentNode.nodeValue.trim(); if (x && !w.currentNode.parentNode.closest('style, script')) { a.push(x); k += x.length; } } t = a.join(' ').replace(/\s+/g, ' '); } return t.length > 30 ? t.slice(0, 30) + '…' : t; };
+  const RUNKEY = 'taestep:runs:' + (id || deck.title || '');
+  function endOpen() {
+    if (ended) return; tick(); ended = true; clearTimeout(autoT);
+    const el0 = els[cur]; if (el0) el0.querySelectorAll('video').forEach(v => v.pause());
+    const total = TM.reduce((a, b) => a + b, 0), live = S.map((s, i) => i).filter(i => !S[i].hidden), seen = live.filter(i => VS[i] > 0).length, goal = (+deck.minutes || 0) * 60000;
+    const top = live.filter(i => TM[i] >= 1000).sort((a, b) => TM[b] - TM[a]).slice(0, 3), max = Math.max(1000, ...TM);
+    /* 구간: 장에 적어 둔 구간 이름(section)으로 묶는다 */
+    const secs = []; let sc = null; S.forEach((s, i) => { if (s.section || !sc) { sc = { name: s.section || '도입', t: 0, plan: 0, from: i }; secs.push(sc); } sc.t += TM[i]; sc.plan += planOf(s); sc.to = i; });
+    const hasSec = S.some(s => s.section) && secs.length > 1, secMax = Math.max(1, ...secs.map(x => Math.max(x.t, x.plan)));
+    const plan = S.reduce((a, s) => a + planOf(s), 0);
+    /* 지난 발표와 견주기 (이 브라우저에 남은 기록) */
+    let runs = []; try { runs = JSON.parse(localStorage.getItem(RUNKEY) || '[]'); } catch (e) { } runs = runs.filter(r => r && r.at !== runAt); const last = runs[0];
+    if (!EMBED && total >= 5000) { try { localStorage.setItem(RUNKEY, JSON.stringify([{ at: runAt, total, seen, n: live.length }, ...runs].slice(0, 8))); } catch (e) { } }
+    const diff = goal ? total - goal : 0, near = goal && Math.abs(diff) <= Math.max(30000, goal * .03);
+    const tile = (k, v, s, c) => `<div class="pe-tile${c ? ' ' + c : ''}"><small>${k}</small><b>${v}</b><span>${s || ''}</span></div>`;
+    const day = a => { const d = new Date(a); return isNaN(d) ? '' : `${d.getMonth() + 1}. ${d.getDate()}.`; };
+    if (!endEl) { endEl = document.createElement('div'); endEl.id = 'endScr'; endEl.className = 'pe'; document.body.appendChild(endEl); }
+    const hide = LS('taestep:endstats') === '0';
+    endEl.innerHTML = `<div class="pe-in${hide ? ' quiet' : ''}">
+      <p class="pe-k">발표를 마쳤습니다</p><h1>감사합니다</h1><p class="pe-t">${TS.E(deck.title || '')}</p>
+      <button type="button" class="pe-qa" id="peQa"><i></i><span>질문 · 의견을 받겠습니다</span><b id="peQaT"></b></button>
+      <div class="pe-stats">
+        <div class="pe-tiles">
+          ${tile('발표 시간', mmss(total), goal ? '목표 ' + deck.minutes + '분' : '창을 가린 시간은 빼고 잽니다', 'big')}
+          ${goal ? tile('목표와의 차이', near ? '딱 맞음' : (diff > 0 ? '+' : '−') + mmss(Math.abs(diff)), near ? '목표 시간 안팎' : diff > 0 ? '목표보다 길었습니다' : '목표보다 짧았습니다', near ? 'ok' : diff > 0 ? 'over' : 'under') : plan ? tile('계획(장에 적은 시간)', mmss(plan), total > plan ? '계획보다 +' + mmss(total - plan) : '계획보다 −' + mmss(plan - total), total > plan * 1.03 ? 'over' : 'ok') : ''}
+          ${tile('넘긴 장', `${seen}<em> / ${live.length}장</em>`, seen < live.length ? `${live.length - seen}장은 건너뛰었습니다` : '모든 장을 다뤘습니다', seen < live.length ? 'under' : 'ok')}
+          ${tile('장당 평균', mmss(total / Math.max(1, seen)), top.length ? `가장 긴 장 ${top[0] + 1}장 · ${mmss(TM[top[0]])}` : '')}
+        </div>
+        <div class="pe-cols">
+        <div class="pe-chart"><div class="pe-h"><b>장별로 머문 시간</b><span id="peTip">막대에 마우스를 올리거나 누르면 그 장이 나옵니다</span></div>
+          <div class="pe-bars">${S.map((s, i) => `<button type="button" class="pe-bar${top.includes(i) ? ' top' : ''}${VS[i] ? '' : ' no'}${s.hidden ? ' hid' : ''}${s.section && i ? ' sec' : ''}" data-i="${i}" style="--h:${Math.max(VS[i] ? 3 : 0, Math.round(TM[i] / max * 100))}%;--d:${Math.min(900, i * Math.max(4, Math.round(700 / N)))}ms" aria-label="${i + 1}장 ${mmss(TM[i])}"><i></i></button>`).join('')}</div>
+          <div class="pe-ax"><span>1장</span><span>${Math.ceil(N / 2)}장</span><span>${N}장</span></div></div>
+          <div class="pe-box"><div class="pe-h"><b>오래 머문 장</b></div>${top.length ? top.map((i, r) => `<button type="button" class="pe-row" data-i="${i}"><em>${r + 1}</em><span><b>${i + 1}장</b> ${TS.E(nameOf(i))}</span><u>${mmss(TM[i])}</u></button>`).join('') : '<p class="pe-none">아직 잰 시간이 없습니다</p>'}</div>
+          <div class="pe-box"><div class="pe-h"><b>${hasSec ? '구간별 시간' : '지난 발표와 견주기'}</b>${hasSec && secs.some(x => x.plan) ? '<span>실제 / 계획</span>' : ''}</div>
+          ${hasSec ? secs.slice(0, 6).map(x => `<button type="button" class="pe-row sec" data-i="${x.from}"><span><b>${TS.E(x.name.length > 16 ? x.name.slice(0, 16) + '…' : x.name)}</b><i style="--w:${Math.round(x.t / secMax * 100)}%"></i></span><u>${mmss(x.t)}${x.plan ? `<small> / ${mmss(x.plan)}</small>` : ''}</u></button>`).join('') + (secs.length > 6 ? `<p class="pe-none">… 구간 ${secs.length - 6}개 더 (기록 복사에 모두 들어갑니다)</p>` : '')
+            : last ? `<p class="pe-cmp"><b>${total >= last.total ? '+' : '−'}${mmss(Math.abs(total - last.total))}</b><span>지난 발표(${day(last.at)}) ${mmss(last.total)} · 넘긴 장 ${last.seen}/${last.n}</span></p>` : '<p class="pe-none">이 기기에서 한 첫 발표입니다. 다음부터 지난 발표와 견줘 드립니다.</p>'}</div>
+        </div>
+        ${hasSec && last ? `<p class="pe-last">지난 발표(${day(last.at)}) ${mmss(last.total)} → 이번 <b>${total >= last.total ? '+' : '−'}${mmss(Math.abs(total - last.total))}</b></p>` : ''}
+      </div>
+      <div class="pe-btns"><button type="button" data-e="last">◀ 마지막 장으로</button><button type="button" data-e="first">처음부터 다시</button><button type="button" data-e="grid">전체 장</button><button type="button" data-e="copy">기록 복사</button><button type="button" data-e="hide">${hide ? '기록 보이기' : '기록 숨기기'}</button>${ALONE ? '' : '<button type="button" class="pri" data-e="exit">발표 끝내기</button>'}</div>
+      <p class="pe-foot">기록은 이 브라우저에만 남습니다 · ← 를 누르면 마지막 장으로 돌아갑니다 · H 기록 숨기기</p></div>`;
+    endEl._sum = () => [`[발표 기록] ${deck.title || ''}`, `일시: ${new Date(runAt).toLocaleString('ko-KR')}`, `발표 시간: ${mmss(total)}${goal ? ` (목표 ${deck.minutes}분, ${near ? '목표 안팎' : (diff > 0 ? '+' : '−') + mmss(Math.abs(diff))})` : ''}`, `넘긴 장: ${seen} / ${live.length}장 · 장당 평균 ${mmss(total / Math.max(1, seen))}`, top.length ? '오래 머문 장: ' + top.map(i => `${i + 1}장 ${mmss(TM[i])}`).join(' · ') : '', hasSec ? '구간별: ' + secs.map(x => `${x.name} ${mmss(x.t)}`).join(' · ') : '', qaSum || qa0 ? `질의응답: ${mmss(qaSum + (qa0 ? Date.now() - qa0 : 0))}` : '', '', '장별 시간', ...live.map(i => `${i + 1}장\t${mmss(TM[i])}\t${nameOf(i)}`)].filter((x, k) => x || k === 7).join('\n');
+    endEl.hidden = false; requestAnimationFrame(() => endEl.classList.add('on')); B.classList.add('ended'); qaPaint(); tell();
+  }
+  function endClose() { if (!ended) return; ended = false; if (endEl) { endEl.classList.remove('on'); endEl.hidden = true; } B.classList.remove('ended'); t0 = Date.now(); if (qa0) { qaSum += Date.now() - qa0; qa0 = 0; clearInterval(qaT); } }
+  function qaPaint() { const b = endEl && endEl.querySelector('#peQa'); if (!b) return; b.classList.toggle('run', !!qa0); const ms = qaSum + (qa0 ? Date.now() - qa0 : 0); b.querySelector('#peQaT').textContent = ms || qa0 ? mmss(ms) : ''; b.title = qa0 ? '누르면 질의응답 시계를 멈춥니다' : '누르면 질의응답 시간을 잽니다'; }
+  function endAct(a) {
+    if (a === 'last') endClose();
+    else if (a === 'first') { endClose(); TM.fill(0); VS.fill(0); qaSum = 0; runAt = new Date().toISOString(); cur === 0 ? (VS[0] = 1, TS.live(els[0]).reset(false)) : show(0); t0 = Date.now(); }
+    else if (a === 'grid') overview(true);
+    else if (a === 'exit') back();
+    else if (a === 'hide') { const on = endEl.firstElementChild.classList.toggle('quiet'); LSS('taestep:endstats', on ? '0' : '1'); endEl.querySelector('[data-e="hide"]').textContent = on ? '기록 보이기' : '기록 숨기기'; }
+    else if (a === 'copy') { const t = endEl._sum(); const done = ok => toast(ok ? '발표 기록을 복사했습니다 — 메모 · 메신저에 붙여 넣으세요' : '복사가 막혔습니다'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); else { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } x.remove(); done(ok); } }
+  }
+  document.addEventListener('click', e => { if (!ended || !endEl || !endEl.contains(e.target)) return; const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'peQa') { if (qa0) { qaSum += Date.now() - qa0; qa0 = 0; clearInterval(qaT); } else { qa0 = Date.now(); qaT = setInterval(qaPaint, 500); } qaPaint(); return; }
+    if (b.dataset.e) return endAct(b.dataset.e);
+    if (b.dataset.i != null) { const i = +b.dataset.i; endClose(); show(i); } });
+  const peTip = e => { if (!ended || !endEl) return; const b = e.target.closest && e.target.closest('.pe-bar'); const t = endEl.querySelector('#peTip'); if (b && t) { const i = +b.dataset.i; t.innerHTML = `<b>${i + 1}장 · ${mmss(TM[i])}</b> ${TS.E(nameOf(i))}${VS[i] ? '' : ' (건너뜀)'}`; } };
+  document.addEventListener('pointerover', peTip); document.addEventListener('focusin', peTip);
+  /* ---------- 넘기기: 오른쪽을 누르면 다음 · 왼쪽은 이전, 좌우로 밀어도 넘어간다 ---------- */
+  let tx = 0, ty = 0, tt = 0, multi = 0, eat = 0, lp = 0;
+  wrap.addEventListener('click', e => {
+    if (Date.now() < eat || Date.now() - multi < 500) return; // 길게 누른 직후 · 두 손가락 확대 직후의 클릭은 버린다
+    if (barOn() || !pop.hidden) { hideBar(); return; } // 막대가 떠 있으면 닫기만
+    const act = stage.querySelector('.ts-slide.is-active'); const t = e.target.closest && e.target.closest('.ts-el');
+    if (t && act && act.contains(t)) { if (e.target.closest('video, iframe, a, button, input')) return; const box = t.querySelector('.ts-embed'); if (box) { mount(box, true); return; } if (t.dataset.link && getComputedStyle(t).opacity !== '0') { follow(t.dataset.link); return; } }
+    if (e.clientX < innerWidth * .3) prev(); else next(); });
+  wrap.addEventListener('touchstart', e => { if (e.touches.length > 1) { multi = Date.now(); clearTimeout(lp); return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
+    clearTimeout(lp); if (!(e.target.closest && e.target.closest('video, iframe'))) lp = setTimeout(() => { eat = Date.now() + 700; showBar(); try { navigator.vibrate && navigator.vibrate(10); } catch (x) { } }, 620); }, { passive: true });
+  wrap.addEventListener('touchmove', e => { if (e.touches.length > 1) { multi = Date.now(); clearTimeout(lp); return; } if (Math.hypot(e.touches[0].clientX - tx, e.touches[0].clientY - ty) > 12) clearTimeout(lp); }, { passive: true });
+  wrap.addEventListener('touchend', e => { clearTimeout(lp); if (Date.now() - multi < 500 || e.touches.length) { multi = Date.now(); return; } const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty, ms = Date.now() - tt;
+    if (ty > innerHeight * .82 && dy < -36 && Math.abs(dy) > Math.abs(dx)) { eat = Date.now() + 300; showBar(); return; } // 아래 가장자리에서 밀어 올리기
+    if (ms < 900 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { eat = Date.now() + 400; if (barOn()) hideBar(); if (dx < 0) next(); else prev(); } });
+  wrap.addEventListener('touchcancel', () => clearTimeout(lp));
+  /* 마우스 커서는 가만히 두면 감춘다(막대와는 별개) */
+  let idle = 0; const wake = () => { B.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => B.classList.add('idle'), 2600); }; addEventListener('mousemove', wake); wake();
+  /* 태블릿 · 휴대전화의 뒤로 가기 = 나가기 */
+  if (!ALONE && !EMBED) { try { history.pushState({ tsPlay: 1 }, '', location.href); } catch (e) { } addEventListener('popstate', () => back()); }
+  /* 처음 한 번: 메뉴 꺼내는 법 */
+  if (!LS('taestep:playhint')) { setTimeout(() => { tip.textContent = matchMedia('(hover: none)').matches ? '아래 손잡이를 누르거나 밀어 올리면 메뉴가 나옵니다' : '마우스를 화면 맨 아래로 가져가면 메뉴가 나옵니다'; tip.classList.add('on', 'long'); grip.classList.add('ping'); setTimeout(() => { tip.classList.remove('on', 'long'); grip.classList.remove('ping'); }, 3000); }, 900); LSS('taestep:playhint', '1'); }
+})();
