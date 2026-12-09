@@ -519,6 +519,38 @@
   {
    "src": "media/cr-truck-tank.webp",
    "name": "진로체험 · truck-tank"
+  },
+  {
+   "src": "media/ent-parking-aerial.jpg",
+   "name": "입교 안내 · 제2캠퍼스 항공사진 (주차 안내)"
+  },
+  {
+   "src": "media/ent-smoking-area.webp",
+   "name": "입교 안내 · 흡연구역 (훈련탑 옆)"
+  },
+  {
+   "src": "media/ent-locker-1.webp",
+   "name": "입교 안내 · 탈의실 1"
+  },
+  {
+   "src": "media/ent-locker-2.webp",
+   "name": "입교 안내 · 탈의실 2"
+  },
+  {
+   "src": "media/ent-locker-3.webp",
+   "name": "입교 안내 · 탈의실 3"
+  },
+  {
+   "src": "media/ent-restroom-1.webp",
+   "name": "입교 안내 · 화장실 1"
+  },
+  {
+   "src": "media/ent-restroom-2.webp",
+   "name": "입교 안내 · 화장실 2"
+  },
+  {
+   "src": "media/ent-absence-form.webp",
+   "name": "입교 안내 · 결강 · 결석 신청서"
   }
  ]
 }
