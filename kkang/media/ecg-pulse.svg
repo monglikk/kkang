@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 160" width="1200" height="160">
+<defs>
+<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#E8590C" stop-opacity="0"/><stop offset=".12" stop-color="#E8590C" stop-opacity=".9"/><stop offset=".88" stop-color="#E8590C" stop-opacity=".9"/><stop offset="1" stop-color="#E8590C" stop-opacity="0"/></linearGradient>
+<filter id="g" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<style>
+.base{fill:none;stroke:#E8590C;stroke-opacity:.28;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.run{fill:none;stroke:url(#fade);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:420 2200;animation:run 3.2s linear infinite}
+.glow{fill:none;stroke:#FF7A33;stroke-width:9;stroke-opacity:.5;filter:url(#g);stroke-dasharray:120 2500;animation:run2 3.2s linear infinite}
+@keyframes run{from{stroke-dashoffset:420}to{stroke-dashoffset:-2200}}
+@keyframes run2{from{stroke-dashoffset:120}to{stroke-dashoffset:-2500}}
+</style>
+</defs>
+<path id="p" class="base" d="M0 95 H230 l18 -10 l16 10 H300 l14 22 l22 -100 l24 132 l16 -54 H420 l26 -16 l26 16 H640 l18 -10 l16 10 H710 l14 22 l22 -100 l24 132 l16 -54 H830 l26 -16 l26 16 H1200"/>
+<use href="#p" class="glow"/>
+<use href="#p" class="run"/>
+</svg>
