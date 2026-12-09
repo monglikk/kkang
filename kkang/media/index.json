@@ -199,6 +199,78 @@
   {
    "src": "media/ecg-c2-4.svg",
    "name": "심전도 모식도 — 사례2 3차 전기충격"
+  },
+  {
+   "src": "media/cpr-sternum-glow.webp",
+   "name": "가슴뼈 위치 (빛나는 가슴뼈)"
+  },
+  {
+   "src": "media/cpr-hands-chest.webp",
+   "name": "깍지 낀 손 가슴 위 (가까이)"
+  },
+  {
+   "src": "media/em-template-bg.webp",
+   "name": "응급처치 바탕 (글 없음)"
+  },
+  {
+   "src": "media/cpr-heel-one.webp",
+   "name": "손꿈치 위치 (한 손)"
+  },
+  {
+   "src": "media/cpr-heel-two.webp",
+   "name": "손꿈치 위치 (두 손 깍지)"
+  },
+  {
+   "src": "media/cpr-posture-vertical.webp",
+   "name": "가슴압박 수직 자세 (옆 · 앞)"
+  },
+  {
+   "src": "media/em-title-card.webp",
+   "name": "표지 — 심폐소생술 및 응급처치"
+  },
+  {
+   "src": "media/em-thanks-card.webp",
+   "name": "마무리 — 감사합니다"
+  },
+  {
+   "src": "media/cpr-position-steps.webp",
+   "name": "가슴압박 위치 · 손 · 자세 (3컷)"
+  },
+  {
+   "src": "media/cpr-dline-sline.webp",
+   "name": "D라인(X) · S라인(O) 자세"
+  },
+  {
+   "src": "media/cpr-infant-thumbs.webp",
+   "name": "영아 두 손가락 → 두 엄지"
+  },
+  {
+   "src": "media/cpr-call-119-aed.webp",
+   "name": "119 신고 · 자동제세동기 요청"
+  },
+  {
+   "src": "media/cpr-check-response.webp",
+   "name": "의식 확인 — 괜찮으세요?"
+  },
+  {
+   "src": "media/cpr-rescue-breath.webp",
+   "name": "인공호흡 (가슴 오름 확인)"
+  },
+  {
+   "src": "media/cpr-approach.webp",
+   "name": "환자에게 다가가기 (마네킹)"
+  },
+  {
+   "src": "media/em-recovery-steps.webp",
+   "name": "회복자세 4단계"
+  },
+  {
+   "src": "media/heimlich-chest-thrust.webp",
+   "name": "임산부 · 비만 가슴 밀어내기"
+  },
+  {
+   "src": "media/ecg-pulse.svg",
+   "name": "움직이는 심전도 줄 (장식)"
   }
  ]
 }
