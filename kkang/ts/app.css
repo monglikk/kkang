@@ -711,6 +711,19 @@ body.play.ended .play-pg { display: none; } body.play.ended { cursor: auto !impo
 @media (prefers-reduced-motion: reduce) { .pe, .pe-in > *, .pe-bar i, .pe-qa i { animation: none !important; transition: none; } }
 
 /* 첫 화면(교안 목록) 배경 그림 — 옅게 깔아 글자를 가리지 않게 */
-body.home .hm-main { background: url(../home-bg-light.webp) center 62% / min(1200px, 92%) auto no-repeat fixed; }
+body.home .hm-main { background: url(../home-bg-warm.webp) center 62% / min(1200px, 92%) auto no-repeat fixed; }
 @media (max-width: 760px) { body.home .hm-main { background-size: 96% auto; background-position: center 70%; } }
 body.home.dk .hm-main { background-image: url(../home-bg.webp); }
+
+/* ===== 연한 주황 바탕 (목록 · 편집 화면) — 2026-12 사용자 요청. .dk 를 붙이면 예전 남색 화면 ===== */
+html:has(body.home:not(.dk)), html:has(body.studio:not(.dk)) { background: #FFF3E8; }
+body.home:not(.dk), body.studio:not(.dk) {
+  --a-bg: #FFF3E8; --a-bg2: #FFFAF5; --a-panel: #FFFAF5; --a-line: #F1DCC9; --a-line2: #E4C3A6; --a-fg: #2A1D14; --a-muted: #7C6656;
+  --a-accent: #E8590C; --a-accent-ink: #FFFFFF; --a-accent-hover: #C64A07; --a-accent-soft: rgba(232, 89, 12, .09); --a-accent-line: rgba(232, 89, 12, .45);
+  --a-hover: rgba(232, 89, 12, .07); --a-field: #FFFFFF; --a-sunken: #FFF6EE; --a-canvas: #F7E6D7; --a-top: rgba(255, 250, 245, .94);
+  --hm-navy: #E8590C; --hm-navy2: #C64A07; --hm-soft: #FFE6D2; --ed: #F07C2A; }
+body.home:not(.dk) { background: #FFF3E8; }
+body.home:not(.dk) .hm-top, body.home:not(.dk) .hm-side { background: #FFFAF5; }
+body.home:not(.dk) .hm-search { background: #FFF1E4; color: #A88A74; }
+body.home:not(.dk) .deck, body.home:not(.dk) .hm-rc { background: #FFFFFF; }
+body.studio:not(.dk) .btn.pri { background: #E8590C; border-color: #E8590C; color: #fff; } body.studio:not(.dk) .btn.pri:hover { background: #C64A07; }
