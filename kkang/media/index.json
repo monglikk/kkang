@@ -727,6 +727,22 @@
   {
    "src": "media/dt-web.webp",
    "name": "드론 정밀비행 · web"
+  },
+  {
+   "src": "media/pp-metaverse-1.webp",
+   "name": "정책제안 · 메타버스 상담 예시 1"
+  },
+  {
+   "src": "media/pp-metaverse-2.webp",
+   "name": "정책제안 · 메타버스 상담 예시 2"
+  },
+  {
+   "src": "media/pp-hud-1.webp",
+   "name": "정책제안 · HUD 화면 1안"
+  },
+  {
+   "src": "media/pp-hud-2.webp",
+   "name": "정책제안 · HUD 화면 2안"
   }
  ]
 }
