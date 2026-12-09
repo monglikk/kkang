@@ -248,7 +248,7 @@
   let prompt = null; const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   $('btInstall').hidden = standalone; $('lnInstall').hidden = standalone;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
-  addEventListener('appinstalled', () => { prompt = null; $('btInstall').hidden = true; toast('앱으로 설치했습니다 — 홈 화면 · 시작 메뉴의 TAESTEP 아이콘으로 엽니다', false, 7000); });
+  addEventListener('appinstalled', () => { prompt = null; $('btInstall').hidden = true; toast('앱으로 설치했습니다 — 홈 화면 · 시작 메뉴의 KKANG 아이콘으로 엽니다', false, 7000); });
   const install = async ev => { if (ev) ev.preventDefault(); if (prompt) { prompt.prompt(); await prompt.userChoice.catch(() => { }); prompt = null; return; }
     const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua); const li = a => `<ol class="hm-steps">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
     const sh = modal(`<h3>앱으로 설치하기</h3><p class="muted small">설치하면 홈 화면 · 바탕 화면의 아이콘으로 바로 열리고, 주소창 없이 앱처럼 보입니다. 따로 내려받는 파일은 없습니다.</p>
