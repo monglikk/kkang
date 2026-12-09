@@ -1,0 +1,14 @@
+{
+ "v": 2,
+ "about": "TAESTEP 관리자 모드 — 비밀번호 원문은 없고, 소금 + PBKDF2-SHA256 으로 바꾼 값의 해시만 있습니다. dk 는 잠근 폴더의 교안을 암호화하는 열쇠를 비밀번호로 감싼 것입니다",
+ "salt": "37168fe13f98742db35f2680e8941177",
+ "iter": 600000,
+ "hash": "00f9e57ed30a2dd46d1729b082a4193833ad4982e365c0698febf9ca61d6395a",
+ "dk": {
+  "iv": "39c5192074e72015270a9274",
+  "ct": "wwQnhxrqF+/bY3HP66yUFTejL4N10FSPL0ydF2umyP5/KmrPe/vlK/AI5uAbJsVI"
+ },
+ "dkCheck": "8461e3f5c609948660597b7dfdc6754740faa467f4cbe6c76ff0e21e99bb789f",
+ "locked": [],
+ "modified": "2026-12-09T01:52:17.444Z"
+}
