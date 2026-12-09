@@ -163,6 +163,42 @@
   {
    "src": "media/em-closing.jpg",
    "name": "응급처치 · 마무리 배경"
+  },
+  {
+   "src": "media/ecg-c1-1.svg",
+   "name": "심전도 모식도 — 사례1 최초 분석(제세동 불가능)"
+  },
+  {
+   "src": "media/ecg-c1-2.svg",
+   "name": "심전도 모식도 — 사례1 가슴압박"
+  },
+  {
+   "src": "media/ecg-c1-3.svg",
+   "name": "심전도 모식도 — 사례1 탑승 전 현장 리듬"
+  },
+  {
+   "src": "media/ecg-c1-4.svg",
+   "name": "심전도 모식도 — 사례1 이송 중 압박"
+  },
+  {
+   "src": "media/ecg-c1-5.svg",
+   "name": "심전도 모식도 — 사례1 심실세동 전환"
+  },
+  {
+   "src": "media/ecg-c2-1.svg",
+   "name": "심전도 모식도 — 사례2 심실세동"
+  },
+  {
+   "src": "media/ecg-c2-2.svg",
+   "name": "심전도 모식도 — 사례2 1차 전기충격"
+  },
+  {
+   "src": "media/ecg-c2-3.svg",
+   "name": "심전도 모식도 — 사례2 2차 전기충격"
+  },
+  {
+   "src": "media/ecg-c2-4.svg",
+   "name": "심전도 모식도 — 사례2 3차 전기충격"
   }
  ]
 }
