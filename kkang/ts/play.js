@@ -13,7 +13,7 @@
   /* 보기 전용(게스트): 발표만. 잠근 폴더의 교안과 인쇄(PDF · 유인물)는 관리자만 */
   if (!ALONE && typeof TSAccess !== 'undefined') { await TSAccess.ready; if (TSAccess.isGuest && (!TSAccess.guestCan(deck.folder) || q.get('print'))) { const why = TSAccess.isLocked(deck.folder) ? '잠긴 폴더의 교안입니다' : !TSAccess.guestCan(deck.folder) ? '게스트에게 공유되지 않은 교안입니다' : '인쇄 · PDF 내보내기는 관리자만 할 수 있습니다';
     document.body.innerHTML = `<div class="empty-page"><h1>${why}</h1><p>지금은 보기 전용(게스트)입니다.</p><p class="row" style="justify-content:center;gap:10px"><button class="btn pri" id="gIn">관리자로 들어가기</button><a class="btn ghost" href="./#slides">목록으로</a></p></div>`; document.getElementById('gIn').onclick = () => TSAccess.askLogin(() => location.reload()); return; } }
-  document.title = deck.title + ' — TAESTEP';
+  document.title = deck.title + ' — KKANG';
   /* 첫 화면의 '최근 연 교안' */
   if (!ALONE && !EMBED && id) { try { const r = JSON.parse(localStorage.getItem('taestep:recent') || '[]').filter(x => x !== id); r.unshift(id); localStorage.setItem('taestep:recent', JSON.stringify(r.slice(0, 12))); } catch (e) { } }
   const S = deck.slides, N = S.length;

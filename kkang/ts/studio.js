@@ -59,7 +59,7 @@
     el.textContent = saving ? '저장 중…' : dirty ? (neverSaved() ? '저장 안 됨 · 이 기기에만 있음' : '저장 안 됨') : base ? '저장됨 · ' + whenShort(base) : '저장됨';
     el.title = dirty ? `저장하지 않은 변경이 있습니다 — [저장] 또는 Ctrl+S\n고친 내용은 이 기기에 작업본으로 보관 중입니다.${base ? `\n마지막 저장: ${whenFull(base)}` : ''}` : `마지막 저장: ${whenFull(base)}\n저장 위치: GitHub 저장소 ${c.owner}/${c.repo} (taestep/decks)`;
     el.className = 'state' + (saving ? ' busy' : dirty ? ' warn' : ''); $('btSave').classList.toggle('need', dirty && !saving);
-    document.title = (dirty ? '● ' : '') + (deck.title || '') + ' — TAESTEP 편집';
+    document.title = (dirty ? '● ' : '') + (deck.title || '') + ' — KKANG 편집';
   }
   /* 작업본을 이 기기에 남김. 공간이 모자라면 한 번 알림 */
   const putDraft = () => TSStore.draftPut(deck).then(ok => { if (!ok && !quotaWarned) { quotaWarned = true; toast('이 기기의 보관 공간이 부족해 작업본을 남기지 못했습니다 — 창을 닫기 전에 꼭 [저장] 하거나 [내보내기] → [교안 파일] 로 내려받아 주세요', true, 10000); } return ok; });
