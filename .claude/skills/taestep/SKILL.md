@@ -5,13 +5,13 @@ description: TAESTEP(웹 교안 앱)으로 교안(슬라이드)을 만들거나 
 
 # TAESTEP — 교안 만들기
 
-앱: `taestep/` (첫 화면 `index.html` · 편집 `studio.html` · 발표 `play.html`).
-배포 주소: `https://<GitHub 아이디>.github.io/<저장소 이름>/taestep/` — main 에 올리면 GitHub Pages 가 2~5분 뒤 반영한다.
-견본 교안: `taestep/decks/견본 — 드론 활용 전략.json` (장 유형을 거의 다 쓴 21장짜리). 새 교안은 이 견본의 짜임새 · 노트 쓰는 법을 따라 한다.
+앱: `kkang/` (첫 화면 `index.html` · 편집 `studio.html` · 발표 `play.html`).
+배포 주소: `https://<GitHub 아이디>.github.io/<저장소 이름>/kkang/` — main 에 올리면 GitHub Pages 가 2~5분 뒤 반영한다.
+견본 교안: `kkang/decks/견본 — 드론 활용 전략.json` (장 유형을 거의 다 쓴 21장짜리). 새 교안은 이 견본의 짜임새 · 노트 쓰는 법을 따라 한다.
 
 ## 1. 교안 파일
-- `taestep/decks/<이름>.json` + `taestep/decks/index.json` 의 `items` 에 { id(=파일 이름), title, subtitle, audience, minutes, slides(장 수), theme, modified } 를 넣는다.
-- 그림은 `taestep/media/` 에 두고 `taestep/media/index.json` 의 `items` 에 { src, name } 을 더한다(편집 화면의 그림 고르기에 나옴).
+- `kkang/decks/<이름>.json` + `kkang/decks/index.json` 의 `items` 에 { id(=파일 이름), title, subtitle, audience, minutes, slides(장 수), theme, modified } 를 넣는다.
+- 그림은 `kkang/media/` 에 두고 `kkang/media/index.json` 의 `items` 에 { src, name } 을 더한다(편집 화면의 그림 고르기에 나옴).
 - 웹 편집기에서도 저장된다(`TAESTEP 교안 저장: …` 커밋). 고치기 전에 반드시 최신 `main` 을 받아서 시작한다(안 그러면 웹에서 고친 내용을 덮어쓴다).
 
 ```json
@@ -25,7 +25,7 @@ description: TAESTEP(웹 교안 앱)으로 교안(슬라이드)을 만들거나 
 - `deck.bg` = 그림을 고르지 않은 장 전체에 어둡게 깔리는 기본 배경. 장의 `bg.off: true` 면 그 장에는 깔지 않는다.
 - 장의 `bg`: { src, motion(zoom-in · zoom-out · pan-left · pan-right · rise · none), tone(left · right · bottom · full · none), dim(0~0.95), pos }. src 가 `.mp4/.webm` 이면 영상 배경.
 
-## 2. 장 유형 (layout) — `taestep/ts/engine.js` 의 `LAYOUTS` 가 기준
+## 2. 장 유형 (layout) — `kkang/ts/engine.js` 의 `LAYOUTS` 가 기준
 | layout | 쓰임 | 칸 |
 |---|---|---|
 | cover | 표지 | kicker, title, subtitle, meta(한 줄에 하나 · `라벨: 값`) |
@@ -75,7 +75,7 @@ description: TAESTEP(웹 교안 앱)으로 교안(슬라이드)을 만들거나 
 - 분량: 강의 시간 1분에 0.4~0.6장 안팎(50분 = 20~30장)을 기준으로, 실습 · 토의 시간은 빼고 잡는다.
 - 기본 테마는 밝은 `paper`. 글자 쪽은 흰 면으로 덮이고 반대쪽에서 사진이 드러나므로, 사진의 주제는 글 반대쪽에 오게 고른다.
 - 표지 · 장 구분 · 한 문장 · 사진 장에는 장마다 다른 전면 배경을 넣고, 내용 장은 `deck.bg` 기본 배경으로 통일한다.
-- 그림: 사용자가 준 사진, 또는 사용자가 ChatGPT 등으로 만든 그림을 `taestep/media/` 에 올려 쓴다. 그림 엔진을 쓸 수 없으면 장마다 필요한 그림의 **ChatGPT 프롬프트**(가로 3:2, 글자 · 로고 없이, 글 놓을 어두운/빈 여백)를 사용자에게 준다. 그림이 없는 동안은 견본의 그림을 임시로 쓰거나 그림 없는 장으로 둔다. 가로 1400px 미만 그림은 전면 배경으로 쓰지 않는다.
+- 그림: 사용자가 준 사진, 또는 사용자가 ChatGPT 등으로 만든 그림을 `kkang/media/` 에 올려 쓴다. 그림 엔진을 쓸 수 없으면 장마다 필요한 그림의 **ChatGPT 프롬프트**(가로 3:2, 글자 · 로고 없이, 글 놓을 어두운/빈 여백)를 사용자에게 준다. 그림이 없는 동안은 견본의 그림을 임시로 쓰거나 그림 없는 장으로 둔다. 가로 1400px 미만 그림은 전면 배경으로 쓰지 않는다.
 - 그림을 바꿀 때는 같은 파일 이름으로 덮어쓰지 않고 새 이름(`…-b.jpg`)으로 올린다(브라우저가 예전 그림을 붙들고 있어 안 바뀐 것처럼 보인다).
 - 정확해야 하는 도식(응급처치 손 위치, 장비 조작 순서 등)은 생성 그림으로 그리지 않는다.
 - 숫자 · 법령 · 통계는 공식 출처를 확인해 `source` 에 적고, 확인 못 한 것은 넣지 않거나 `확인 필요` 로 적는다. 없는 수치를 만들지 않는다.
@@ -84,13 +84,13 @@ description: TAESTEP(웹 교안 앱)으로 교안(슬라이드)을 만들거나 
 - 글자 크기는 24 이상(1920×1080 기준). 그보다 작은 설명 · 각주를 만들지 않는다.
 
 ## 4. 만든 뒤 확인 (매번)
-- 저장소를 `python3 -m http.server` 로 열고 `taestep/play.html?deck=<이름>` 을 Playwright 로 1920×1080 · 1366×768 · 휴대폰 가로 844×390 · 세로 390×844 에서 캡처해 장마다 본다(글자 넘침 · 겹침 · 그림 위 글자 가독성 · 오탈자). 클릭으로 나오는 요소까지 다 띄운 상태로 본다.
-- 로컬 검사 때는 `taestep/admin.json` 이 있으면 화면이 게스트로 막히므로, 검사 서버에서 그 파일을 없는 것처럼(404) 준다.
+- 저장소를 `python3 -m http.server` 로 열고 `kkang/play.html?deck=<이름>` 을 Playwright 로 1920×1080 · 1366×768 · 휴대폰 가로 844×390 · 세로 390×844 에서 캡처해 장마다 본다(글자 넘침 · 겹침 · 그림 위 글자 가독성 · 오탈자). 클릭으로 나오는 요소까지 다 띄운 상태로 본다.
+- 로컬 검사 때는 `kkang/admin.json` 이 있으면 화면이 게스트로 막히므로, 검사 서버에서 그 파일을 없는 것처럼(404) 준다.
 - main 에 올린 뒤 GitHub Pages 배포가 끝나면 배포 주소를 실제로 열어 다시 캡처하고, 그다음에 "적용됐다"고 사용자에게 알린다.
 
 ## 5. 앱을 고칠 때
 - 슬라이드 디자인 = `ts/engine.css`, 그리기 = `ts/engine.js`, 저장 = `ts/store.js`, 화면 = `ts/home.js · studio.js · play.js`, 앱 화면 꾸밈 = `ts/app.css`, 화면 위 직접 편집 = `ts/edit.js`, PPTX = `ts/pptx.js`, 내보내기 = `ts/export.js`, 디자인 점검 = `ts/check.js`, 관리자 비밀번호 = `ts/access.js`.
 - 교안 파일에는 `_base` · `_synced` 를 넣지 않는다(이 기기의 작업본에만 쓰는 표시).
-- 화면 파일을 더하면 `taestep/sw.js` 의 `CORE` 와 `CACHE` 번호를 함께 고친다.
-- 관리자 비밀번호는 사용자가 앱 화면에서 정한다. `taestep/admin.json` 을 Claude 가 만들거나 고치지 않고, 비밀번호를 채팅에 적게 하지 않는다.
+- 화면 파일을 더하면 `kkang/sw.js` 의 `CORE` 와 `CACHE` 번호를 함께 고친다.
+- 관리자 비밀번호는 사용자가 앱 화면에서 정한다. `kkang/admin.json` 을 Claude 가 만들거나 고치지 않고, 비밀번호를 채팅에 적게 하지 않는다.
 - 고친 뒤에는 편집 화면을 실제로 띄워 넣기 · 옮기기 · 되돌리기 · 발표 화면 · PPTX 까지 확인한다.

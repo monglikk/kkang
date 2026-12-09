@@ -1,6 +1,6 @@
 /* TAESTEP 관리자 모드 — 보기 전용(게스트) · 관리자
    · 관리자 비밀번호는 앱 화면에서 정한다. 원문은 어디에도 두지 않고, 소금을 섞어 느리게(PBKDF2-SHA256 60만 번) 바꾼 값의 해시만
-     저장소의 taestep/admin.json 에 둔다(모든 기기가 같은 비밀번호를 쓰게).
+     저장소의 kkang/admin.json 에 둔다(모든 기기가 같은 비밀번호를 쓰게).
    · 맞히면 이 기기에서 30일 동안 관리자. [잠그기] 로 바로 잠근다. 5번 틀리면 1분 기다린다.
    · 비밀번호를 정하기 · 바꾸기 · 잊었을 때 다시 정하기는 GitHub 토큰으로 admin.json 을 저장할 수 있어야 한다(= 저장소 주인).
    솔직한 한계: 확인은 브라우저 안에서 한다. 이 잠금은 "앱 화면의 편집 · 설정을 막는 문"이지 자료를 숨기는 금고가 아니다.
@@ -94,7 +94,7 @@ const TSAccess = (() => {
     const sh = sheet(`<h3>${title}</h3>${kind === 'reset' ? `<p class="muted small">저장소 주인의 GitHub 토큰이 있으면 새 비밀번호로 바꿀 수 있습니다. 옛 비밀번호는 필요 없습니다.</p>${cfg && cfg.dk ? '<label class="f"><span>복구 키 <small>잠근 폴더의 교안을 계속 열려면</small></span><input id="aRk" placeholder="TS1-…" autocomplete="off"></label><p class="muted small">복구 키 없이 진행하면 암호화해 둔 교안(잠근 폴더)은 <b>다시 열 수 없습니다</b>.</p>' : ''}` : ''}
       <label class="f"><span>새 비밀번호 <small>${MINLEN}자 이상</small></span><input id="aP1" type="password" autocomplete="new-password"></label>
       <label class="f"><span>한 번 더</span><input id="aP2" type="password" autocomplete="new-password"></label>${tokenRow()}
-      <p class="muted small">비밀번호 원문은 저장하지 않습니다. 바꾼 값만 저장소의 taestep/admin.json 에 올라가고, 다른 기기에는 1~2분 뒤(배포 뒤)부터 적용됩니다.</p>
+      <p class="muted small">비밀번호 원문은 저장하지 않습니다. 바꾼 값만 저장소의 kkang/admin.json 에 올라가고, 다른 기기에는 1~2분 뒤(배포 뒤)부터 적용됩니다.</p>
       <p class="acc-msg" id="aMsg" hidden></p><div class="row end"><button class="btn ghost" id="aNo">취소</button><button class="btn pri" id="aOk">저장</button></div>`);
     const msg = (t, bad) => { const o = sh.querySelector('#aMsg'); o.textContent = t; o.hidden = !t; o.classList.toggle('bad', !!bad); };
     sh.querySelector('#aNo').onclick = shut;
