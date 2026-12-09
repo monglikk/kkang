@@ -1,0 +1,2834 @@
+{
+ "app": "taestep",
+ "v": 1,
+ "id": "소방공무원의 길 — 현장활동분야 (진로체험)",
+ "title": "소방공무원의 길 — 현장활동분야",
+ "subtitle": "고등학생 진로체험",
+ "audience": "고등학생 (진로체험)",
+ "minutes": 50,
+ "theme": "paper",
+ "transition": "fade",
+ "accent": "#E8590C",
+ "org": "인천소방학교",
+ "footer": "소방공무원의 길 — 현장활동분야",
+ "folder": "기타 교육",
+ "created": "2026-12-09T07:09:56.000Z",
+ "modified": "2026-12-09T07:09:56.000Z",
+ "itemBreak": true,
+ "slides": [
+  {
+   "layout": "cover",
+   "kicker": "CAREER EXPERIENCE · 고등학생 진로체험",
+   "title": "소방공무원의 길\n*현장활동분야*",
+   "subtitle": "소방관은 현장에서 어떤 일을 할까?",
+   "meta": "인천소방학교 지휘역량강화센터\n소방장 강지훈",
+   "bg": {
+    "src": "media/em-cover.jpg",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "ring",
+      "x": 72,
+      "y": 46,
+      "r": 34,
+      "c": "orange",
+      "a": 0.45,
+      "s": 0.7
+     },
+     {
+      "t": "aura",
+      "x": 70,
+      "y": 45,
+      "r": 55,
+      "c": "orange",
+      "a": 0.2,
+      "s": 0.5
+     }
+    ]
+   },
+   "notes": "[표지]\n교육 시작 전 띄워 두는 장.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 1장",
+   "id": "s01"
+  },
+  {
+   "layout": "split",
+   "kicker": "INSTRUCTOR — 인천소방학교 지휘역량강화센터",
+   "title": "오늘 수업을 함께할 *강지훈* 소방장입니다",
+   "items": [
+    {
+     "t": "응급구조학과 졸업",
+     "d": "제주 한라대학교"
+    },
+    {
+     "t": "자격",
+     "d": "응급구조사 1급 · 인명구조사 2급 · 화재대응 2급"
+    },
+    {
+     "t": "2012년 인천 소방 임용",
+     "d": "구급 특별채용"
+    },
+    {
+     "t": "교관 경력",
+     "d": "前 인천소방학교 구급훈련 교관 · 前 인천국민안전체험관 체험운영 교관"
+    },
+    {
+     "t": "하트세이버 · 브레인세이버",
+     "d": "심정지 · 뇌졸중 환자 소생에 기여"
+    }
+   ],
+   "image": {
+    "src": "media/cr-first-in-last-out.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분] 자기소개. 클릭마다 한 줄씩.\n\"First In, Last Out\" — 국민의 생명을 지키기 위한 열정과 끈기.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 2장",
+   "id": "s02",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "statement",
+   "kicker": "QUESTION — 30초 생각해 보기",
+   "title": "소방관이 하는 일,\n*몇 가지*나 떠오르나요?",
+   "subtitle": "불 끄는 일 말고도 정말 많습니다.",
+   "bg": {
+    "src": "media/drone-fire-wide.jpg",
+    "motion": "zoom-in",
+    "tone": "left",
+    "dim": 0.62
+   },
+   "notes": "[2분] 학생 두세 명에게 묻고 답을 칠판에 적어 둔다. 수업 끝에 다시 비교한다.",
+   "id": "s03"
+  },
+  {
+   "layout": "agenda",
+   "kicker": "TODAY",
+   "title": "오늘의 *순서*",
+   "items": [
+    {
+     "k": "01",
+     "t": "소방이란?",
+     "d": "소방기본법으로 보는 소방의 목적"
+    },
+    {
+     "k": "02",
+     "t": "소방관이 되는 길",
+     "d": "소방공무원법 · 공개경쟁채용 · 경력경쟁채용"
+    },
+    {
+     "k": "03",
+     "t": "현장활동",
+     "d": "출동 순서 · 화재진압 · 구조 · 구급"
+    },
+    {
+     "k": "04",
+     "t": "또 다른 소방, 미래의 소방",
+     "d": "행정 · 상황실 · 교육 · 특수 업무 · 미래 기술"
+    }
+   ],
+   "notes": "[1분] 오늘 흐름 안내.",
+   "id": "s04",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "01",
+   "kicker": "CHAPTER",
+   "title": "소방이란?",
+   "subtitle": "소방은 무엇을 지키는가",
+   "notes": "[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 3장",
+   "id": "s05",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 소방기본법",
+   "title": "소방은 *국민의 생명 · 신체 · 재산*을 지킵니다",
+   "items": [],
+   "els": [
+    {
+     "id": "lawi0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 528,
+     "h": 226,
+     "src": "media/cr-banner-fire.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.2
+    },
+    {
+     "id": "lawi1",
+     "type": "image",
+     "x": 696,
+     "y": 270,
+     "w": 528,
+     "h": 226,
+     "src": "media/cr-banner-rescue.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.35
+    },
+    {
+     "id": "lawi2",
+     "type": "image",
+     "x": 1264,
+     "y": 270,
+     "w": 528,
+     "h": 226,
+     "src": "media/cr-banner-ems.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.5
+    },
+    {
+     "id": "lawt",
+     "type": "text",
+     "x": 128,
+     "y": 560,
+     "w": 1664,
+     "h": 340,
+     "html": "<b>소방기본법 제1조(목적)</b><br>화재를 <mark>예방 · 경계</mark>하거나 <mark>진압</mark>하고, 화재 · 재난 · 재해, 그 밖의 위급한 상황에서의 <mark>구조 · 구급</mark> 활동 등을 통하여 <span style=\"color:var(--accent)\"><b>국민의 생명 · 신체 및 재산을 보호</b></span>함으로써 공공의 안녕 및 질서 유지와 복리증진에 이바지함을 목적으로 한다.",
+     "fs": 38,
+     "color": "fg",
+     "lh": 1.6,
+     "fill": "card",
+     "pad": 36,
+     "radius": 20,
+     "step": 1,
+     "anim": "rise",
+     "dur": 0.6
+    }
+   ],
+   "source": "근거 · 소방기본법 제1조",
+   "notes": "[3분] 사진 세 장 — 화재 진압 · 구조 · 구급이 소방의 세 기둥.\n클릭하면 법 조문이 나온다. 형광 표시한 낱말을 짚으며 읽는다.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 3장",
+   "id": "s06",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "02",
+   "kicker": "CHAPTER",
+   "title": "소방관이 되는 길",
+   "subtitle": "소방공무원법과 채용 방법",
+   "notes": "[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 4장",
+   "id": "s07",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.02 — 소방공무원법",
+   "title": "2020년 4월 1일, 소방관은 *국가직*으로",
+   "items": [
+    {
+     "t": "소방공무원법 제1조(목적)",
+     "d": "소방공무원의 책임 · 직무의 중요성, 신분 · 근무조건의 특수성을 반영"
+    },
+    {
+     "t": "국가공무원법에 대한 특례",
+     "d": "임용 · 교육훈련 · 복무 · 신분보장 등을 따로 정한다"
+    },
+    {
+     "t": "국가직 통합 전환",
+     "d": "2020년 4월 1일, 지방직과 국가직으로 나뉘어 있던 소방공무원이 국가직으로 통합"
+    }
+   ],
+   "source": "근거 · 소방공무원법 제1조",
+   "notes": "[2분] 클릭마다 한 줄씩.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 4장",
+   "id": "s08",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "compare",
+   "kicker": "CH.02 — 신규채용 (소방공무원법 제7조 요약)",
+   "title": "공채로, 또는 *경채*로",
+   "items": [
+    {
+     "k": "공개경쟁채용시험",
+     "t": "공채",
+     "d": "신규채용의 기본 방법\n소방간부후보생: 공개경쟁시험으로 선발돼\n정해진 교육훈련을 마치면 소방위로 임용"
+    },
+    {
+     "k": "경력경쟁채용시험",
+     "t": "경채",
+     "d": "경력 · 자격 등 응시요건을 정해\n여러 사람을 대상으로 경쟁해 채용\n소방령 이하 계급으로 임용"
+    }
+   ],
+   "source": "근거 · 소방공무원법 제7조",
+   "even": true,
+   "notes": "[2분] 공채와 경채의 차이. 간부후보생은 공채 안의 길.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 5장",
+   "id": "s09",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "table",
+   "kicker": "CH.02 — 경력경쟁채용 종류",
+   "title": "나에게 맞는 *경채*는?",
+   "body": "구분 | 경력경쟁채용 대상\n1 | 퇴직한 날부터 3년 이내 재임용 (직위 폐지 · 과원 · 질병 등으로 퇴직한 경우)\n2 | 직무와 관련된 자격증 소지자\n3 | 임용예정직에 맞는 근무실적 · 연구실적, 소방 관련 전문기술교육을 받은 사람\n4 | 5급 공채 · 사법시험 · 변호사시험 합격자\n5 | 외국어에 능통한 사람\n6 | 경찰공무원을 그 계급에 맞는 소방공무원으로 임용\n7 | 소방 업무 경험이 있는 의용소방대원을 소방사로 임용",
+   "source": "근거 · 소방공무원법 제7조(요약)",
+   "notes": "[3분] 응급구조사 · 간호사 자격으로 구급 경채, 인명구조 경력으로 구조 경채 등 2번이 가장 흔한 길이라는 예를 들어 준다.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 6장",
+   "id": "s10",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "03",
+   "kicker": "CHAPTER",
+   "title": "현장활동",
+   "subtitle": "신고부터 평가까지 — 화재진압 · 구조 · 구급",
+   "notes": "[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 7장",
+   "id": "s11",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "steps",
+   "kicker": "CH.03 — 출동 순서",
+   "title": "119 신고 이후, *현장에서 생기는 일*",
+   "items": [
+    {
+     "t": "신고 접수",
+     "d": "119종합상황실이 위치 · 유형 · 인명피해를 파악해 출동대에 전달"
+    },
+    {
+     "t": "출동 · 현장 도착",
+     "d": "관할 · 인접 소방대 출동, 추가 정보는 무전으로"
+    },
+    {
+     "t": "상황 분석 · 작전 계획",
+     "d": "선착대가 규모 · 위험요소 파악 — 대원 안전 최우선, 인명구조 우선"
+    },
+    {
+     "t": "현장활동",
+     "d": "인명구조 · 화재 진압 · 응급처치 — 클수록 지휘관의 역할이 커진다"
+    },
+    {
+     "t": "상황 종료 후 평가",
+     "d": "회의로 되돌아보고 다음을 준비"
+    }
+   ],
+   "notes": "[3분] 클릭마다 한 단계씩.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 7장",
+   "id": "s12",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 화재진압",
+   "title": "모두가 나올 때, *들어가는* 사람들",
+   "items": [],
+   "els": [
+    {
+     "id": "firei0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-1.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "firei1",
+     "type": "image",
+     "x": 692,
+     "y": 280,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-2.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "firei2",
+     "type": "image",
+     "x": 1256,
+     "y": 280,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-3.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "firei3",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-4.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "firei4",
+     "type": "image",
+     "x": 692,
+     "y": 639,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-5.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.32
+    },
+    {
+     "id": "firei5",
+     "type": "image",
+     "x": 1256,
+     "y": 639,
+     "w": 536,
+     "h": 331,
+     "src": "media/cr-fire-6.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.4
+    }
+   ],
+   "notes": "[2분] 사진을 보며 어떤 현장인지 묻는다(건물 · 산불 · 차량 · 공장).\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 8장",
+   "id": "s13",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "cards",
+   "kicker": "CH.03 — 화재진압",
+   "title": "화재의 *종류*에 따라 끄는 방법이 다릅니다",
+   "items": [
+    {
+     "k": "종류",
+     "t": "어디서 나는 불인가",
+     "d": "건축물(주거 · 상가) · 산불 · 공장 · 산업시설 · 차량 · 지하 · 선박"
+    },
+    {
+     "k": "진압 방식",
+     "t": "무엇으로 끄는가",
+     "d": "물(수계) · 포(거품, 유류화재) · 분말 · 이산화탄소(질식소화, 전기화재) · 특수 소화제(금속화재)"
+    },
+    {
+     "k": "보호장비",
+     "t": "나를 지키는 장비",
+     "d": "헬멧 · 방화복 · 방화장갑 · 방화두건 · 소방화 · 공기호흡기 · 무전기 · 경보기"
+    },
+    {
+     "k": "차량 · 장비",
+     "t": "불을 끄는 장비",
+     "d": "펌프차 · 물탱크차 · 고가사다리차 · 굴절차 · 화학차 / 호스 · 노즐 · 소화기 / 절단기 · 배연기 · 로프"
+    }
+   ],
+   "notes": "[3분] 클릭마다 카드 하나.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 9장",
+   "id": "s14",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 화재진압 장비",
+   "title": "화재진압에 쓰는 *장비*",
+   "items": [],
+   "els": [
+    {
+     "id": "feqi0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-ppe.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "feqc0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "개인보호장비",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "feqi1",
+     "type": "image",
+     "x": 551,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-truck-ladder.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "feqc1",
+     "type": "text",
+     "x": 551,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "고가사다리차",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "feqi2",
+     "type": "image",
+     "x": 974,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-truck-pump.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "feqc2",
+     "type": "text",
+     "x": 974,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "펌프차",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "feqi3",
+     "type": "image",
+     "x": 1397,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-truck-chem.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "feqc3",
+     "type": "text",
+     "x": 1397,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "화재진압차량",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    },
+    {
+     "id": "feqi4",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-hose.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "feqc4",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "호스",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "feqi5",
+     "type": "image",
+     "x": 551,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-nozzle.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "feqc5",
+     "type": "text",
+     "x": 551,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "노즐",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "feqi6",
+     "type": "image",
+     "x": 974,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-extinguisher.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "feqc6",
+     "type": "text",
+     "x": 974,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "소화기",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "feqi7",
+     "type": "image",
+     "x": 1397,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-drone.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "feqc7",
+     "type": "text",
+     "x": 1397,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "소방 드론",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    }
+   ],
+   "notes": "[2분] 클릭 두 번 — 위 줄 · 아래 줄.\n공기호흡기는 대원의 생명줄이라는 점을 짚는다.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 10장",
+   "id": "s15",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구조활동",
+   "title": "위험에 처한 사람을 *구해 내는* 일",
+   "items": [],
+   "els": [
+    {
+     "id": "resi0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-1.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "resc0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "산악 사고",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "resi1",
+     "type": "image",
+     "x": 692,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-2.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "resc1",
+     "type": "text",
+     "x": 692,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "수난 사고",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "resi2",
+     "type": "image",
+     "x": 1256,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-3.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "resc2",
+     "type": "text",
+     "x": 1256,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "건축물 붕괴",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "resi3",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-4.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "resc3",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "맨홀 · 지하 사고",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    },
+    {
+     "id": "resi4",
+     "type": "image",
+     "x": 692,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-5.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.32
+    },
+    {
+     "id": "resc4",
+     "type": "text",
+     "x": 692,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "교통사고",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.42000000000000004
+    },
+    {
+     "id": "resi5",
+     "type": "image",
+     "x": 1256,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rescue-6.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.4
+    },
+    {
+     "id": "resc5",
+     "type": "text",
+     "x": 1256,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "구조 훈련",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.5
+    }
+   ],
+   "notes": "[2분] 재난 · 사고 · 고립 · 붕괴 등에서 사람이나 동물을 구조하는 업무.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 11장",
+   "id": "s16",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구조활동",
+   "title": "장애물을 없애고, *안전하게* 구출한다",
+   "subtitle": "건축물 붕괴 · 교통사고 · 수난 · 산악 · 승강기 고립 · 지하 · 공사장 · 고층 고립 등",
+   "items": [
+    {
+     "t": "구조용 절단기 · 확장기(유압)",
+     "d": "부서진 차량을 자르고 벌린다"
+    },
+    {
+     "t": "로프 · 등하강 장비",
+     "d": "고층 · 맨홀 고립자 구조, 좁은 공간 진입"
+    },
+    {
+     "t": "구조용 들것",
+     "d": "부상자를 구출하고 옮긴다"
+    },
+    {
+     "t": "공기호흡기 · 탐지기",
+     "d": "유독가스 · 밀폐 공간, 생존자와 위험요소 탐색"
+    },
+    {
+     "t": "수난구조장비",
+     "d": "슈트 · 구명조끼 · 보트"
+    }
+   ],
+   "notes": "[3분] 물리적 장애물을 제거하고 위험요인을 통제하며 신속 · 안전하게 인명을 구출하는 것이 목표.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 12장",
+   "id": "s17",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구조 장비",
+   "title": "구조대원의 *도구*",
+   "items": [],
+   "els": [
+    {
+     "id": "rqi0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-saw.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "rqc0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "동력절단기",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "rqi1",
+     "type": "image",
+     "x": 692,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-hydraulic.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "rqc1",
+     "type": "text",
+     "x": 692,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "유압 절단 · 확장기",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "rqi2",
+     "type": "image",
+     "x": 1256,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-rope.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "rqc2",
+     "type": "text",
+     "x": 1256,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "로프 · 등하강",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "rqi3",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-stretcher.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "rqc3",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "구조용 들것",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "rqi4",
+     "type": "image",
+     "x": 692,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-water.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "rqc4",
+     "type": "text",
+     "x": 692,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "수난구조",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "rqi5",
+     "type": "image",
+     "x": 1256,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-rq-hazmat.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "rqc5",
+     "type": "text",
+     "x": 1256,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "화학보호복",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    }
+   ],
+   "notes": "[2분] 클릭 두 번.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 13장",
+   "id": "s18",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구급활동",
+   "title": "병원에 가기 전, *첫 번째 치료*",
+   "items": [],
+   "els": [
+    {
+     "id": "emsi0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-1.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "emsc0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "심폐소생술",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "emsi1",
+     "type": "image",
+     "x": 692,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-2.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "emsc1",
+     "type": "text",
+     "x": 692,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "환자 이송",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "emsi2",
+     "type": "image",
+     "x": 1256,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-3.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "emsc2",
+     "type": "text",
+     "x": 1256,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "기도 · 호흡 관리",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "emsi3",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-4.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "emsc3",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "현장 처치",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    },
+    {
+     "id": "emsi4",
+     "type": "image",
+     "x": 692,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-5.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.32
+    },
+    {
+     "id": "emsc4",
+     "type": "text",
+     "x": 692,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "다수 환자 대응",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.42000000000000004
+    },
+    {
+     "id": "emsi5",
+     "type": "image",
+     "x": 1256,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-ems-6.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.4
+    },
+    {
+     "id": "emsc5",
+     "type": "text",
+     "x": 1256,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "외상 처치",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.5
+    }
+   ],
+   "notes": "[2분] 응급환자의 생명을 보호하고 상태를 안정시켜 병원(응급실)으로 이송하는 업무.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 14장",
+   "id": "s19",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구급활동",
+   "title": "처음 몇 분이 *생명*을 가릅니다",
+   "subtitle": "심정지 · 호흡곤란 · 사고 · 질병 — 생명을 위협하는 상황에서는 초기 대응이 매우 중요",
+   "items": [
+    {
+     "t": "주요 활동",
+     "d": "환자평가 · 기초응급처치 · 전문응급처치 · 병원 이송 · 이송 중 처치"
+    },
+    {
+     "t": "만나는 환자",
+     "d": "질병(심근경색) · 외상(교통사고) · 심정지 · 출산(응급분만) · 중독 · 감염병 · 정신질환자 긴급이송"
+    },
+    {
+     "t": "주요 장비",
+     "d": "구급차 · 자동심장충격기 · 산소공급기 · 부목 · 들것 · 심전도 모니터 · 분만세트"
+    },
+    {
+     "t": "구급대원은 누구?",
+     "d": "1 · 2급 응급구조사, 간호사, 구급 교육(2주 이상)을 마친 소방관"
+    }
+   ],
+   "notes": "[3분] 클릭마다 한 줄씩.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 15장",
+   "id": "s20",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 구급 장비",
+   "title": "구급차 안의 *작은 응급실*",
+   "items": [],
+   "els": [
+    {
+     "id": "eqei0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-ambulance.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "eqec0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "구급차",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "eqei1",
+     "type": "image",
+     "x": 551,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-defib.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "eqec1",
+     "type": "text",
+     "x": 551,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "제세동기",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "eqei2",
+     "type": "image",
+     "x": 974,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-monitor.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "eqec2",
+     "type": "text",
+     "x": 974,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "환자감시장치",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "eqei3",
+     "type": "image",
+     "x": 1397,
+     "y": 280,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-mask.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "eqec3",
+     "type": "text",
+     "x": 1397,
+     "y": 573,
+     "w": 395,
+     "h": 40,
+     "html": "포켓마스크",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    },
+    {
+     "id": "eqei4",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-splint.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "eqec4",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "부목",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "eqei5",
+     "type": "image",
+     "x": 551,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-traction.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "eqec5",
+     "type": "text",
+     "x": 551,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "견인부목",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "eqei6",
+     "type": "image",
+     "x": 974,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-laryngo.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "eqec6",
+     "type": "text",
+     "x": 974,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "후두경",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "eqei7",
+     "type": "image",
+     "x": 1397,
+     "y": 639,
+     "w": 395,
+     "h": 287,
+     "src": "media/cr-eq-kit.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "eqec7",
+     "type": "text",
+     "x": 1397,
+     "y": 932,
+     "w": 395,
+     "h": 40,
+     "html": "구급 처치 세트",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    }
+   ],
+   "notes": "[2분] 클릭 두 번.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 16장",
+   "id": "s21",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "04",
+   "kicker": "CHAPTER",
+   "title": "또 다른 소방, 미래의 소방",
+   "subtitle": "현장 밖의 소방과 앞으로의 소방",
+   "notes": "[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 17장",
+   "id": "s22",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "cards",
+   "kicker": "CH.04 — 기타 활동",
+   "title": "현장 *밖*에도 소방관이 있습니다",
+   "items": [
+    {
+     "k": "행정",
+     "t": "행정업무",
+     "d": "행정 · 예산 · 예방 · 대응 · 화재조사"
+    },
+    {
+     "k": "119",
+     "t": "119종합상황실",
+     "d": "신고 접수 · 상황 판단 · 출동 지령 · 현장 지원"
+    },
+    {
+     "k": "교육",
+     "t": "교육 · 홍보",
+     "d": "시민 교육(응급처치 · 소화기 · 대피)\n소방학교의 소방관 전문교육"
+    },
+    {
+     "k": "특수",
+     "t": "특수 소방 업무",
+     "d": "119특수대응단(항공 · 화학 · 특수 · 수난) · 국제구조대 · 국제구급대 · 파견(대통령실 · 외교부 · 남극 극지연구소 등)"
+    }
+   ],
+   "notes": "[3분] 클릭마다 카드 하나.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 17장",
+   "id": "s23",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "cards",
+   "kicker": "CH.04 — 미래의 소방",
+   "title": "소방은 *계속 바뀌고* 있습니다",
+   "items": [
+    {
+     "k": "01",
+     "t": "기후변화 · 대형재난",
+     "d": "폭염 · 대형산불 · 고령화 시대에 맞춘 대응 강화"
+    },
+    {
+     "k": "02",
+     "t": "디지털 · 스마트 소방",
+     "d": "AI · IoT 기반 — AI 건축도면 분석 · 챗봇 활용"
+    },
+    {
+     "k": "03",
+     "t": "드론 · 로봇",
+     "d": "열감지 드론 · 무인 소방로봇 · 웨어러블 IoT 위치파악"
+    },
+    {
+     "k": "04",
+     "t": "정예 소방관 양성",
+     "d": "실화재 훈련 · RIT(신속대응팀) 훈련 · 가상환경 지휘관 훈련"
+    }
+   ],
+   "notes": "[3분] 클릭마다 카드 하나.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 18~20장",
+   "id": "s24",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.04 — 미래의 소방",
+   "title": "새로운 재난, *새로운 장비*",
+   "items": [],
+   "els": [
+    {
+     "id": "fui0",
+     "type": "image",
+     "x": 128,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-fu-wildfire.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "fuc0",
+     "type": "text",
+     "x": 128,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "대형산불",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "fui1",
+     "type": "image",
+     "x": 692,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-fu-heli.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "fuc1",
+     "type": "text",
+     "x": 692,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "헬기 진화",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "fui2",
+     "type": "image",
+     "x": 1256,
+     "y": 280,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-fu-drone.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "fuc2",
+     "type": "text",
+     "x": 1256,
+     "y": 573,
+     "w": 536,
+     "h": 40,
+     "html": "소방 드론",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "fui3",
+     "type": "image",
+     "x": 128,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-fu-robot.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "fuc3",
+     "type": "text",
+     "x": 128,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "무인 소방로봇",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "fui4",
+     "type": "image",
+     "x": 692,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-fu-fanrobot.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "fuc4",
+     "type": "text",
+     "x": 692,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "대용량 방수 로봇",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "fui5",
+     "type": "image",
+     "x": 1256,
+     "y": 639,
+     "w": 536,
+     "h": 287,
+     "src": "media/cr-tr-livefire.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "fuc5",
+     "type": "text",
+     "x": 1256,
+     "y": 932,
+     "w": 536,
+     "h": 40,
+     "html": "실화재 훈련",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    }
+   ],
+   "notes": "[2분] 클릭 두 번 — 재난과 장비.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 18 · 19장",
+   "id": "s25",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.04 — 지휘관 역량 강화 (ICTC)",
+   "title": "가상 현장에서 *지휘*를 연습합니다",
+   "subtitle": "소방위(초급) · 소방경(중급) · 소방령(고급) · 소방정(전략) — 계급에 맞는 지휘관 교육",
+   "items": [],
+   "els": [
+    {
+     "id": "tri0",
+     "type": "image",
+     "x": 330,
+     "y": 320,
+     "w": 616,
+     "h": 272,
+     "src": "media/cr-tr-ground.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "trc0",
+     "type": "text",
+     "x": 330,
+     "y": 598,
+     "w": 616,
+     "h": 40,
+     "html": "현장 훈련",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "tri1",
+     "type": "image",
+     "x": 974,
+     "y": 320,
+     "w": 616,
+     "h": 272,
+     "src": "media/cr-tr-rit.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.08
+    },
+    {
+     "id": "trc1",
+     "type": "text",
+     "x": 974,
+     "y": 598,
+     "w": 616,
+     "h": 40,
+     "html": "RIT 훈련 (소방관 구조)",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.18
+    },
+    {
+     "id": "tri2",
+     "type": "image",
+     "x": 330,
+     "y": 664,
+     "w": 616,
+     "h": 272,
+     "src": "media/cr-tr-ictc1.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.16
+    },
+    {
+     "id": "trc2",
+     "type": "text",
+     "x": 330,
+     "y": 942,
+     "w": 616,
+     "h": 40,
+     "html": "지휘 훈련",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.26
+    },
+    {
+     "id": "tri3",
+     "type": "image",
+     "x": 974,
+     "y": 664,
+     "w": 616,
+     "h": 272,
+     "src": "media/cr-tr-ictc3.webp",
+     "fit": "cover",
+     "mask": "round",
+     "radius": 18,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.24
+    },
+    {
+     "id": "trc3",
+     "type": "text",
+     "x": 974,
+     "y": 942,
+     "w": 616,
+     "h": 40,
+     "html": "가상환경 훈련",
+     "fs": 26,
+     "color": "fg",
+     "weight": 600,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.33999999999999997
+    }
+   ],
+   "notes": "[2분] 재난현장을 효과적이고 안전하게 지휘 · 통솔하도록 가상환경을 활용해 훈련한다. 오늘 강사가 일하는 곳(지휘역량강화센터).\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 20 · 21장",
+   "id": "s26",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "closing",
+   "kicker": "소방은 여러분을 기다리고 있습니다",
+   "title": "뛰어난 *체력*, *인내력*,\n*협동심*을 갖춘 여러분",
+   "items": [
+    {
+     "t": "소방은 국민의 생명 · 신체 · 재산을 지킨다"
+    },
+    {
+     "t": "공채 · 경채, 소방관이 되는 길은 여러 갈래"
+    },
+    {
+     "t": "화재진압 · 구조 · 구급, 그리고 현장 밖의 소방"
+    },
+    {
+     "t": "드론 · 로봇 · AI — 소방은 계속 바뀐다"
+    }
+   ],
+   "meta": "인천소방학교 지휘역량강화센터\n소방장 강지훈",
+   "bg": {
+    "src": "media/em-closing.jpg",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "aura",
+      "x": 50,
+      "y": 40,
+      "r": 60,
+      "c": "orange",
+      "a": 0.2,
+      "s": 0.5
+     },
+     {
+      "t": "ring",
+      "x": 50,
+      "y": 30,
+      "r": 40,
+      "c": "orange",
+      "a": 0.25,
+      "s": 0.5
+     }
+    ]
+   },
+   "notes": "[3분] 수업 처음에 적어 둔 \"소방관이 하는 일\"과 비교하며 마무리. 질의응답.\n[원본] 강사 교안 「소방공무원의 길 — 현장활동분야」 22장",
+   "id": "s27"
+  }
+ ]
+}
