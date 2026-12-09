@@ -709,3 +709,7 @@ body.play.ended .play-pg { display: none; } body.play.ended { cursor: auto !impo
 }
 @media (max-width: 640px) { .pe-tiles { grid-template-columns: 1fr 1fr; } .pe-tile { padding: 12px 14px; } .pe-cols { grid-template-columns: 1fr; } .pe-foot { display: none; } .pe-btns button { flex: 1 1 40%; padding: 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .pe, .pe-in > *, .pe-bar i, .pe-qa i { animation: none !important; transition: none; } }
+
+/* 첫 화면(교안 목록) 배경 그림 — 옅게 깔아 글자를 가리지 않게 */
+body.home .hm-main { background: url(../home-bg.webp) center 62% / min(1200px, 92%) auto no-repeat fixed; }
+@media (max-width: 760px) { body.home .hm-main { background-size: 96% auto; background-position: center 70%; } }
