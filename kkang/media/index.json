@@ -551,6 +551,182 @@
   {
    "src": "media/ent-absence-form.webp",
    "name": "입교 안내 · 결강 · 결석 신청서"
+  },
+  {
+   "src": "media/dt-arming.webp",
+   "name": "드론 정밀비행 · arming"
+  },
+  {
+   "src": "media/dt-auto-land.webp",
+   "name": "드론 정밀비행 · auto-land"
+  },
+  {
+   "src": "media/dt-auto-takeoff.webp",
+   "name": "드론 정밀비행 · auto-takeoff"
+  },
+  {
+   "src": "media/dt-bat-connect.webp",
+   "name": "드론 정밀비행 · bat-connect"
+  },
+  {
+   "src": "media/dt-bat-ctrl.webp",
+   "name": "드론 정밀비행 · bat-ctrl"
+  },
+  {
+   "src": "media/dt-bat-drone.webp",
+   "name": "드론 정밀비행 · bat-drone"
+  },
+  {
+   "src": "media/dt-bat-spec.webp",
+   "name": "드론 정밀비행 · bat-spec"
+  },
+  {
+   "src": "media/dt-charge-led.webp",
+   "name": "드론 정밀비행 · charge-led"
+  },
+  {
+   "src": "media/dt-charge.webp",
+   "name": "드론 정밀비행 · charge"
+  },
+  {
+   "src": "media/dt-components.webp",
+   "name": "드론 정밀비행 · components"
+  },
+  {
+   "src": "media/dt-controller.webp",
+   "name": "드론 정밀비행 · controller"
+  },
+  {
+   "src": "media/dt-distance.webp",
+   "name": "드론 정밀비행 · distance"
+  },
+  {
+   "src": "media/dt-dongle-ok.webp",
+   "name": "드론 정밀비행 · dongle-ok"
+  },
+  {
+   "src": "media/dt-dongle.webp",
+   "name": "드론 정밀비행 · dongle"
+  },
+  {
+   "src": "media/dt-download.webp",
+   "name": "드론 정밀비행 · download"
+  },
+  {
+   "src": "media/dt-emergency.webp",
+   "name": "드론 정밀비행 · emergency"
+  },
+  {
+   "src": "media/dt-flip.webp",
+   "name": "드론 정밀비행 · flip"
+  },
+  {
+   "src": "media/dt-gate-1.webp",
+   "name": "드론 정밀비행 · gate-1"
+  },
+  {
+   "src": "media/dt-gate-2.webp",
+   "name": "드론 정밀비행 · gate-2"
+  },
+  {
+   "src": "media/dt-gate-3.webp",
+   "name": "드론 정밀비행 · gate-3"
+  },
+  {
+   "src": "media/dt-gate-4.webp",
+   "name": "드론 정밀비행 · gate-4"
+  },
+  {
+   "src": "media/dt-grip-pinch.webp",
+   "name": "드론 정밀비행 · grip-pinch"
+  },
+  {
+   "src": "media/dt-grip-thumb.webp",
+   "name": "드론 정밀비행 · grip-thumb"
+  },
+  {
+   "src": "media/dt-install.webp",
+   "name": "드론 정밀비행 · install"
+  },
+  {
+   "src": "media/dt-ir-fix.webp",
+   "name": "드론 정밀비행 · ir-fix"
+  },
+  {
+   "src": "media/dt-ir-info.webp",
+   "name": "드론 정밀비행 · ir-info"
+  },
+  {
+   "src": "media/dt-led.webp",
+   "name": "드론 정밀비행 · led"
+  },
+  {
+   "src": "media/dt-lowbat.webp",
+   "name": "드론 정밀비행 · lowbat"
+  },
+  {
+   "src": "media/dt-pair-ctrl.webp",
+   "name": "드론 정밀비행 · pair-ctrl"
+  },
+  {
+   "src": "media/dt-pair-mode.webp",
+   "name": "드론 정밀비행 · pair-mode"
+  },
+  {
+   "src": "media/dt-pc-protect.webp",
+   "name": "드론 정밀비행 · pc-protect"
+  },
+  {
+   "src": "media/dt-ring-add.webp",
+   "name": "드론 정밀비행 · ring-add"
+  },
+  {
+   "src": "media/dt-ring-pair.webp",
+   "name": "드론 정밀비행 · ring-pair"
+  },
+  {
+   "src": "media/dt-run.webp",
+   "name": "드론 정밀비행 · run"
+  },
+  {
+   "src": "media/dt-settings-icon.webp",
+   "name": "드론 정밀비행 · settings-icon"
+  },
+  {
+   "src": "media/dt-speed-fly.webp",
+   "name": "드론 정밀비행 · speed-fly"
+  },
+  {
+   "src": "media/dt-speed-stop.webp",
+   "name": "드론 정밀비행 · speed-stop"
+  },
+  {
+   "src": "media/dt-sticks.webp",
+   "name": "드론 정밀비행 · sticks"
+  },
+  {
+   "src": "media/dt-throttle-up.webp",
+   "name": "드론 정밀비행 · throttle-up"
+  },
+  {
+   "src": "media/dt-trim-diag.webp",
+   "name": "드론 정밀비행 · trim-diag"
+  },
+  {
+   "src": "media/dt-trim-front.webp",
+   "name": "드론 정밀비행 · trim-front"
+  },
+  {
+   "src": "media/dt-trim-right.webp",
+   "name": "드론 정밀비행 · trim-right"
+  },
+  {
+   "src": "media/dt-trim.webp",
+   "name": "드론 정밀비행 · trim"
+  },
+  {
+   "src": "media/dt-web.webp",
+   "name": "드론 정밀비행 · web"
   }
  ]
 }

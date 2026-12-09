@@ -1,0 +1,2379 @@
+{
+ "app": "taestep",
+ "v": 1,
+ "id": "드론 정밀비행훈련 운영 매뉴얼",
+ "title": "드론 정밀비행훈련 운영 매뉴얼",
+ "subtitle": "스카이킥 EVO · 무선 배틀 게이트 · 전용 프로그램",
+ "audience": "드론 정밀비행훈련 운영자 · 교육생",
+ "minutes": 45,
+ "theme": "paper",
+ "transition": "fade",
+ "accent": "#E8590C",
+ "org": "인천소방학교",
+ "footer": "드론 정밀비행훈련 운영 매뉴얼",
+ "folder": "현장지휘 교안",
+ "created": "2026-12-09T07:42:22.000Z",
+ "modified": "2026-12-09T07:42:22.000Z",
+ "itemBreak": true,
+ "slides": [
+  {
+   "layout": "cover",
+   "kicker": "DRONE PRECISION FLIGHT TRAINING",
+   "title": "드론 정밀비행훈련\n*운영 매뉴얼*",
+   "subtitle": "스카이킥 EVO · 무선 배틀 게이트 · 전용 프로그램",
+   "meta": "인천소방학교\n지휘역량강화센터",
+   "bg": {
+    "src": "media/drone-news3.jpg",
+    "motion": "zoom-in",
+    "tone": "left",
+    "dim": 0.62
+   },
+   "notes": "[표지]\n교육 시작 전 띄워 두는 장.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 1장",
+   "id": "s01"
+  },
+  {
+   "layout": "agenda",
+   "kicker": "TODAY",
+   "title": "오늘의 *순서*",
+   "items": [
+    {
+     "k": "01",
+     "t": "드론 운영방법",
+     "d": "구성 · 특징 · 페어링 · 배터리 · 이륙 · 착륙 · 트림"
+    },
+    {
+     "k": "02",
+     "t": "무선 배틀 게이트 연결",
+     "d": "링 · 삼각대 조립과 각도 조절"
+    },
+    {
+     "k": "03",
+     "t": "전용 프로그램 설치 & 페어링",
+     "d": "동글 · 설치 · 링 연결 · IR 확인"
+    }
+   ],
+   "notes": "[1분] 오늘 흐름 안내.",
+   "id": "s02",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "01",
+   "kicker": "CHAPTER",
+   "title": "드론 운영방법",
+   "subtitle": "스카이킥 EVO 다루기",
+   "notes": "[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 2장",
+   "id": "s03",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 구성",
+   "title": "스카이킥 EVO *구성품*",
+   "items": [
+    {
+     "t": "본체 · 조종기",
+     "d": "스카이킥 EVO 본체, 조종기"
+    },
+    {
+     "t": "배터리 · 충전기",
+     "d": "배터리, USB 케이블 충전기"
+    },
+    {
+     "t": "그 밖의 구성품",
+     "d": "여분 프로펠러 1세트 · 더스트 백 · 사용 설명서"
+    }
+   ],
+   "image": {
+    "src": "media/dt-components.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 3장",
+   "id": "s04",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "table",
+   "kicker": "CH.01 — 제원",
+   "title": "숫자로 보는 *스카이킥 EVO*",
+   "body": "항목 | 제원\n크기 · 무게 | 200 × 200 × 180mm, 110g (배터리 포함)\n최대속력 | 30.5km/h\n배터리 | 500mAh 2S 7.6V continuous 40C\n비행시간 | 6분 (비행 환경에 따라 달라질 수 있음)\n비행거리 | 150m (주변 환경에 따라 달라질 수 있음)\n주파수 방식 | FHSS",
+   "source": "출처 · 매뉴얼 구성 장의 제원표",
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 3장",
+   "id": "s05",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 조종 모드",
+   "title": "*Mode 2*로 운영합니다",
+   "items": [
+    {
+     "t": "스로틀 (Throttle)",
+     "d": "상승 · 하강"
+    },
+    {
+     "t": "러더 (Yaw)",
+     "d": "기체 방향 좌 · 우 회전"
+    },
+    {
+     "t": "엘리베이터 (Pitch)",
+     "d": "전진 · 후진"
+    },
+    {
+     "t": "에일러론 (Roll)",
+     "d": "좌 · 우 이동"
+    },
+    {
+     "t": "모드 바꾸기",
+     "d": "M 버튼을 3초 이상 누른다"
+    }
+   ],
+   "image": {
+    "src": "media/dt-controller.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분] 클릭마다 한 줄씩. 왼쪽 스틱 = 스로틀 · 러더, 오른쪽 스틱 = 엘리베이터 · 에일러론(Mode 2).\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 3장",
+   "id": "s06",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 특징 (Mode 2 기준)",
+   "title": "LED 색 바꾸기 · *360도 플립*",
+   "items": [],
+   "els": [
+    {
+     "id": "fti0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-led.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "ftc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>LED 컬러</b> — 착륙 상태에서 R 버튼을 누르면 순서대로 바뀜",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "fti1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-flip.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    },
+    {
+     "id": "ftc1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>360도 플립</b> — 1.5m 이상 고도, 배터리 절반 이상일 때",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[2분] 플립: 조종기 R 버튼을 길게 누르면 부저가 울리고, 이때 오른쪽 스틱을 앞 · 뒤 · 좌 · 우로 밀면 그 방향으로 플립한다.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 4장",
+   "id": "s07",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 특징 (Mode 2 기준)",
+   "title": "*속도* 조절",
+   "items": [],
+   "els": [
+    {
+     "id": "spi0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-speed-fly.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "spc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>비행 중</b> — L 버튼: 1 → 4(터보) 올림 · R 버튼: 4 → 1 내림",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "spi1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-speed-stop.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    },
+    {
+     "id": "spc1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>정지 상태</b> — L 버튼을 누를 때마다 1 → 2 → 3 → 4 → 1 순환",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[2분] 비행 중에는 L 버튼을 반복해 눌러도 4단계에서 1단계로 돌아가지 않는다(R 버튼도 1단계에서 멈춤).\n비행에 익숙하지 않으면 1단계로 두고 천천히 비행한다.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 5장",
+   "id": "s08",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 페어링 준비",
+   "title": "먼저 *배터리*를 넣습니다",
+   "subtitle": "페어링 — 드론과 조종기가 정보를 주고받을 수 있게 연결하는 작업",
+   "items": [],
+   "els": [
+    {
+     "id": "bti0",
+     "type": "image",
+     "x": 128,
+     "y": 310,
+     "w": 814,
+     "h": 568,
+     "src": "media/dt-bat-drone.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "btc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>드론</b> — 배터리 커넥터를 맞춰 프레임 홈에 끼운다",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "bti1",
+     "type": "image",
+     "x": 978,
+     "y": 310,
+     "w": 814,
+     "h": 568,
+     "src": "media/dt-bat-ctrl.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    },
+    {
+     "id": "btc1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>조종기</b> — AAA 건전지 2개, 극을 맞춰 넣는다",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 6장",
+   "id": "s09",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 페어링 ① 드론",
+   "title": "드론을 흔들어 *페어링 모드*로",
+   "items": [
+    {
+     "t": "배터리를 끼우면 전원이 켜진다"
+    },
+    {
+     "t": "위아래로 10회 이상 흔든다",
+     "d": "전원이 켜지고 30초 안에"
+    },
+    {
+     "t": "LED가 빨강 · 파랑으로 깜빡이면 진입",
+     "d": "실패하면 배터리를 뺐다 끼우고 처음부터"
+    }
+   ],
+   "image": {
+    "src": "media/dt-pair-mode.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분] 시연.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 7장",
+   "id": "s10",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 페어링 ② 조종기",
+   "title": "페어링 버튼 *3초*, ‘띠리릭’",
+   "items": [
+    {
+     "t": "조종기 전원을 켠다"
+    },
+    {
+     "t": "페어링 버튼을 3초 이상 길게",
+     "d": "‘띠리릭’ 소리가 나면 완료"
+    },
+    {
+     "t": "드론 LED가 한 색으로 멈추면 성공"
+    },
+    {
+     "t": "계속 깜빡이면 실패",
+     "d": "페어링 버튼 3초 → 배터리 재장착 → 드론 리셋"
+    }
+   ],
+   "image": {
+    "src": "media/dt-pair-ctrl.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 7장",
+   "id": "s11",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 비행 전 주의사항",
+   "title": "날리기 전에 *네 가지*",
+   "items": [
+    {
+     "t": "안전이 확보된 넓은 실내 공간에서만 비행"
+    },
+    {
+     "t": "항상 드론을 바라보며 조종"
+    },
+    {
+     "t": "추락을 피할 수 없다면 사고 위험이 적은 곳으로"
+    },
+    {
+     "t": "사람이 많은 곳 · 좁은 공간에서는 비행하지 않기"
+    }
+   ],
+   "notes": "[1분] 클릭마다 한 줄씩.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 8장",
+   "id": "s12",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 배터리 관리",
+   "title": "충전은 *5V 1A 미만*으로",
+   "items": [
+    {
+     "t": "5V 1A 미만 USB 충전기",
+     "d": "PC · 노트북 USB 단자도 가능"
+    },
+    {
+     "t": "스마트폰 고속 · 초고속 충전기 금지",
+     "d": "화재 위험"
+    },
+    {
+     "t": "충전 중 빨간 LED → 완충 시 꺼짐",
+     "d": "약 40~50분"
+    },
+    {
+     "t": "완충 배터리 비행시간",
+     "d": "약 6분"
+    }
+   ],
+   "image": {
+    "src": "media/dt-charge.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 9장",
+   "id": "s13",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 배터리 관리",
+   "title": "교체는 *신호*를 보고, 보관은 *절반*",
+   "items": [
+    {
+     "t": "움직임이 느리고 힘이 떨어지면 교체"
+    },
+    {
+     "t": "조종기 부저 + 초록 LED 깜빡임 = 교체"
+    },
+    {
+     "t": "보관은 절반 정도 충전해서",
+     "d": "완충 배터리는 드론에 끼워 약 1분 호버링 후 보관"
+    }
+   ],
+   "image": {
+    "src": "media/dt-lowbat.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 9장",
+   "id": "s14",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 비행 준비",
+   "title": "충전 확인 → *배터리 연결*",
+   "items": [],
+   "els": [
+    {
+     "id": "pri0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-charge-led.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "prc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>충전 확인</b> — 빨간 LED 켜짐 = 충전 중, 꺼짐 = 완료",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "pri1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-bat-connect.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    },
+    {
+     "id": "prc1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>배터리 연결</b> — 조종기가 꺼진 상태에서 드론에 연결",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 10장",
+   "id": "s15",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 비행 준비",
+   "title": "*2m* 떨어져서, “이륙합니다!”",
+   "items": [
+    {
+     "t": "드론과 2m 정도 안전거리",
+     "d": "주변에 사람 · 장애물이 없는지 한 번 더"
+    },
+    {
+     "t": "조종기 전원 버튼 3초",
+     "d": "부저가 울리고 드론 LED가 켜진 채면 페어링 정상"
+    },
+    {
+     "t": "“이륙합니다!” 크게 외친 뒤 이륙"
+    }
+   ],
+   "image": {
+    "src": "media/dt-distance.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 11장",
+   "id": "s16",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 조종기 파지법",
+   "title": "조종기 *잡는 법*",
+   "items": [],
+   "els": [
+    {
+     "id": "gpi0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-grip-thumb.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "gpc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>엄지 파지법</b> (Thumb Grip)",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "gpi1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-grip-pinch.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    },
+    {
+     "id": "gpc1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>엄지검지 파지법</b> (Pinch Grip)",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[1분] 두 방법을 직접 잡아 보게 한다.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 12장",
+   "id": "s17",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 드론 이륙",
+   "title": "*자동 이륙*",
+   "items": [
+    {
+     "t": "조종기 전원 버튼 3초 → 전원 ON"
+    },
+    {
+     "t": "페어링 버튼 3초 → 그 자리에서 이륙"
+    },
+    {
+     "t": "스스로 미끄러지듯 움직이면",
+     "d": "트림 조절 필요"
+    }
+   ],
+   "image": {
+    "src": "media/dt-auto-takeoff.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 13장",
+   "id": "s18",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 드론 이륙 (Mode 2)",
+   "title": "아밍과 *수동 이륙*",
+   "items": [
+    {
+     "t": "아밍 (Arming)",
+     "d": "비행을 위해 드론에 시동을 거는 일"
+    },
+    {
+     "t": "왼쪽 스틱을 왼쪽 아래 또는 오른쪽 아래로",
+     "d": "프로펠러가 돌기 시작하면 이륙 준비"
+    },
+    {
+     "t": "왼쪽 스틱(스로틀)을 올리면 이륙"
+    }
+   ],
+   "image": {
+    "src": "media/dt-arming.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 14장",
+   "id": "s19",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 드론 착륙",
+   "title": "*자동 착륙*",
+   "items": [
+    {
+     "t": "페어링 버튼 3초 → 착륙"
+    },
+    {
+     "t": "바닥에 닿으면 프로펠러가 멈춘다"
+    },
+    {
+     "t": "다시 이륙하려면",
+     "d": "페어링 버튼 3초 → 자동 이륙"
+    }
+   ],
+   "image": {
+    "src": "media/dt-auto-land.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 15장",
+   "id": "s20",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 드론 착륙",
+   "title": "*비상 정지*는 추락입니다",
+   "items": [
+    {
+     "t": "왼쪽 스틱(스로틀)을 내리면 하강"
+    },
+    {
+     "t": "지면에 닿거나 페어링 버튼을 누르면",
+     "d": "프로펠러가 즉시 멈추고 드론은 떨어진다"
+    }
+   ],
+   "image": {
+    "src": "media/dt-emergency.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[1분] 비상 정지는 공중에서도 프로펠러가 멈춘다는 점을 강조한다.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 15장",
+   "id": "s21",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.01 — 드론 트림 (Trim)",
+   "title": "제자리에 멈추게 *미세 조정*",
+   "items": [
+    {
+     "t": "앞 · 뒤 이동 (피치, Pitch)",
+     "d": "트림으로 미세 조정 가능"
+    },
+    {
+     "t": "좌 · 우 이동 (롤, Roll)",
+     "d": "트림으로 미세 조정 가능"
+    },
+    {
+     "t": "상 · 하 (스로틀) · 좌우 회전 (요)",
+     "d": "트림 조정 불가"
+    }
+   ],
+   "image": {
+    "src": "media/dt-trim.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 16장",
+   "id": "s22",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 드론 트림 (Trim)",
+   "title": "흐르는 *반대쪽*으로 누릅니다",
+   "subtitle": "더 이상 흐르지 않고 제자리에서 호버링할 때까지 조절",
+   "items": [],
+   "els": [
+    {
+     "id": "tri0",
+     "type": "image",
+     "x": 128,
+     "y": 320,
+     "w": 531,
+     "h": 558,
+     "src": "media/dt-trim-right.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "trc0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 531,
+     "h": 80,
+     "html": "<b>오른쪽으로 흐를 때</b> — 롤 좌측 버튼<br>(왼쪽이면 반대 버튼)",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "tri1",
+     "type": "image",
+     "x": 695,
+     "y": 320,
+     "w": 531,
+     "h": 558,
+     "src": "media/dt-trim-front.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "trc1",
+     "type": "text",
+     "x": 695,
+     "y": 890,
+     "w": 531,
+     "h": 80,
+     "html": "<b>앞쪽으로 흐를 때</b> — 피치 후진 버튼<br>(뒤쪽이면 반대 버튼)",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "tri2",
+     "type": "image",
+     "x": 1261,
+     "y": 320,
+     "w": 531,
+     "h": 558,
+     "src": "media/dt-trim-diag.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 3,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "trc2",
+     "type": "text",
+     "x": 1261,
+     "y": 890,
+     "w": 531,
+     "h": 80,
+     "html": "<b>대각선으로 흐를 때</b><br>롤 + 피치 함께",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 3,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[2분] 클릭마다 한 가지 경우.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 17장",
+   "id": "s23",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "02",
+   "kicker": "CHAPTER",
+   "title": "무선 배틀 게이트 연결",
+   "subtitle": "링과 삼각대 조립",
+   "notes": "[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 18장",
+   "id": "s24",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.02 — 조립",
+   "title": "링 · 배터리 홀더를 *삼각대*에",
+   "items": [],
+   "els": [
+    {
+     "id": "g1i0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-gate-1.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "g1c0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>①</b> 링과 삼각대를 맞물리고<br>전면 나사를 조여 고정",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "g1i1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-gate-2.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "g1c1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>②</b> 외장 배터리 홀더를 먼저 거치하고<br>홀더 홈과 링 나사를 맞춰 조립",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[2분] 나사: 반시계 = 열기, 시계 = 잠금.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 19 · 20장",
+   "id": "s25",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.02 — 각도 조절",
+   "title": "링 각도는 *45° · 90°*",
+   "items": [],
+   "els": [
+    {
+     "id": "g2i0",
+     "type": "image",
+     "x": 128,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-gate-3.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "g2c0",
+     "type": "text",
+     "x": 128,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>③</b> 양옆 나사를 풀고<br>링을 위로 당긴다",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 1,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    },
+    {
+     "id": "g2i1",
+     "type": "image",
+     "x": 978,
+     "y": 270,
+     "w": 814,
+     "h": 608,
+     "src": "media/dt-gate-4.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "g2c1",
+     "type": "text",
+     "x": 978,
+     "y": 890,
+     "w": 814,
+     "h": 80,
+     "html": "<b>④</b> 원하는 각도로 기울여 각도홈에 끼우고<br>나사를 다시 조여 고정",
+     "fs": 26,
+     "color": "fg",
+     "lh": 1.35,
+     "align": "center",
+     "step": 2,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.15
+    }
+   ],
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 21 · 22장",
+   "id": "s26",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "03",
+   "kicker": "CHAPTER",
+   "title": "전용 프로그램 설치 & 페어링",
+   "subtitle": "동글 · 설치 · 링 연결 · IR 확인",
+   "notes": "[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 23장",
+   "id": "s27",
+   "bg": {
+    "fx": [
+     {
+      "t": "ring",
+      "x": 82,
+      "y": 40,
+      "r": 30,
+      "c": "orange",
+      "a": 0.35,
+      "s": 0.6
+     },
+     {
+      "t": "flow",
+      "y": 70,
+      "r": 24,
+      "c": "orange",
+      "a": 0.25
+     },
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     }
+    ]
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 준비 · 내려받기",
+   "title": "*동글*부터 챙기세요",
+   "items": [
+    {
+     "t": "① ‘동글’ 필수",
+     "d": "프로그램과 무선 배틀 게이트를 잇는 USB"
+    },
+    {
+     "t": "② ‘내일은쌤’ 홈페이지",
+     "d": "자료실 → 소프트웨어 → 드론 & 항공"
+    },
+    {
+     "t": "③ ‘배틀게이트(Battle Gate)’ 게시글",
+     "d": "첨부파일 내려받기"
+    }
+   ],
+   "els": [
+    {
+     "id": "dli0",
+     "type": "image",
+     "x": 1180,
+     "y": 270,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-dongle.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "dli1",
+     "type": "image",
+     "x": 1180,
+     "y": 634,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-download.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    }
+   ],
+   "source": "내려받기 주소 · apps.imssam.me/battle-gate/latest/BattleGate_Setup.exe",
+   "notes": "[2분]\n설치 파일: https://apps.imssam.me/battle-gate/latest/BattleGate_Setup.exe\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 24장",
+   "id": "s28",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 설치",
+   "title": "실행 → *추가 정보* → 실행",
+   "items": [
+    {
+     "t": "④ 내려받은 파일 실행"
+    },
+    {
+     "t": "Windows PC 보호 창이 뜨면",
+     "d": "‘추가 정보’ 클릭 → ‘실행’"
+    },
+    {
+     "t": "⑤ 설치 → 자동 설치 → 마침"
+    }
+   ],
+   "els": [
+    {
+     "id": "ini0",
+     "type": "image",
+     "x": 1180,
+     "y": 270,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-pc-protect.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "ini1",
+     "type": "image",
+     "x": 1180,
+     "y": 634,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-install.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 25장",
+   "id": "s29",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 실행 · 설정",
+   "title": "프로그램을 켜고 *설정 화면*으로",
+   "items": [
+    {
+     "t": "⑥ 무선 배틀 게이트 전원 ON",
+     "d": "바탕화면 배틀게이트 아이콘으로 프로그램 시작"
+    },
+    {
+     "t": "⑦ 메인 화면 위 톱니바퀴",
+     "d": "설정 화면으로 이동"
+    }
+   ],
+   "els": [
+    {
+     "id": "rni0",
+     "type": "image",
+     "x": 1180,
+     "y": 270,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-run.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "rni1",
+     "type": "image",
+     "x": 1180,
+     "y": 634,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-settings-icon.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 26장",
+   "id": "s30",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 동글 연결",
+   "title": "동글을 꽂고 *링 추가 연결*",
+   "items": [
+    {
+     "t": "⑧ 설정 화면에서 USB 동글 연결",
+     "d": "정상이면 왼쪽 안내창에 확인 문구"
+    },
+    {
+     "t": "⑨ IR ON/OFF 옆 공구 표시",
+     "d": "‘링 추가 연결’ 버튼 → 링과 연결 준비"
+    }
+   ],
+   "els": [
+    {
+     "id": "dgi0",
+     "type": "image",
+     "x": 1180,
+     "y": 270,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-dongle-ok.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "dgi1",
+     "type": "image",
+     "x": 1180,
+     "y": 634,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-ring-add.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 27장",
+   "id": "s31",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "split",
+   "kicker": "CH.03 — 링 페어링",
+   "title": "링 버튼 *3초*, 노란 불 *두 번*",
+   "items": [
+    {
+     "t": "⑩ 팝업 안내에 따라",
+     "d": "연결할 링의 버튼(− 또는 +)을 3초 이상"
+    },
+    {
+     "t": "성공",
+     "d": "노란색으로 두 번 깜빡임"
+    },
+    {
+     "t": "실패",
+     "d": "노란색으로 빠르게 깜빡임 → 다시 ‘링 추가 연결’"
+    }
+   ],
+   "image": {
+    "src": "media/dt-ring-pair.webp",
+    "fit": "contain"
+   },
+   "side": "right",
+   "notes": "[2분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 28장",
+   "id": "s32",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — IR 확인 · 보정",
+   "title": "*현재 IR 정보*로 확인",
+   "items": [
+    {
+     "t": "⑪ [현재 IR 정보] 클릭",
+     "d": "왼쪽 화면에 연결된 게이트 정보 확인"
+    },
+    {
+     "t": "아무것도 뜨지 않으면",
+     "d": "페어링 단계부터 다시"
+    },
+    {
+     "t": "⑫ 플레이 중 IR이 잘 안 되면",
+     "d": "[IR 보정]을 한 번 누른다"
+    }
+   ],
+   "els": [
+    {
+     "id": "iri0",
+     "type": "image",
+     "x": 1180,
+     "y": 270,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-ir-info.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.0
+    },
+    {
+     "id": "iri1",
+     "type": "image",
+     "x": 1180,
+     "y": 634,
+     "w": 612,
+     "h": 336,
+     "src": "media/dt-ir-fix.webp",
+     "fit": "contain",
+     "mask": "round",
+     "radius": 18,
+     "fill": "#ffffff",
+     "shadow": true,
+     "step": 0,
+     "anim": "pop",
+     "dur": 0.5,
+     "delay": 0.12
+    }
+   ],
+   "notes": "[1분]\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 29장",
+   "id": "s33",
+   "bg": {
+    "fx": [
+     {
+      "t": "aura",
+      "x": 88,
+      "y": 8,
+      "r": 38,
+      "c": "orange",
+      "a": 0.22,
+      "s": 0.6
+     },
+     {
+      "t": "aura",
+      "x": 6,
+      "y": 92,
+      "r": 34,
+      "c": "sky",
+      "a": 0.18,
+      "d": 4,
+      "s": 0.5
+     },
+     {
+      "t": "dust",
+      "n": 10,
+      "c": "navy",
+      "a": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "layout": "closing",
+   "kicker": "안전! 감사합니다",
+   "title": "현장에서 *안전한*\n드론 운용을",
+   "subtitle": "운영 매뉴얼을 활용해 소방드론 발전에 기여해 주세요.",
+   "items": [
+    {
+     "t": "비행 전 2m 거리 · 주변 확인 · “이륙합니다!”"
+    },
+    {
+     "t": "고속 충전기 금지 · 절반 충전 보관"
+    },
+    {
+     "t": "흐르면 트림, 비상 정지는 추락"
+    },
+    {
+     "t": "IR 정보가 안 뜨면 페어링부터 다시"
+    }
+   ],
+   "meta": "인천소방학교\n지휘역량강화센터",
+   "bg": {
+    "src": "media/em-closing.jpg",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "aura",
+      "x": 50,
+      "y": 40,
+      "r": 60,
+      "c": "orange",
+      "a": 0.2,
+      "s": 0.5
+     }
+    ]
+   },
+   "notes": "[1분] 핵심 네 가지를 다시 짚고 실습으로 넘어간다.\n[원본] 「드론 정밀비행훈련 운영 매뉴얼 v4」 30장",
+   "id": "s34"
+  }
+ ]
+}
