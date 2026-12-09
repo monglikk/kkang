@@ -924,8 +924,8 @@
     }
    ],
    "image": {
-    "src": "media/em-gps.jpg",
-    "caption": "국가지점번호 표지판 읽는 법"
+    "src": "media/loc-national-point.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[3분] 휴대전화 · 일반전화 · IP전화 중 무엇이 위치를 빨리 알려 줄까? 질문 후 설명.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 8장",
@@ -2210,7 +2210,7 @@
     }
    ],
    "image": {
-    "src": "media/em-aed.jpg"
+    "src": "media/aed-device-set.webp"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 28 · 29장",
@@ -2364,7 +2364,7 @@
     }
    ],
    "image": {
-    "src": "media/em-pads.jpg"
+    "src": "media/aed-pads-hold.webp"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 32장",
@@ -2641,7 +2641,7 @@
     }
    ],
    "image": {
-    "src": "media/em-choke.jpg"
+    "src": "media/choke-v-sign.webp"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 37장",
