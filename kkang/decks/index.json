@@ -1,6 +1,39 @@
 {
  "items": [
   {
+   "id": "어린이 생존수영",
+   "title": "어린이 생존수영 — 떠서 기다리기",
+   "subtitle": "물에 빠져도 떠서 기다려요",
+   "audience": "초등학교 3~4학년",
+   "minutes": 80,
+   "slides": 19,
+   "theme": "paper",
+   "modified": "2026-12-10T14:03:09.000Z",
+   "folder": "안전교육 교안"
+  },
+  {
+   "id": "소화기 사용법",
+   "title": "소화기 사용법",
+   "subtitle": "초기 화재엔 소화기 1대가 소방차 1대",
+   "audience": "일반 시민",
+   "minutes": 40,
+   "slides": 19,
+   "theme": "paper",
+   "modified": "2026-12-10T14:03:09.000Z",
+   "folder": "안전교육 교안"
+  },
+  {
+   "id": "화재대피요령",
+   "title": "화재대피요령",
+   "subtitle": "불이 나면 살펴서 대피",
+   "audience": "일반 시민 · 아파트 주민",
+   "minutes": 50,
+   "slides": 19,
+   "theme": "paper",
+   "modified": "2026-12-10T14:03:09.000Z",
+   "folder": "안전교육 교안"
+  },
+  {
    "id": "정책제안 — 소방차량 HUD 도입을 통한 스마트 우선출동체계",
    "title": "소방차량 HUD 도입을 통한 스마트 우선출동체계",
    "subtitle": "운전자의 시선은 전방에, 출동정보는 눈앞에!",

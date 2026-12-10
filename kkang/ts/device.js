@@ -39,6 +39,6 @@
   const bad = rows.filter(r => r.state === 'no').length, warn = rows.filter(r => r.state === 'warn').length;
   document.getElementById('sum').innerHTML = bad ? `<b style="color:var(--a-danger)">꼭 필요한 기능 ${bad}가지가 이 기기에서 되지 않습니다.</b> 아래 빨간 항목을 확인해 주세요.` : warn ? `<b style="color:#15803D">쓰는 데 필요한 기능은 모두 됩니다.</b> 다만 ${warn}가지는 이 기기에서 다르게 동작합니다(노란 항목).` : '<b style="color:#15803D">모든 항목이 정상입니다.</b> 이 기기에서 그대로 쓰시면 됩니다.';
   document.getElementById('rows').innerHTML = rows.map(r => `<tr class="${r.state}"><td>${r.state === 'ok' ? '정상' : r.state === 'warn' ? '다름' : '안 됨'}</td><td>${TS.E(r.name)}${r.note ? `<small>${TS.E(r.note)}</small>` : ''}</td></tr>`).join('');
-  document.getElementById('copy').value = `TAESTEP 기기 점검 ${new Date().toLocaleString('ko-KR')}\n${navigator.userAgent}\n화면 ${innerWidth}×${innerHeight} · 배율 ${devicePixelRatio}\n` + rows.map(r => `[${r.state === 'ok' ? '정상' : r.state === 'warn' ? '다름' : '안 됨'}] ${r.name}${r.note ? ' — ' + r.note : ''}`).join('\n');
+  document.getElementById('copy').value = `KKANG 기기 점검 ${new Date().toLocaleString('ko-KR')}\n${navigator.userAgent}\n화면 ${innerWidth}×${innerHeight} · 배율 ${devicePixelRatio}\n` + rows.map(r => `[${r.state === 'ok' ? '정상' : r.state === 'warn' ? '다름' : '안 됨'}] ${r.name}${r.note ? ' — ' + r.note : ''}`).join('\n');
   window.__deviceRows = rows;
 })();
