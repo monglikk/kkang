@@ -743,6 +743,54 @@
   {
    "src": "media/pp-hud-2.webp",
    "name": "정책제안 · HUD 화면 2안"
+  },
+  {
+   "src": "media/sw-bg-cover.webp",
+   "name": "생존수영 — 표지 배경"
+  },
+  {
+   "src": "media/sw-bg-section.webp",
+   "name": "생존수영 — 장 구분 배경"
+  },
+  {
+   "src": "media/sw-bg-content.webp",
+   "name": "생존수영 — 내용 배경"
+  },
+  {
+   "src": "media/sw-bg-closing.webp",
+   "name": "생존수영 — 마무리 배경"
+  },
+  {
+   "src": "media/ex-bg-cover.webp",
+   "name": "소화기 — 표지 배경"
+  },
+  {
+   "src": "media/ex-bg-section.webp",
+   "name": "소화기 — 장 구분 배경"
+  },
+  {
+   "src": "media/ex-bg-content.webp",
+   "name": "소화기 — 내용 배경"
+  },
+  {
+   "src": "media/ex-bg-closing.webp",
+   "name": "소화기 — 마무리 배경"
+  },
+  {
+   "src": "media/ev-bg-cover.webp",
+   "name": "화재대피 — 표지 배경"
+  },
+  {
+   "src": "media/ev-bg-section.webp",
+   "name": "화재대피 — 장 구분 배경"
+  },
+  {
+   "src": "media/ev-bg-content.webp",
+   "name": "화재대피 — 내용 배경"
+  },
+  {
+   "src": "media/ev-bg-closing.webp",
+   "name": "화재대피 — 마무리 배경"
   }
  ]
 }
