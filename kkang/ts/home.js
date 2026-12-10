@@ -220,7 +220,7 @@
       <div class="grid2"><label class="f"><span>대상</span><input id="nAud" placeholder="예: 현장지휘관(소방령)"></label><label class="f"><span>강의 시간(분)</span><input id="nMin" type="number" min="0" placeholder="60"></label>
       <label class="f"><span>교수요원</span><input id="nWho" value="" placeholder="예: 홍길동"></label><label class="f"><span>기관 이름</span><input id="nOrg" value="" placeholder="예: ○○소방서"></label></div>
       <label class="f"><span>테마</span><select id="nTheme">${Object.entries(TS.THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-      <p class="muted small">강의 한 편의 기본 뼈대 10장이 깔립니다. 내용 구성부터 그림·출처 확인까지 맡기려면 Claude 에게 “TAESTEP 으로 ○○ 교안 만들어 줘”라고 요청하세요.</p>
+      <p class="muted small">강의 한 편의 기본 뼈대 10장이 깔립니다. 내용 구성부터 그림·출처 확인까지 맡기려면 Claude 에게 “kkang 앱으로 ○○ 교안 만들어 줘”라고 요청하세요.</p>
       <div class="row end"><button class="btn ghost" id="mClose">취소</button><button class="btn pri" id="mOk">만들기</button></div>`);
     sh.querySelector('#mClose').onclick = close;
     sh.querySelector('#mOk').onclick = async () => {
