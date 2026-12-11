@@ -1,6 +1,28 @@
 {
  "items": [
   {
+   "id": "완강기 사용법",
+   "title": "완강기 사용법",
+   "subtitle": "계단이 막혔을 때, 창문 밖 마지막 탈출로",
+   "audience": "일반 시민 · 건물 관계자",
+   "minutes": 40,
+   "slides": 19,
+   "theme": "paper",
+   "modified": "2026-12-11T02:12:15.000Z",
+   "folder": "안전교육 교안"
+  },
+  {
+   "id": "공기호흡기 착용법",
+   "title": "공기호흡기 착용법",
+   "subtitle": "점검 → 착용 → 사용 → 탈착",
+   "audience": "소방대원 · 교육생",
+   "minutes": 50,
+   "slides": 22,
+   "theme": "paper",
+   "modified": "2026-12-11T02:12:15.000Z",
+   "folder": "소방장비 교안"
+  },
+  {
    "id": "어린이 생존수영",
    "title": "어린이 생존수영 — 떠서 기다리기",
    "subtitle": "물에 빠져도 떠서 기다려요",

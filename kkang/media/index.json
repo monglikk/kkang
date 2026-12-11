@@ -791,6 +791,38 @@
   {
    "src": "media/ev-bg-closing.webp",
    "name": "화재대피 — 마무리 배경"
+  },
+  {
+   "src": "media/sc-bg-cover.webp",
+   "name": "공기호흡기 — 표지 배경"
+  },
+  {
+   "src": "media/sc-bg-section.webp",
+   "name": "공기호흡기 — 장 구분 배경"
+  },
+  {
+   "src": "media/sc-bg-content.webp",
+   "name": "공기호흡기 — 내용 배경"
+  },
+  {
+   "src": "media/sc-bg-closing.webp",
+   "name": "공기호흡기 — 마무리 배경"
+  },
+  {
+   "src": "media/dc-bg-cover.webp",
+   "name": "완강기 — 표지 배경"
+  },
+  {
+   "src": "media/dc-bg-section.webp",
+   "name": "완강기 — 장 구분 배경"
+  },
+  {
+   "src": "media/dc-bg-content.webp",
+   "name": "완강기 — 내용 배경"
+  },
+  {
+   "src": "media/dc-bg-closing.webp",
+   "name": "완강기 — 마무리 배경"
   }
  ]
 }

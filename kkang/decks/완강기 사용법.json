@@ -1,0 +1,796 @@
+{
+ "app": "taestep",
+ "v": 1,
+ "id": "완강기 사용법",
+ "title": "완강기 사용법",
+ "subtitle": "계단이 막혔을 때, 창문 밖 마지막 탈출로",
+ "audience": "일반 시민 · 건물 관계자",
+ "minutes": 40,
+ "accent": "#2B8A3E",
+ "footer": "완강기 사용법",
+ "theme": "paper",
+ "transition": "fade",
+ "org": "인천소방학교",
+ "folder": "안전교육 교안",
+ "created": "2026-12-11T02:12:15.000Z",
+ "modified": "2026-12-11T02:12:15.000Z",
+ "slides": [
+  {
+   "layout": "cover",
+   "kicker": "DESCENDER · 완강기",
+   "title": "완강기\n*사용법*",
+   "subtitle": "계단이 막혔을 때, 창문 밖 마지막 탈출로",
+   "meta": "대상: 일반 시민 · 건물 관계자\n시간: 40분 (실습 포함)",
+   "notes": "[표지]\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc01",
+   "bg": {
+    "src": "media/dc-bg-cover.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 12,
+      "c": "navy",
+      "a": 0.3
+     },
+     {
+      "t": "shine",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "statement",
+   "kicker": "QUESTION",
+   "title": "우리 집 · 사무실 완강기,\n*어디에* 있는지 아세요?",
+   "subtitle": "있는 줄 몰라서, 쓸 줄 몰라서 못 쓰는 일이 가장 많습니다",
+   "notes": "[2분] 손을 들게 해서 위치를 아는 사람이 몇 명인지 확인.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc02",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   }
+  },
+  {
+   "layout": "agenda",
+   "kicker": "TODAY",
+   "title": "오늘의 *순서*",
+   "items": [
+    {
+     "k": "01",
+     "t": "완강기 알기",
+     "d": "구성 · 종류 · 점검"
+    },
+    {
+     "k": "02",
+     "t": "언제 쓰나",
+     "d": "계단 대피가 먼저"
+    },
+    {
+     "k": "03",
+     "t": "사용법",
+     "d": "걸고 · 던지고 · 입고 · 조이고 · 내려간다"
+    },
+    {
+     "k": "04",
+     "t": "실습",
+     "d": "벨트 착용 · 하강 체험"
+    },
+    {
+     "k": "05",
+     "t": "정리",
+     "d": "OX 퀴즈 · 가정 과제"
+    }
+   ],
+   "notes": "[30초]\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc03",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "01",
+   "kicker": "CHAPTER",
+   "title": "완강기 알기",
+   "subtitle": "구성 · 종류 · 점검",
+   "notes": "[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc04",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "cards",
+   "kicker": "CH.01 — 구성",
+   "title": "네 가지로 *이루어져* 있습니다",
+   "items": [
+    {
+     "k": "01",
+     "t": "지지대",
+     "d": "창가 벽 · 바닥에 고정된 걸이"
+    },
+    {
+     "k": "02",
+     "t": "조속기",
+     "d": "내려가는 속도를 일정하게 조절\n후크로 지지대에 건다"
+    },
+    {
+     "k": "03",
+     "t": "로프",
+     "d": "양 끝에 벨트, 감아 둔 릴"
+    },
+    {
+     "k": "04",
+     "t": "벨트",
+     "d": "겨드랑이 아래에 거는 안전벨트"
+    }
+   ],
+   "notes": "[3분] 실물 또는 보관함을 열어 보여 준다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc05",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "compare",
+   "kicker": "CH.01 — 종류",
+   "title": "완강기와 *간이완강기*",
+   "items": [
+    {
+     "k": "완강기",
+     "t": "여러 사람이 번갈아",
+     "d": "로프 양 끝의 벨트가 번갈아 오르내림\n한 사람이 내려가면 다음 사람이 이어서"
+    },
+    {
+     "k": "간이완강기",
+     "t": "연속 사용 불가",
+     "d": "번갈아 쓰도록 만든 장비가 아님\n설명서대로 사용"
+    }
+   ],
+   "source": "종류별 정의 · 사용 인원 · 설치 기준은 화재안전기준 · 제품 설명서 확인 필요",
+   "notes": "[2분] 우리 건물에 어떤 것이 있는지 미리 확인해 두라고 안내.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc06",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.01 — 평소 점검",
+   "title": "한 번은 *열어 보세요*",
+   "items": [
+    {
+     "t": "위치 · 표시",
+     "d": "보관함 위치와 사용법 표지가 보이는지"
+    },
+    {
+     "t": "지지대",
+     "d": "흔들림 · 녹 · 고정 볼트 풀림"
+    },
+    {
+     "t": "로프",
+     "d": "꼬임 · 닳음 · 끊어진 곳"
+    },
+    {
+     "t": "벨트 · 조속기",
+     "d": "찢어짐 · 녹 · 후크 잠금"
+    },
+    {
+     "t": "창문",
+     "d": "방범창 · 물건에 막히지 않았는지"
+    }
+   ],
+   "notes": "[2분] 이상이 있으면 건물 관리자에게 알린다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc07",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "02",
+   "kicker": "CHAPTER",
+   "title": "언제 쓰나",
+   "subtitle": "완강기보다 먼저 할 일",
+   "notes": "[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc08",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "statement",
+   "kicker": "원칙",
+   "title": "완강기는 *마지막* 수단입니다",
+   "subtitle": "계단 대피가 먼저 — 연기 · 불길로 길이 막혔을 때 씁니다",
+   "notes": "[1분] 불이 나면 119 신고와 함께 계단으로 대피하는 것이 기본.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc09",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   }
+  },
+  {
+   "layout": "compare",
+   "kicker": "CH.02 — 판단",
+   "title": "*계단*으로? *창문*으로?",
+   "items": [
+    {
+     "k": "계단으로",
+     "t": "길이 열려 있을 때",
+     "d": "복도 · 계단에 연기가 적다\n현관문 손잡이가 뜨겁지 않다\n젖은 수건으로 코 · 입을 막고 낮은 자세로"
+    },
+    {
+     "k": "완강기 · 구조 요청",
+     "t": "길이 막혔을 때",
+     "d": "문을 열면 연기가 밀려든다\n119 에 내 위치를 알리고 창가에서 구조 요청\n불길이 다가오면 완강기로"
+    }
+   ],
+   "notes": "[3분] 아파트는 대피공간 · 경량칸막이 · 하향식 피난구가 있는지도 함께 확인하라고 안내(건물마다 다름).\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc10",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "03",
+   "kicker": "CHAPTER",
+   "title": "사용법",
+   "subtitle": "다섯 동작이면 준비 끝",
+   "notes": "[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc11",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "statement",
+   "kicker": "오늘의 구호",
+   "title": "*걸고, 펴고, 던지고,*\n입고, 조이고!",
+   "subtitle": "다섯 동작 뒤 벽을 짚으며 천천히 내려갑니다",
+   "notes": "[1분] 다 함께 구호를 따라 외친다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc12",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   }
+  },
+  {
+   "layout": "steps",
+   "kicker": "CH.03 — 준비 5단계",
+   "title": "창문을 열고 *순서대로*",
+   "items": [
+    {
+     "t": "걸기",
+     "d": "지지대 고리에 후크를 걸고 잠금 확인"
+    },
+    {
+     "t": "펴기",
+     "d": "지지대를 창밖으로 밀어 펼친다"
+    },
+    {
+     "t": "던지기",
+     "d": "아래를 살피고 로프 릴을 창밖으로"
+    },
+    {
+     "t": "입기",
+     "d": "벨트를 머리부터 넣어 겨드랑이 아래에"
+    },
+    {
+     "t": "조이기",
+     "d": "조임 고리를 가슴 쪽으로 당겨 조인다"
+    }
+   ],
+   "notes": "[시범 5분] 릴을 던질 때 아래에 사람 · 장애물이 없는지 반드시 본다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc13",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "CH.03 — 내려갈 때",
+   "title": "벽을 보고, *팔은 아래로*",
+   "items": [
+    {
+     "t": "벽을 향해 나간다",
+     "d": "창틀에 걸터앉아 몸을 돌려 벽을 마주 본다"
+    },
+    {
+     "t": "두 손으로 벽을 가볍게",
+     "d": "벽에 부딪히지 않게 밀어 내며 내려간다"
+    },
+    {
+     "t": "팔을 위로 들지 않는다",
+     "d": "벨트가 빠질 수 있다"
+    },
+    {
+     "t": "로프를 붙잡지 않는다",
+     "d": "속도는 조속기가 맞춰 준다"
+    },
+    {
+     "t": "땅에 닿으면 비켜 준다",
+     "d": "벨트를 벗고 다음 사람을 위해 자리를 비운다"
+    }
+   ],
+   "notes": "[3분] 팔을 위로 드는 자세가 가장 위험하다는 점을 시범으로 보여 준다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc14",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "cards",
+   "kicker": "CH.03 — 자주 하는 실수",
+   "title": "이러면 *위험합니다*",
+   "items": [
+    {
+     "k": "01",
+     "t": "후크 잠금 안 함",
+     "d": "걸기만 하고 잠그지 않으면 빠질 수 있다"
+    },
+    {
+     "k": "02",
+     "t": "벨트를 허리에",
+     "d": "겨드랑이 아래가 아니면 몸이 뒤집힌다"
+    },
+    {
+     "k": "03",
+     "t": "만세 자세",
+     "d": "팔을 들면 벨트에서 빠진다"
+    },
+    {
+     "k": "04",
+     "t": "아래 확인 안 함",
+     "d": "릴 · 사람이 부딪힐 수 있다"
+    }
+   ],
+   "notes": "[2분]\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc15",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "section",
+   "k": "04",
+   "kicker": "PRACTICE",
+   "title": "실습",
+   "subtitle": "지상에서 먼저, 그다음 체험",
+   "notes": "[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc16",
+   "bg": {
+    "src": "media/dc-bg-section.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   },
+   "tr": "zoom"
+  },
+  {
+   "layout": "table",
+   "kicker": "PRACTICE — 진행 예시",
+   "title": "*지상*에서 먼저 익힙니다",
+   "body": "순서 | 내용 | 담당\n① 시범 | 강사가 준비 5단계 · 하강 자세 시범 | 주강사\n② 지상 실습 | 전원 벨트 착용 · 조이기 · 자세 연습 | 보조강사\n③ 하강 체험 | 희망자만, 안전 확보 장치를 갖춘 시설에서 | 주강사 · 안전요원\n④ 정리 | 로프 감기 · 보관함 정리 | 전원",
+   "notes": "[15분] 운영 예시 — 장소 · 인원 · 시설에 맞춰 조정.\n하강 체험은 반드시 안전 확보 장치와 안전요원을 갖춘 교육 시설에서만.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc17",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "bullets",
+   "kicker": "OX 퀴즈",
+   "title": "맞으면 *O*, 틀리면 *X*",
+   "items": [],
+   "els": [
+    {
+     "id": "oxn0",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 128,
+     "y": 278,
+     "w": 64,
+     "h": 64,
+     "fill": "accent",
+     "html": "1",
+     "fs": 30,
+     "color": "#FFFFFF",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.0
+    },
+    {
+     "id": "oxq0",
+     "type": "text",
+     "x": 224,
+     "y": 268,
+     "w": 1000,
+     "h": 84,
+     "html": "불이 나면 완강기부터 찾는다",
+     "fs": 36,
+     "color": "title",
+     "weight": 600,
+     "valign": "middle",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.0
+    },
+    {
+     "id": "oxa0",
+     "type": "shape",
+     "shape": "round",
+     "x": 1250,
+     "y": 272,
+     "w": 542,
+     "h": 76,
+     "radius": 38,
+     "fill": "#3B4256",
+     "color": "#FFFFFF",
+     "fs": 30,
+     "html": "<b>X</b> &nbsp;계단 대피가 먼저",
+     "step": 1,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "id": "oxl0",
+     "type": "line",
+     "x": 128,
+     "y": 380,
+     "w": 1664,
+     "h": 2,
+     "stroke": "line",
+     "sw": 2,
+     "step": 0,
+     "anim": "fade"
+    },
+    {
+     "id": "oxn1",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 128,
+     "y": 414,
+     "w": 64,
+     "h": 64,
+     "fill": "accent",
+     "html": "2",
+     "fs": 30,
+     "color": "#FFFFFF",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "oxq1",
+     "type": "text",
+     "x": 224,
+     "y": 404,
+     "w": 1000,
+     "h": 84,
+     "html": "벨트는 겨드랑이 아래에 건다",
+     "fs": 36,
+     "color": "title",
+     "weight": 600,
+     "valign": "middle",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "oxa1",
+     "type": "shape",
+     "shape": "round",
+     "x": 1250,
+     "y": 408,
+     "w": 542,
+     "h": 76,
+     "radius": 38,
+     "fill": "accent",
+     "color": "#FFFFFF",
+     "fs": 30,
+     "html": "<b>O</b>",
+     "step": 2,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "id": "oxl1",
+     "type": "line",
+     "x": 128,
+     "y": 516,
+     "w": 1664,
+     "h": 2,
+     "stroke": "line",
+     "sw": 2,
+     "step": 0,
+     "anim": "fade"
+    },
+    {
+     "id": "oxn2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 128,
+     "y": 550,
+     "w": 64,
+     "h": 64,
+     "fill": "accent",
+     "html": "3",
+     "fs": 30,
+     "color": "#FFFFFF",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.2
+    },
+    {
+     "id": "oxq2",
+     "type": "text",
+     "x": 224,
+     "y": 540,
+     "w": 1000,
+     "h": 84,
+     "html": "내려갈 때 두 팔을 들어 로프를 잡는다",
+     "fs": 36,
+     "color": "title",
+     "weight": 600,
+     "valign": "middle",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.2
+    },
+    {
+     "id": "oxa2",
+     "type": "shape",
+     "shape": "round",
+     "x": 1250,
+     "y": 544,
+     "w": 542,
+     "h": 76,
+     "radius": 38,
+     "fill": "#3B4256",
+     "color": "#FFFFFF",
+     "fs": 30,
+     "html": "<b>X</b> &nbsp;벨트가 빠져요",
+     "step": 3,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "id": "oxl2",
+     "type": "line",
+     "x": 128,
+     "y": 652,
+     "w": 1664,
+     "h": 2,
+     "stroke": "line",
+     "sw": 2,
+     "step": 0,
+     "anim": "fade"
+    },
+    {
+     "id": "oxn3",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 128,
+     "y": 686,
+     "w": 64,
+     "h": 64,
+     "fill": "accent",
+     "html": "4",
+     "fs": 30,
+     "color": "#FFFFFF",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.3
+    },
+    {
+     "id": "oxq3",
+     "type": "text",
+     "x": 224,
+     "y": 676,
+     "w": 1000,
+     "h": 84,
+     "html": "릴은 아래를 살피고 창밖으로 던진다",
+     "fs": 36,
+     "color": "title",
+     "weight": 600,
+     "valign": "middle",
+     "step": 0,
+     "anim": "fade",
+     "dur": 0.4,
+     "delay": 0.3
+    },
+    {
+     "id": "oxa3",
+     "type": "shape",
+     "shape": "round",
+     "x": 1250,
+     "y": 680,
+     "w": 542,
+     "h": 76,
+     "radius": 38,
+     "fill": "accent",
+     "color": "#FFFFFF",
+     "fs": 30,
+     "html": "<b>O</b>",
+     "step": 4,
+     "anim": "pop",
+     "dur": 0.45
+    }
+   ],
+   "notes": "[3분] 클릭할 때마다 답이 하나씩 나온다.\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc18",
+   "bg": {
+    "src": "media/dc-bg-content.webp",
+    "motion": "none",
+    "tone": "none",
+    "dim": 0,
+    "fx": [
+     {
+      "t": "dust",
+      "n": 8,
+      "c": "navy",
+      "a": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "layout": "closing",
+   "kicker": "핵심 정리",
+   "title": "걸고, 펴고, 던지고,\n입고, *조이고!*",
+   "items": [
+    {
+     "t": "계단 대피가 먼저, 완강기는 마지막 수단"
+    },
+    {
+     "t": "벨트는 겨드랑이 아래, 조임 고리는 가슴 쪽"
+    },
+    {
+     "t": "벽을 보고, 팔은 아래로, 로프는 잡지 않기"
+    },
+    {
+     "t": "가정 과제: 우리 건물 완강기 위치 확인"
+    }
+   ],
+   "meta": "완강기 사용법\n일반 시민 40분",
+   "notes": "[2분]\n[출처] 일반적인 사용 요령으로 작성 — 보유 장비 설명서 · 기관 지침으로 확인 필요",
+   "id": "dc19",
+   "bg": {
+    "src": "media/dc-bg-closing.webp",
+    "motion": "zoom-in",
+    "tone": "none",
+    "dim": 0
+   }
+  }
+ ]
+}
