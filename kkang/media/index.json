@@ -839,6 +839,22 @@
   {
    "src": "media/fp-bg-closing.webp",
    "name": "소방계획서 — 마무리 배경"
+  },
+  {
+   "src": "media/te-bg-cover.webp",
+   "name": "소방교육훈련 — 표지 배경"
+  },
+  {
+   "src": "media/te-bg-section.webp",
+   "name": "소방교육훈련 — 장 구분 배경"
+  },
+  {
+   "src": "media/te-bg-content.webp",
+   "name": "소방교육훈련 — 내용 배경"
+  },
+  {
+   "src": "media/te-bg-closing.webp",
+   "name": "소방교육훈련 — 마무리 배경"
   }
  ]
 }
