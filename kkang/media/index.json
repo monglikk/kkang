@@ -855,6 +855,26 @@
   {
    "src": "media/te-bg-closing.webp",
    "name": "소방교육훈련 — 마무리 배경"
+  },
+  {
+   "src": "media/jj-map.webp",
+   "name": "제주 맛집 — 제주 지도 (개략도)"
+  },
+  {
+   "src": "media/jj-bg-cover.webp",
+   "name": "제주 맛집 — 표지 배경"
+  },
+  {
+   "src": "media/jj-bg-section.webp",
+   "name": "제주 맛집 — 장 구분 배경"
+  },
+  {
+   "src": "media/jj-bg-content.webp",
+   "name": "제주 맛집 — 내용 배경"
+  },
+  {
+   "src": "media/jj-bg-closing.webp",
+   "name": "제주 맛집 — 마무리 배경"
   }
  ]
 }
