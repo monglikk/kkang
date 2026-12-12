@@ -823,6 +823,22 @@
   {
    "src": "media/dc-bg-closing.webp",
    "name": "완강기 — 마무리 배경"
+  },
+  {
+   "src": "media/fp-bg-cover.webp",
+   "name": "소방계획서 — 표지 배경"
+  },
+  {
+   "src": "media/fp-bg-section.webp",
+   "name": "소방계획서 — 장 구분 배경"
+  },
+  {
+   "src": "media/fp-bg-content.webp",
+   "name": "소방계획서 — 내용 배경"
+  },
+  {
+   "src": "media/fp-bg-closing.webp",
+   "name": "소방계획서 — 마무리 배경"
   }
  ]
 }
