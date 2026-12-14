@@ -875,6 +875,24 @@
   {
    "src": "media/jj-bg-closing.webp",
    "name": "제주 맛집 — 마무리 배경"
-  }
- ]
+  },
+  { "src": "media/cc-pc-monitor.jpg", "name": "훈련실 운영 · 훈련통제석 운영PC 중앙 모니터" },
+  { "src": "media/cc-ctrl-main.jpg", "name": "훈련실 운영 · 전체 통합 제어 시스템 화면" },
+  { "src": "media/cc-ctrl-rooms.jpg", "name": "훈련실 운영 · 통합 제어 — 훈련실별 출력" },
+  { "src": "media/cc-ctrl-full.jpg", "name": "훈련실 운영 · 통합 제어 — 전체 화면" },
+  { "src": "media/cc-booth-panel.jpg", "name": "훈련실 운영 · 훈련부스 점검부" },
+  { "src": "media/cc-cmd-booth.jpg", "name": "훈련실 운영 · 지휘관 훈련부스" },
+  { "src": "media/cc-booth-pc-rack.jpg", "name": "훈련실 운영 · 훈련부스 PC 보관함" },
+  { "src": "media/cc-board-input.jpg", "name": "훈련실 운영 · 전자칠판 입력 전환" },
+  { "src": "media/cc-board-hdmi.jpg", "name": "훈련실 운영 · 전자칠판 전면 HDMI" },
+  { "src": "media/cc-board-pen.jpg", "name": "훈련실 운영 · 전자칠판 펜 설정" },
+  { "src": "media/cc-debrief-monitor.jpg", "name": "훈련실 운영 · 디브리핑실 협탁 모니터" },
+  { "src": "media/cc-debrief-touch.jpg", "name": "훈련실 운영 · 디브리핑실 음량 터치패드" },
+  { "src": "media/cc-eval-rack.jpg", "name": "훈련실 운영 · 평가실 장비 보관함" },
+  { "src": "media/cc-eval-power.jpg", "name": "훈련실 운영 · 평가실 순차전원기" },
+  { "src": "media/cc-eval-pc.jpg", "name": "훈련실 운영 · 평가 운영 PC" },
+  { "src": "media/cc-eval-record.jpg", "name": "훈련실 운영 · 평가실 녹화 프로그램" },
+  { "src": "media/cc-eval-audio.jpg", "name": "훈련실 운영 · 평가실 오디오 채널" },
+  { "src": "media/cc-eval-mics.jpg", "name": "훈련실 운영 · 평가관실 마이크" }
+]
 }
