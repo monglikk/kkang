@@ -941,6 +941,7 @@
   { "src": "media/cc-eval-pc.jpg", "name": "훈련실 운영 · 평가 운영 PC" },
   { "src": "media/cc-eval-record.jpg", "name": "훈련실 운영 · 평가실 녹화 프로그램" },
   { "src": "media/cc-eval-audio.jpg", "name": "훈련실 운영 · 평가실 오디오 채널" },
-  { "src": "media/cc-eval-mics.jpg", "name": "훈련실 운영 · 평가관실 마이크" }
+  { "src": "media/cc-eval-mics.jpg", "name": "훈련실 운영 · 평가관실 마이크" },
+  { "src": "media/commander-dusk-radio.webp", "name": "현장지휘관 · 해 질 녘 화재 현장 무전 지휘 (AI 생성 배경)" }
 ]
 }
