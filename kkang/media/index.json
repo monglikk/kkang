@@ -1,6 +1,54 @@
 {
  "items": [
   {
+   "src": "media/vs-resp.jpg",
+   "name": "호흡 측정 — 들숨 · 날숨"
+  },
+  {
+   "src": "media/vs-bst-1.jpg",
+   "name": "혈당 측정 1~4단계"
+  },
+  {
+   "src": "media/vs-bst-2.jpg",
+   "name": "혈당 측정 5~8단계"
+  },
+  {
+   "src": "media/bd-circular.jpg",
+   "name": "붕대 환행대 단계 사진"
+  },
+  {
+   "src": "media/bd-spiral.jpg",
+   "name": "붕대 나선대 단계 사진"
+  },
+  {
+   "src": "media/bd-fig8-knee.jpg",
+   "name": "붕대 8자대 무릎 단계 사진"
+  },
+  {
+   "src": "media/bd-fig8-elbow.jpg",
+   "name": "붕대 8자대 팔꿈치 단계 사진"
+  },
+  {
+   "src": "media/bd-wrist.jpg",
+   "name": "붕대 손목 단계 사진"
+  },
+  {
+   "src": "media/bd-ankle.jpg",
+   "name": "붕대 발목 단계 사진"
+  },
+  {
+   "src": "media/bd-head-1.jpg",
+   "name": "회귀붕대 머리 1 단계 사진"
+  },
+  {
+   "src": "media/bd-head-2.jpg",
+   "name": "회귀붕대 머리 2 단계 사진"
+  },
+  {
+   "src": "media/bd-hand.jpg",
+   "name": "회귀붕대 손 단계 사진"
+  },
+  {
    "src": "media/ifsa-emblem.webp",
    "name": "IFSA 엠블럼"
   },
