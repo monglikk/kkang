@@ -25,10 +25,13 @@
     play: svg('<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/>'),
     plus: svg('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
     check: svg('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m9 12 2 2 4-4.5M9 17.5h6"/>'),
+    back: svg('<path d="M15 5l-7 7 7 7"/>'),
     home: svg('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z"/>'),
     out: svg('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'),
     eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
     key: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    note: svg('<path d="M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15H7.5A1.5 1.5 0 0 1 6 18.5Z"/><path d="M6 18.5A1.5 1.5 0 0 1 7.5 17H18M9.5 8h5M9.5 11.5h5"/>'),
+    cal: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01M8 17.5h2M12 17.5h2"/>'),
     folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>'),
   };
   const BG = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>`;
@@ -49,19 +52,18 @@
     </header>
     <main class="st-stage" id="stStage">
       <div class="st-emblem" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div>
-      <svg class="st-ring" viewBox="0 0 1000 300" aria-hidden="true">
+      <svg class="st-ring" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="stRg" x1="0" x2="1"><stop offset="0" stop-color="#FF8A3D" stop-opacity="0"/><stop offset=".5" stop-color="#FFB86B"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></linearGradient>
         <radialGradient id="stDisc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".22"/><stop offset=".7" stop-color="#FF6A00" stop-opacity=".06"/><stop offset="1" stop-color="#FF6A00" stop-opacity="0"/></radialGradient></defs>
         <ellipse cx="500" cy="150" rx="490" ry="140" fill="url(#stDisc)"/>
-        <ellipse cx="500" cy="150" rx="470" ry="128" fill="none" stroke="rgba(255,170,110,.35)" stroke-width="2"/>
-        <ellipse class="st-dash" cx="500" cy="150" rx="430" ry="113" fill="none" stroke="rgba(255,190,140,.55)" stroke-width="3" stroke-dasharray="6 18"/>
-        <ellipse cx="500" cy="150" rx="300" ry="76" fill="none" stroke="rgba(255,170,110,.22)" stroke-width="2"/>
-        <path class="st-arc" d="M80 170 A 430 113 0 0 0 920 170" fill="none" stroke="url(#stRg)" stroke-width="5" stroke-linecap="round"/>
+        <ellipse vector-effect="non-scaling-stroke" cx="500" cy="150" rx="470" ry="128" fill="none" stroke="rgba(255,170,110,.35)" stroke-width="2"/>
+        <ellipse vector-effect="non-scaling-stroke" class="st-dash" cx="500" cy="150" rx="430" ry="113" fill="none" stroke="rgba(255,190,140,.55)" stroke-width="3" stroke-dasharray="6 18"/>
+        <ellipse vector-effect="non-scaling-stroke" cx="500" cy="150" rx="300" ry="76" fill="none" stroke="rgba(255,170,110,.22)" stroke-width="2"/>
+        <path vector-effect="non-scaling-stroke" class="st-arc" d="M80 170 A 430 113 0 0 0 920 170" fill="none" stroke="url(#stRg)" stroke-width="5" stroke-linecap="round"/>
       </svg>
       <div class="st-nodes" id="stNodes"></div>
-      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG DECK <small>교안</small></b><span>교안 목록 열기 · 고치기 · 발표</span></button>
+      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG PPT <small>교안</small></b><span>교안 목록 열기 · 고치기 · 발표</span></button><p class="st-hint" aria-hidden="true">‹ 옆으로 밀면 돌아갑니다 ›</p>
     </main>
-    <nav class="st-dock" id="stDock" aria-label="폴더"></nav>
     <p class="st-note" id="stNote">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>`;
   /* ① 처음 화면 — 게스트 · 관리자 고르기 */
   const PICK = () => `${BG}
@@ -115,9 +117,10 @@
   /* 들어가기 — 시작 화면을 닫고, 필요하면 목록 화면의 단추를 대신 누른다 */
   const enter = then => { done(); clearInterval(timer); box.classList.add('leaving'); setTimeout(() => { root.classList.remove('at-start'); box.remove(); if (then) then(); }, 380); };
   const tap = sel => () => { let n = 0; const go = () => { const el = document.querySelector(sel); if (el) el.click(); else if (n++ < 20) setTimeout(go, 150); }; go(); };
+  const tapF = f => () => { let n = 0; const go = () => { const el = [...document.querySelectorAll('#folders [data-f]')].find(b => b.dataset.f === f); if (el) el.click(); else if (n++ < 20) setTimeout(go, 150); }; go(); };
   const toDash = () => { ss('dash'); location.reload(); };
   function showPick() {
-    view = 'pick'; ss(null); box.className = 'start is-pick'; box.innerHTML = PICK(); run();
+    orbitStop(); view = 'pick'; ss(null); box.className = 'start is-pick'; box.innerHTML = PICK(); run();
     const st = A ? A.state : 'unset';
     if (st === 'unset') { $('stAdmT').textContent = '관리자로 들어가기'; $('stAdmS').textContent = '관리자 비밀번호가 아직 없습니다 — 먼저 정합니다'; }
     else if (st === 'admin') { $('stAdmS').textContent = '이 기기는 로그인이 유지돼 있습니다 — 바로 들어갑니다'; }
@@ -129,11 +132,66 @@
     };
     setTimeout(() => { const g = $('stGuest'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
+  /* ③ KKANG PPT — 교안 폴더 한눈에 보기. 폴더를 누르면 그 폴더 목록으로 들어간다 */
+  function showPpt() {
+    orbitStop(); view = 'ppt'; box.className = 'start is-ppt'; box.scrollTop = 0;
+    box.innerHTML = `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>첫 화면</span></button><h1>KKANG PPT <small>교안 폴더</small></h1><span class="sp"></span><button class="st-act" id="ppAll">${IC.deck}<span>전체 목록 열기</span></button></header>
+      <main class="pp-grid" id="ppGrid"><p class="pp-wait">교안을 불러오는 중…</p></main>`;
+    $('ppBack').onclick = showDash; $('ppAll').onclick = () => enter(tapF(''));
+    (async () => {
+      let all = []; try { all = await TSStore.list(); } catch (e) { }
+      const by = {}; all.forEach(x => { const f = x.folder || ''; (by[f] = by[f] || []).push(x); });
+      const GF = A ? A.GUEST : '';
+      const names = Object.keys(by).filter(Boolean).sort((a, b) => a === GF ? -1 : b === GF ? 1 : a.localeCompare(b, 'ko'));
+      const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean);
+      const tile = (k, name, list, ic, cls) => `<button class="pp-t${cls ? ' ' + cls : ''}" data-k="${E(k)}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(name)}</b><small>교안 ${list.length}개</small></span><ul>${list.slice().sort((a, b) => (b.modified || '').localeCompare(a.modified || '')).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || '<li class="none">아직 교안이 없습니다</li>'}</ul></button>`;
+      $('ppGrid').innerHTML = tile('*', '전체 교안', all, IC.deck, 'all') + (rec.length ? tile('~', '최근 연 교안', rec, IC.clock, '') : '') + names.map(f => tile(f, f, by[f], IC.folder, f === GF ? 'gst' : '')).join('') + (by[''] ? tile('\u0000', '폴더 없음', by[''], IC.folder, 'none') : '');
+      $('ppGrid').querySelectorAll('.pp-t').forEach(b => { b.onclick = () => { const k = b.dataset.k; enter(k === '*' ? tapF('') : k === '~' ? tap('[data-nav="recent"]') : tapF(k)); }; });
+    })();
+    setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
+  }
   function showDash() {
     view = 'dash'; ss('dash'); box.className = 'start is-dash'; box.innerHTML = DASH(); run();
-    $('stMain').onclick = () => enter(); $('stFirst').onclick = showPick;
+    $('stMain').onclick = showPpt; $('stFirst').onclick = showPick;
     if (A && A.state === 'admin') { const o = $('stOut'); o.hidden = false; o.onclick = () => A.askLogout({}, () => { ss(null); location.reload(); }); }
     paint(); setTimeout(() => { const g = $('stMain'); if (g) g.focus({ preventScroll: true }); }, 60);
+  }
+  /* 원판 회전: 단추 i 의 각도 = 기준 + (i - ang) × 한 칸. 가만히 있을 때 앞쪽 두 칸이 가운데 KKANG PPT 양옆(아래 비스듬히)에 오게 반 칸 비켜 둔다.
+     원판(타원) 중심 · 반지름은 st-ring 그림과 같게: 무대 높이의 74.6%, 가로 반지름 43%, 세로 반지름 16.1% */
+  let orbitStop = () => { };
+  function orbit(nodes) {
+    orbitStop();
+    const stage = $('stStage'), els = [...$('stNodes').children], N = els.length; if (!N) return;
+    const STEP = 2 * Math.PI / N, BASE = Math.PI / 2 + STEP / 2; let CX = 50, CY = 74.6, RX = 43, RY = 16.1;
+    /* 원판 그림(st-ring)의 실제 자리에서 타원을 잰다(화면 모양마다 무대 비율이 다르다). 바깥 점선 타원: 가로 430/1000, 세로 113/300 */
+    const ring = stage.querySelector('.st-ring'), mainB = $('stMain');
+    const geo = () => { const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H || !ring) return; const rw = ring.clientWidth || W, rh = ring.getBoundingClientRect().height || rw * .3, top = H - rh - parseFloat(getComputedStyle(ring).bottom || 0);
+      CX = 50; CY = (top + rh / 2) / H * 100; RX = 43 * rw / W; RY = rh * 113 / 300 / H * 100; if (mainB) mainB.style.top = CY + '%'; };
+    geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = 0, hover = false;
+    const place = () => els.forEach((el, i) => {
+      const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
+      el.style.left = (CX + RX * Math.cos(th)) + '%'; el.style.top = (CY + RY * sn) + '%';
+      el.style.scale = (0.62 + 0.38 * t).toFixed(3); el.style.opacity = (0.38 + 0.62 * t).toFixed(3); el.style.zIndex = String(Math.round(t * 100));
+      el.classList.toggle('back', t < 0.3); el.tabIndex = t < 0.3 ? -1 : 0;
+    });
+    const loop = () => { const d = target - ang; if (Math.abs(d) < 0.002) { ang = target; place(); raf = 0; return; } ang += d * (calm ? 1 : 0.14); place(); raf = requestAnimationFrame(loop); };
+    const go = v => { target = v; if (!raf) raf = requestAnimationFrame(loop); };
+    place();
+    const down = e => { if (e.button > 0) return; drag = { x: e.clientX, y: e.clientY, a: ang, w: stage.clientWidth * RX / 100, id: e.pointerId, on: false }; moved = false; };
+    const move = e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) { } stage.classList.add('dragging'); }
+      e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; } ang = drag.a + dx / drag.w / STEP; target = ang; place(); };
+    const up = e => { if (!drag || e.pointerId !== drag.id) return; const was = drag.on; drag = null; stage.classList.remove('dragging'); if (was) { last = Date.now(); go(Math.round(ang)); } };
+    stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    const clickGuard = e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }; stage.addEventListener('click', clickGuard, true);
+    els.forEach((el, i) => { el.onclick = () => nodes[i].go(); el.addEventListener('focus', () => { const want = i - (Math.abs(((i - Math.round(ang)) % N + N) % N) <= N / 2 ? 0 : 0); const k = Math.round(ang); let d = ((i - k) % N + N) % N; if (d > N / 2) d -= N; if (d !== 0 && d !== -1) { last = Date.now(); go(k + d); } }); });
+    const key = e => { if (!box.isConnected || !document.getElementById('stNodes')) return; if (e.key === 'ArrowLeft') { last = Date.now(); go(Math.round(target) - 1); } else if (e.key === 'ArrowRight') { last = Date.now(); go(Math.round(target) + 1); } };
+    document.addEventListener('keydown', key);
+    stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
+    const auto = calm ? 0 : setInterval(() => { if (hover || drag || document.visibilityState !== 'visible' || Date.now() - last < 9000) return; go(Math.round(target) + 1); }, 4500);
+    orbitStop = () => { removeEventListener('resize', onRs); clearInterval(auto); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); };
   }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
@@ -142,23 +200,19 @@
     $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
-    /* 원판 위 기능 단추 (자리: 왼쪽 → 오른쪽) */
+    /* 원판 둘레를 도는 기능 단추 — 옆으로 밀거나(끌기) ← → 키로 돌리고, 가만히 두면 천천히 한 칸씩 돈다 */
+    const sch = lsj('kkang:schedule', []), notes = lsj('kkang:notes', []), today = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
+    const todayN = Array.isArray(sch) ? sch.filter(x => x.date === today).length : 0, noteN = Array.isArray(notes) ? notes.length : 0;
     const nodes = [
       { ic: IC.clock, t: '최근 연 교안', d: '최근에 연 순서', go: () => enter(tap('[data-nav="recent"]')) },
       rec && { ic: IC.play, t: '이어서 발표', d: rec.title, go: () => { done(); location.href = 'play.html?deck=' + encodeURIComponent(rec.id); } },
-      adm && { ic: IC.plus, t: '새 교안', d: '빈 교안 만들기', go: () => enter(tap('#btNew')) },
       { ic: IC.check, t: '이 기기 점검', d: '화면 · 소리 · 연결', go: () => { done(); location.href = 'device.html'; } },
+      adm && { ic: IC.plus, t: '새 교안', d: '빈 교안 만들기', go: () => enter(tap('#btNew')) },
+      { ic: IC.note, t: '업무수첩', d: noteN ? `메모 ${noteN}개` : '메모 · 기록', go: () => { location.href = 'notes.html'; } },
+      { ic: IC.cal, t: '스케줄', d: todayN ? `오늘 일정 ${todayN}건` : '내 일정', go: () => { location.href = 'schedule.html'; } },
     ].filter(Boolean);
-    /* 자리 [가로 화면 x, y, 세로 화면 x, y] — 원판 둘레에 좌우로 나눠 둔다 */
-    const POS = { 1: [[82, 72, 84, 64]], 2: [[12, 70, 14, 64], [88, 70, 86, 64]], 3: [[8, 62, 13, 44], [26, 88, 13, 84], [88, 70, 87, 64]], 4: [[8, 62, 13, 44], [22, 88, 13, 84], [78, 88, 87, 84], [92, 62, 87, 44]] }[nodes.length] || [];
-    $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--x:${POS[i][0]}%;--y:${POS[i][1]}%;--px:${POS[i][2]}%;--py:${POS[i][3]}%;--d:${i * .35}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
-    $('stNodes').querySelectorAll('.st-node').forEach(b => { b.onclick = nodes[+b.dataset.i].go; });
-    /* 아래 폴더 줄 */
-    const cnt = {}; all.forEach(x => { const f = x.folder || ''; if (f) cnt[f] = (cnt[f] || 0) + 1; });
-    const names = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'ko'));
-    $('stDock').innerHTML = names.map(f => `<button class="st-fd" data-f="${E(f)}">${IC.folder}<span>${E(f)}</span><small>${cnt[f]}</small></button>`).join('');
-    $('stDock').hidden = !names.length;
-    $('stDock').querySelectorAll('.st-fd').forEach(b => { b.onclick = () => { const f = b.dataset.f; enter(tap(`#folders [data-f="${CSS.escape(f)}"]`)); }; });
+    $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--d:${i * .2}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
+    orbit(nodes);
   }
   const begin = () => (view === 'dash' && (!A || A.isAdmin) ? showDash() : showPick());
   if (A) A.ready.then(begin); else begin();
