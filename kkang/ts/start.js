@@ -1,15 +1,21 @@
-/* KKANG 시작 화면 — 앱을 처음 열면 나온다(창 · 탭마다 한 번).
-   가운데 소방 심벌 + 빛나는 원판(덱) 위의 기능 단추, 오른쪽 위 시계 · [게스트 | 관리자], 아래 폴더 줄.
-   · 한 번 들어가면 이 창(탭)을 닫을 때까지 다시 나오지 않는다(sessionStorage). 목록 왼쪽 위 KKANG 로고를 누르면 다시 나온다.
+/* KKANG 시작 화면 — 앱을 처음 열면 나온다(창 · 탭마다 한 번). 두 단계:
+   ① 처음 화면: 시계 + [게스트로 보기 | 관리자로 들어가기]. 관리자로 들어와 있는 기기도 반드시 여기서 고른다.
+   ② 관리자 첫 화면: 가운데 소방 심벌 + 빛나는 원판 위의 기능 단추, 아래 폴더 줄 (관리자를 고른 뒤에만).
+   · sessionStorage 'kkang:started' — 없음: ①, 'dash': ②(관리자일 때만), '1': 목록으로 들어감.
+   · 목록 위 [처음 화면] 단추 · KKANG 로고를 누르면 ① 로 돌아간다.
    · 보이기 · 숨기기는 index.html 머리의 짧은 스크립트가 html.at-start 로 정한다(목록이 잠깐 보였다 가려지는 일이 없게).
    불러오는 순서: store.js → access.js → start.js → home.js */
 'use strict';
 (() => {
   const KEY = 'kkang:started', root = document.documentElement, box = document.getElementById('start');
-  const done = () => { try { sessionStorage.setItem(KEY, '1'); } catch (e) { } };
-  const brand = document.querySelector('.hm-top .brand'); if (brand) brand.addEventListener('click', () => { try { sessionStorage.removeItem(KEY); } catch (e) { } });
-  if (!box || !root.classList.contains('at-start')) { if (box) box.remove(); return; }
+  const ss = v => { try { v == null ? sessionStorage.removeItem(KEY) : sessionStorage.setItem(KEY, v); } catch (e) { } };
+  const done = () => ss('1');
   const A = typeof TSAccess !== 'undefined' ? TSAccess : null;
+  const toFirst = () => { ss(null); location.href = './'; };
+  const brand = document.querySelector('.hm-top .brand'); if (brand) brand.addEventListener('click', () => ss(null));
+  const bs = document.getElementById('btStart'); if (bs) bs.onclick = toFirst;
+  if (!box || !root.classList.contains('at-start')) { if (box) box.remove(); return; }
+  let view = 'pick'; try { view = sessionStorage.getItem(KEY) === 'dash' ? 'dash' : 'pick'; } catch (e) { }
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lsj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -19,9 +25,16 @@
     play: svg('<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/>'),
     plus: svg('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
     check: svg('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m9 12 2 2 4-4.5M9 17.5h6"/>'),
+    home: svg('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z"/>'),
+    out: svg('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'),
+    eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
+    key: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>'),
   };
-  box.innerHTML = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>
+  const BG = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>`;
+  const CLOCK = `<div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div></div>`;
+  /* ② 관리자 첫 화면 */
+  const DASH = () => `${BG}
     <header class="st-top">
       <div class="st-hello">
         <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
@@ -30,8 +43,8 @@
         <a class="st-cont" id="stCont" hidden></a>
       </div>
       <div class="st-side">
-        <div id="stMode" class="hm-mode" hidden></div>
-        <div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div></div>
+        <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>처음 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
+        ${CLOCK}
       </div>
     </header>
     <main class="st-stage" id="stStage">
@@ -50,18 +63,48 @@
     </main>
     <nav class="st-dock" id="stDock" aria-label="폴더"></nav>
     <p class="st-note" id="stNote">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>`;
+  /* ① 처음 화면 — 게스트 · 관리자 고르기 */
+  const PICK = () => `${BG}
+    <div class="st-pick">
+      <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
+      <div class="st-pick-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div>
+      ${CLOCK}
+      <div class="st-cards">
+        <button class="st-card gst" id="stGuest"><span class="st-cic">${IC.eye}</span><b>게스트로 보기</b><small>공유된 교안 보기 · 발표만<br>다른 기관 · 공용 컴퓨터에서</small></button>
+        <button class="st-card adm" id="stAdmin"><span class="st-cic">${IC.key}</span><b id="stAdmT">관리자로 들어가기</b><small id="stAdmS">비밀번호를 넣고 교안을 만들고 고치기</small></button>
+      </div>
+      <p class="st-note">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>
+    </div>`;
   const $ = id => document.getElementById(id);
   /* 시계 — 24시간 · 1초마다 */
   const DAY = ['일', '월', '화', '수', '목', '금', '토'], p2 = n => String(n).padStart(2, '0');
-  const tick = () => { const d = new Date(); $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
-  tick(); const timer = setInterval(tick, 1000);
+  const tick = () => { const d = new Date(); if (!$('stHm')) return; $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
+  let timer = 0; const run = () => { clearInterval(timer); tick(); timer = setInterval(tick, 1000); };
   /* 들어가기 — 시작 화면을 닫고, 필요하면 목록 화면의 단추를 대신 누른다 */
   const enter = then => { done(); clearInterval(timer); box.classList.add('leaving'); setTimeout(() => { root.classList.remove('at-start'); box.remove(); if (then) then(); }, 380); };
   const tap = sel => () => { let n = 0; const go = () => { const el = document.querySelector(sel); if (el) el.click(); else if (n++ < 20) setTimeout(go, 150); }; go(); };
-  $('stMain').onclick = () => enter();
+  const toDash = () => { ss('dash'); location.reload(); };
+  function showPick() {
+    view = 'pick'; ss(null); box.className = 'start is-pick'; box.innerHTML = PICK(); run();
+    const st = A ? A.state : 'unset';
+    if (st === 'unset') { $('stAdmT').textContent = '관리자로 들어가기'; $('stAdmS').textContent = '관리자 비밀번호가 아직 없습니다 — 먼저 정합니다'; }
+    else if (st === 'admin') { $('stAdmS').textContent = '이 기기는 로그인이 유지돼 있습니다 — 바로 들어갑니다'; }
+    $('stGuest').onclick = () => { const was = A && A.state === 'admin'; if (was) A.lock(); enter(() => { if (was) location.reload(); }); };
+    $('stAdmin').onclick = () => {
+      if (!A || A.state === 'admin') return showDash();
+      if (A.state === 'unset') return A.askSet('first', toDash);
+      A.askLogin(toDash);
+    };
+    setTimeout(() => { const g = $('stGuest'); if (g) g.focus({ preventScroll: true }); }, 60);
+  }
+  function showDash() {
+    view = 'dash'; ss('dash'); box.className = 'start is-dash'; box.innerHTML = DASH(); run();
+    $('stMain').onclick = () => enter(); $('stFirst').onclick = showPick;
+    if (A && A.state === 'admin') { const o = $('stOut'); o.hidden = false; o.onclick = () => A.askLogout({}, () => { ss(null); location.reload(); }); }
+    paint(); setTimeout(() => { const g = $('stMain'); if (g) g.focus({ preventScroll: true }); }, 60);
+  }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
-    if (A && A.isSet) A.modeSwitch($('stMode'), { cls: 'dark' });
     let all = []; try { all = await TSStore.list(); } catch (e) { }
     if (guest) all = all.filter(x => x.where === 'repo' && A.guestCan(x.folder));
     $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
@@ -85,6 +128,6 @@
     $('stDock').hidden = !names.length;
     $('stDock').querySelectorAll('.st-fd').forEach(b => { b.onclick = () => { const f = b.dataset.f; enter(tap(`#folders [data-f="${CSS.escape(f)}"]`)); }; });
   }
-  if (A) A.ready.then(paint); else paint();
-  setTimeout(() => { const g = $('stMain'); if (g) g.focus({ preventScroll: true }); }, 60);
+  const begin = () => (view === 'dash' && (!A || A.isAdmin) ? showDash() : showPick());
+  if (A) A.ready.then(begin); else begin();
 })();
