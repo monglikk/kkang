@@ -753,7 +753,7 @@ html.at-start .start { --or: #FF8A3D; --or2: #FFB86B; position: fixed; inset: 0;
 .st-clock { text-align: right; } .st-time { font-size: clamp(40px, 5.4vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 4px 30px rgba(255, 120, 40, .25); } .st-time .sec { color: var(--or); }
 .st-date { margin-top: 8px; font-size: clamp(14px, 1.2vw, 20px); font-weight: 600; color: #B8BFCC; }
 /* 무대: 심벌 + 원판 + 단추. 너비만 정하면 안의 것은 % 로 따라 커진다 */
-.st-stage { position: relative; z-index: 1; align-self: center; justify-self: center; width: min(62vw, calc((84vh - 250px) * 1.43), 1100px); min-width: 300px; aspect-ratio: 10 / 7; margin: -2vh 0 clamp(70px, 11vh, 130px); }
+.st-stage { position: relative; z-index: 1; align-self: center; justify-self: center; width: min(62vw, calc((84vh - 290px) * 1.43), 1100px); min-width: 300px; aspect-ratio: 10 / 7; margin: -2vh 0 clamp(70px, 11vh, 130px); }
 .st-emblem { position: absolute; left: 4%; right: 4%; top: 2%; animation: stUp .9s .15s cubic-bezier(.2, .7, .2, 1) both, stFloat 7s ease-in-out 1s infinite; }
 .st-emblem img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 6px rgba(255, 140, 60, .9)) drop-shadow(0 0 22px rgba(255, 100, 20, .55)) brightness(1.15) saturate(1.2); }
 .st-sweep { position: absolute; inset: 0; overflow: hidden; -webkit-mask: url(../home-bg-warm.webp) center / 100% 100% no-repeat; mask: url(../home-bg-warm.webp) center / 100% 100% no-repeat; } .st-sweep::before { content: ''; position: absolute; top: 0; bottom: 0; width: 22%; left: -30%; background: linear-gradient(90deg, transparent, rgba(255, 240, 210, .95), transparent); animation: stSweep 6s ease-in-out 1.6s infinite; }
@@ -803,6 +803,13 @@ html.at-start .start { --or: #FF8A3D; --or2: #FFB86B; position: fixed; inset: 0;
   .st-main-ic { width: 58px; border-radius: 12px; margin-bottom: 2px; } .st-main b { font-size: 14px; } .st-main > span:last-child { display: none; }
   .st-dock { gap: 6px; } .st-fd { height: 28px; font-size: 12px; padding: 0 10px; } .st-note { display: none; }
 }
+/* 날씨 줄(시계 아래) — 인천 기준 */
+.st-wx { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: #D6DBE6; font-size: clamp(14px, 1.15vw, 19px); } .st-wx[hidden] { display: none; }
+.st-wx .wx-ic { width: 1.6em; height: 1.6em; color: var(--or2); display: grid; place-items: center; } .st-wx .wx-ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.st-wx b { font-size: 1.35em; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; } .st-wx .wx-nm { font-weight: 700; color: #fff; } .st-wx .wx-sub { color: #A8AFBD; font-size: .88em; }
+.st-pick .st-wx { justify-content: center; margin-top: 14px; font-size: clamp(15px, 1.3vw, 22px); }
+@media (max-aspect-ratio: 1/1) { .st-wx { font-size: clamp(13px, 3.6vw, 32px); justify-content: flex-start; } .st-pick .st-wx { justify-content: center; font-size: clamp(13px, 3.6vw, 32px); } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .st-wx { margin-top: 4px; padding: 3px 10px; font-size: 12px; } .st-pick .st-wx { font-size: 13px; margin-top: 6px; } }
 /* 관리자 첫 화면 오른쪽 위 [처음 화면] [로그아웃] */
 .st-acts { display: flex; gap: 8px; }
 .st-act { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .07); color: #E4E8F0; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; } .st-act[hidden] { display: none; }

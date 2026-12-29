@@ -32,7 +32,7 @@
     folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>'),
   };
   const BG = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>`;
-  const CLOCK = `<div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div></div>`;
+  const CLOCK = `<div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div>`;
   /* ② 관리자 첫 화면 */
   const DASH = () => `${BG}
     <header class="st-top">
@@ -79,7 +79,39 @@
   /* 시계 — 24시간 · 1초마다 */
   const DAY = ['일', '월', '화', '수', '목', '금', '토'], p2 = n => String(n).padStart(2, '0');
   const tick = () => { const d = new Date(); if (!$('stHm')) return; $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
-  let timer = 0; const run = () => { clearInterval(timer); tick(); timer = setInterval(tick, 1000); };
+  let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); };
+  /* 날씨 — 인천광역시(시청 부근) 기준, Open-Meteo(무료 · 열쇠 필요 없음). 브라우저가 직접 받아 오고 30분 동안 이 기기에 적어 둔다.
+     받아 오지 못하면(인터넷 없음 등) 날씨 줄은 그냥 숨긴다 */
+  const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.4563&longitude=126.7052&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1';
+  const WK = 'kkang:wx', WTTL = 30 * 60e3;
+  const WI = {
+    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+    moon: svg('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>'),
+    part: svg('<path d="M8.5 6.2A3.6 3.6 0 0 1 14.6 8"/><path d="M8 2.8v1.4M3.6 8H5M4.9 4.9l1 1"/><path d="M7.5 19.5h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.7 1.2A2.9 2.9 0 0 0 7.5 19.5Z"/>'),
+    cloud: svg('<path d="M7 18.5h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.4A3.3 3.3 0 0 0 7 18.5Z"/>'),
+    fog: svg('<path d="M4 9h16M3 13h18M5 17h14"/>'),
+    rain: svg('<path d="M7 14.5h10a3.8 3.8 0 0 0 .5-7.5 5.2 5.2 0 0 0-10 1.3A3.1 3.1 0 0 0 7 14.5Z"/><path d="M8.5 17.5 7.5 20M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>'),
+    snow: svg('<path d="M7 14h10a3.8 3.8 0 0 0 .5-7.5 5.2 5.2 0 0 0-10 1.3A3.1 3.1 0 0 0 7 14Z"/><path d="M8 18h.01M12 20h.01M16 18h.01M10 21.5h.01M14 21.5h.01" stroke-width="2.6"/>'),
+    storm: svg('<path d="M7 14h10a3.8 3.8 0 0 0 .5-7.5 5.2 5.2 0 0 0-10 1.3A3.1 3.1 0 0 0 7 14Z"/><path d="m12.5 14-2.5 4h3.5l-2 4"/>'),
+  };
+  const wxName = (c, day) => c === 0 ? ['맑음', day ? 'sun' : 'moon'] : c === 1 ? ['대체로 맑음', day ? 'sun' : 'moon'] : c === 2 ? ['구름 조금', 'part'] : c === 3 ? ['흐림', 'cloud'] : c === 45 || c === 48 ? ['안개', 'fog']
+    : c >= 51 && c <= 57 ? ['이슬비', 'rain'] : c >= 61 && c <= 67 ? ['비', 'rain'] : c >= 71 && c <= 77 ? ['눈', 'snow'] : c >= 80 && c <= 82 ? ['소나기', 'rain'] : c === 85 || c === 86 ? ['눈 소나기', 'snow'] : c >= 95 ? ['뇌우', 'storm'] : ['', 'cloud'];
+  const wxPaint = d => {
+    const el = $('stWx'); if (!el || !d || !d.current) return;
+    const cu = d.current, dy = d.daily || {}, n = v => (v == null || isNaN(v) ? '' : Math.round(v) + '°');
+    const [nm, ic] = wxName(+cu.weather_code, cu.is_day !== 0), hi = dy.temperature_2m_max && dy.temperature_2m_max[0], lo = dy.temperature_2m_min && dy.temperature_2m_min[0], pp = dy.precipitation_probability_max && dy.precipitation_probability_max[0];
+    if (cu.temperature_2m == null) return;
+    el.innerHTML = `<span class="wx-ic">${WI[ic]}</span><b>${n(cu.temperature_2m)}</b><span class="wx-nm">${E(nm)}</span><span class="wx-sub">인천 · 최저 ${n(lo)} / 최고 ${n(hi)}${pp != null ? ` · 비 올 확률 ${Math.round(pp)}%` : ''}</span>`;
+    el.title = '인천광역시 기준 · 자료: Open-Meteo'; el.hidden = false;
+  };
+  let wxBusy = false;
+  function wx() {
+    const c = lsj(WK, null); if (c && c.d) wxPaint(c.d);
+    if ((c && Date.now() - c.at < WTTL) || wxBusy || !navigator.onLine) return; wxBusy = true;
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const to = setTimeout(() => ac && ac.abort(), 8000);
+    fetch(WX_URL, ac ? { signal: ac.signal } : {}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.current) { try { localStorage.setItem(WK, JSON.stringify({ at: Date.now(), d })); } catch (e) { } wxPaint(d); } }).catch(() => { }).finally(() => { clearTimeout(to); wxBusy = false; });
+  }
+  setInterval(() => { if (document.visibilityState === 'visible' && $('stWx')) wx(); }, 10 * 60e3);
   /* 들어가기 — 시작 화면을 닫고, 필요하면 목록 화면의 단추를 대신 누른다 */
   const enter = then => { done(); clearInterval(timer); box.classList.add('leaving'); setTimeout(() => { root.classList.remove('at-start'); box.remove(); if (then) then(); }, 380); };
   const tap = sel => () => { let n = 0; const go = () => { const el = document.querySelector(sel); if (el) el.click(); else if (n++ < 20) setTimeout(go, 150); }; go(); };
