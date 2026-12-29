@@ -2651,7 +2651,8 @@
       "a": 0.35
      }
     ]
-   }
+   },
+   "build": false
   },
   {
    "layout": "section",
@@ -2821,7 +2822,8 @@
      }
     ]
    },
-   "itemAnim": "rise"
+   "itemAnim": "rise",
+   "build": false
   },
   {
    "layout": "split",
