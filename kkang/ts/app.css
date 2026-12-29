@@ -812,7 +812,7 @@ html.at-start .start { --or: #FF8A3D; --or2: #FFB86B; position: fixed; inset: 0;
 }
 /* 소방 심벌 — 지구본처럼 오른쪽으로 돈다(20초에 한 바퀴) */
 .st-emblem, .st-pick-emb { perspective: 1800px; }
-.st-emblem img, .st-emblem .st-sweep, .st-pick-emb img { animation: stSpinY 20s linear infinite; transform-style: preserve-3d; backface-visibility: visible; }
+.st-emblem img, .st-emblem .st-sweep, .st-pick-emb img { animation: stSpinY 30s linear infinite; transform-style: preserve-3d; backface-visibility: visible; }
 @keyframes stSpinY { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 /* 원판 회전 — 끌어서 돌리기(세로로 밀면 화면은 그대로 내려간다) */
 .st-stage { touch-action: pan-y; -webkit-user-select: none; user-select: none; } .st-stage.dragging, .st-stage.dragging * { cursor: grabbing !important; }
@@ -885,3 +885,17 @@ html.at-start .start.is-pick { grid-template-rows: 1fr; place-items: center; }
 .start .pc-priv { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13.5px; color: #B8AFA8; }
 @media (max-width: 700px) { .start .pp-t.wide { grid-column: auto; } }
 .xlist .xl-h { margin: 12px 12px 4px; font-size: 12.5px; color: var(--muted, #888); font-weight: 700; }
+/* 대시보드 — 방금 전 확인한 일 */
+.start .pp-t.recent { cursor: default; }
+.start .bd-acts { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.start .bd-acts li { list-style: none; margin: 0; padding: 0; } .start .bd-acts li::before { content: none; }
+.start .bd-act { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .04); color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.start .bd-act:hover { background: rgba(255, 122, 47, .14); }
+.start .bd-act i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: #FFB27A; } .start .bd-act i svg { width: 18px; height: 18px; }
+.start .bd-act span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start .bd-act time { flex: none; font-size: 13px; color: #B8AFA8; font-variant-numeric: tabular-nums; }
+.start .bd-note { margin: 10px 0 0; font-size: 12.5px; color: #8E857E; } .start .bd-note a { color: #B8AFA8; }
+.start .pp-t.recent { text-align: left; }
+.start .bd-act i svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.start .pp-t.recent .pp-n { justify-self: start; text-align: left; display: grid; }
+.start .pp-t.bd > p { grid-column: 1 / -1; }

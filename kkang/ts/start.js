@@ -39,6 +39,7 @@
     won: svg('<circle cx="12" cy="12" r="8.5"/><path d="M7.5 9l1.8 6 2.7-6 2.7 6 1.8-6M7 11.5h10"/>'),
     user: svg('<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>'),
     gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+    photo: svg('<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>'),
     down: svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>'),
     hand: svg('<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'),
     box: svg('<rect x="3.5" y="4" width="17" height="5" rx="1.2"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>'),
@@ -165,9 +166,10 @@
   /* 폴더 하나 */
   function showSec(sec, sub) {
     if (!sec) return showDash();
-    if (sec.kind === 'dash') return showBoard(); if (sec.kind === 'set') return showSettings();
+    if (sec.kind === 'dash') return showBoard(); if (sec.kind === 'photo') { location.href = 'photos.html'; return; } if (sec.kind === 'set') return showSettings();
     const subObj = sub ? (sec.subs || []).find(x => x.n === sub) || { n: sub } : null;
     const full = sub ? (sec.kind === 'edu' && !subObj.f && !(sec.subs || []).some(x => x.n === sub) ? sub : F.folderOf(sec, subObj)) : sec.n;
+    if (typeof KKLOG !== 'undefined') KKLOG.add('folder', '폴더 — ' + sec.n + (sub ? ' › ' + sub : ''), '#sec=' + encodeURIComponent(sec.n) + (sub ? '|' + encodeURIComponent(sub) : ''));
     setView('sec'); box.innerHTML = frame(E(sec.n), sub ? '› ' + E(sub) : '', sub ? sec.n : '첫 화면', true);
     $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); $('ppAll').onclick = () => enter(full === sec.n && sec.kind === 'edu' ? tapF('') : tapF(full));
     (async () => {
@@ -179,7 +181,7 @@
         /* 바로가기 */
         let tools = '';
         if (sec.kind === 'edu') tools = toolTile('ppt', IC.deck, '전체 교안', `교안 ${all.filter(x => F.sectionOf(x.folder) === EDU).length}개`) + toolTile('recent', IC.clock, '최근 연 교안', '최근에 연 순서') + ((A ? A.state : 'unset') !== 'guest' ? toolTile('new', IC.plus, '새 교안', '빈 교안 만들기') : '');
-        if (sec.kind === 'me') { const sch = lsj('kkang:schedule', []), nt = lsj('kkang:notes', []), td = ymdS(new Date()); tools = toolTile('sch', IC.cal, '스케줄', `오늘 일정 ${Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0}건`) + toolTile('notes', IC.note, '업무수첩', `메모 ${Array.isArray(nt) ? nt.length : 0}개`); }
+        if (sec.kind === 'me') { const sch = lsj('kkang:schedule', []), nt = lsj('kkang:notes', []), td = ymdS(new Date()); tools = toolTile('sch', IC.cal, '스케줄', `오늘 일정 ${Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0}건`) + toolTile('notes', IC.note, '업무수첩', `메모 ${Array.isArray(nt) ? nt.length : 0}개`) + toolTile('perf', IC.chart, '개인 실적', (a => `${new Date().getFullYear()}년 ${a.filter(x => (x.date || '').slice(0, 4) === String(new Date().getFullYear())).length}건`)((v => Array.isArray(v) ? v : [])(lsj('kkang:perf', [])))) + toolTile('assets', IC.won, '개인 자산', '예금 · 투자 · 부채 · 순자산'); }
         (sec.links || []).forEach((l, k) => { tools += `<a class="pp-t tool" href="${E(l.u)}" target="_blank" rel="noopener"><span class="pp-ic">${IC.law}</span><span class="pp-n"><b>${E(l.t)}</b><small>새 창으로 열기 ↗</small></span></a>`; });
         /* 세부 폴더 — 정해 둔 것 + 이 폴더 안에 새로 생긴 것 */
         const subs = (sec.subs || []).map(x => ({ k: x.n, name: x.n, list: all.filter(d => F.under(d.folder, F.folderOf(sec, x))) }));
@@ -191,7 +193,7 @@
       }
       $('ppGrid').innerHTML = html; after();
       $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
-      const T = { ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; } };
+      const T = { ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, perf: () => { location.href = 'perf.html'; }, assets: () => { location.href = 'assets.html'; } };
       $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = T[b.dataset.tool]; });
     })();
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
@@ -209,7 +211,17 @@
       const md = v => { const d = new Date(v + 'T00:00'); return `${d.getMonth() + 1}.${d.getDate()}`; };
       const card = (id, ic, t, d, body, cls) => `<button class="pp-t bd${cls ? ' ' + cls : ''}" data-b="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${t}</b><small>${d}</small></span>${body}</button>`;
       const cnt = {}; all.forEach(x => { const s = F.sectionOf(x.folder); if (s) cnt[s.n] = (cnt[s.n] || 0) + 1; });
-      $('ppGrid').innerHTML = card('sch', IC.cal, '오늘 일정', `${today.length}건`, li(today, ev, '오늘은 일정이 없습니다') + (up.length ? `<p class="bd-sub">다가오는 일정</p>` + li(up, x => `<li><b>${md(x.date)}</b> ${E(x.title)}</li>`, '') : ''), 'wide')
+      /* 방금 전 확인한 일 — 지난 접속(30분 넘게 쉬기 전)에 한 일 */
+      const LG = typeof KKLOG !== 'undefined' ? KKLOG : null, ses = LG ? LG.sessions() : [], live = ses[0] && Date.now() - ses[0].to < (LG ? LG.GAP : 0);
+      const prev = live ? ses[1] : ses[0], now = live ? ses[0] : null, WD = ['일', '월', '화', '수', '목', '금', '토'];
+      const hm = t => { const d = new Date(t); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; }, dd = t => { const d = new Date(t), y = new Date(); y.setDate(y.getDate() - 1); return ymdS(d) === ymdS(new Date()) ? '오늘' : ymdS(d) === ymdS(y) ? '어제' : `${d.getMonth() + 1}.${d.getDate()}(${WD[d.getDay()]})`; };
+      const KI = { open: IC.note, play: IC.play, edit: IC.deck, save: IC.check, photo: IC.photo, folder: IC.folder };
+      const acts = (s, n) => s.items.slice(0, n).map(e => `<li><button class="bd-act" data-h="${E(e.h || '')}"><i>${KI[e.k] || IC.folder}</i><span>${E(e.x)}</span><time>${hm(e.t)}</time></button></li>`).join('');
+      const recent = `<div class="pp-t bd wide recent"><span class="pp-ic">${IC.clock}</span><span class="pp-n"><b>방금 전 확인한 일</b><small>${prev ? `지난 접속 · ${dd(prev.from)} ${hm(prev.from)}~${hm(prev.to)}` : '아직 기록이 없습니다'}</small></span>
+        ${prev ? `<ul class="bd-acts">${acts(prev, 8)}</ul>${prev.items.length > 8 ? `<p class="bd-sub">… 그 밖에 ${prev.items.length - 8}건</p>` : ''}` : '<ul><li class="none">폴더를 열거나 교안 · 일정 · 메모 · 사진을 다루면, 다음 접속 때 여기서 이어서 볼 수 있습니다</li></ul>'}
+        ${now && now.items.length ? `<p class="bd-sub">이번 접속</p><ul class="bd-acts">${acts(now, 4)}</ul>` : ''}
+        <p class="bd-note">이 기기에서 한 일만 남습니다${ses.length ? ' · <a href="#" id="bdClr">기록 지우기</a>' : ''}</p></div>`;
+      $('ppGrid').innerHTML = recent + card('sch', IC.cal, '오늘 일정', `${today.length}건`, li(today, ev, '오늘은 일정이 없습니다') + (up.length ? `<p class="bd-sub">다가오는 일정</p>` + li(up, x => `<li><b>${md(x.date)}</b> ${E(x.title)}</li>`, '') : ''), 'wide')
         + card('play', IC.play, '이어서 발표', rec[0] ? E(rec[0].title) : '최근에 연 교안이 없습니다', li(rec, x => `<li>${E(x.title)}</li>`, '교안을 열면 여기에 나옵니다'))
         + card('notes', IC.note, '최근 메모', `업무수첩 ${nt.length}개`, li(notes, x => `<li>${x.pin ? '📌 ' : ''}${E(x.title || '(제목 없음)')}</li>`, '아직 메모가 없습니다'))
         + head('폴더 현황') + SECS.filter(s => !s.kind || s.kind === 'edu' || s.kind === 'me').map(s => `<button class="pp-t mini" data-s="${E(s.n)}"><span class="pp-ic">${IC[s.ic]}</span><span class="pp-n"><b>${E(s.n)}</b><small>자료 ${cnt[s.n] || 0}개</small></span></button>`).join('');
@@ -217,6 +229,10 @@
       $('ppGrid').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => showSec(SECS.find(s => s.n === b.dataset.s)); });
       const B = { sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, play: () => { if (rec[0]) { done(); location.href = 'play.html?deck=' + encodeURIComponent(rec[0].id); } else showSec(EDU); } };
       $('ppGrid').querySelectorAll('[data-b]').forEach(b => { b.onclick = B[b.dataset.b]; });
+      $('ppGrid').querySelectorAll('.bd-act').forEach(b => { b.onclick = () => { const h = b.dataset.h; if (!h) return;
+        if (h.indexOf('#sec=') === 0) { const [a, s] = h.slice(5).split('|').map(decodeURIComponent); return showSec(SECS.find(x => x.n === a), s || undefined); }
+        if (/^(play|studio)\.html/.test(h)) done(); location.href = h; }; });
+      if ($('bdClr')) $('bdClr').onclick = e => { e.preventDefault(); if (confirm('이 기기의 활동 기록을 지울까요?')) { LG.clear(); showBoard(); } };
     })();
   }
   /* 설정 */
@@ -288,7 +304,7 @@
     const sch = lsj('kkang:schedule', []), td = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
     const todayN = Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0;
     const cnt = {}; all.forEach(x => { const s = F.sectionOf(x.folder); if (s) cnt[s.n] = (cnt[s.n] || 0) + 1; });
-    const nodes = SECS.map(sec => ({ ic: IC[sec.ic], t: sec.n, d: sec.kind === 'dash' ? (todayN ? `오늘 일정 ${todayN}건` : sec.d) : cnt[sec.n] ? `자료 ${cnt[sec.n]}개` : sec.d, go: () => showSec(sec) }));
+    const nodes = SECS.map(sec => ({ ic: IC[sec.ic], t: sec.n, d: sec.kind === 'dash' ? (todayN ? `오늘 일정 ${todayN}건` : sec.d) : sec.kind === 'photo' ? ((n => n > 0 ? `사진 ${n}장` : sec.d)(+localStorage.getItem('kkang:photoN') || 0)) : cnt[sec.n] ? `자료 ${cnt[sec.n]}개` : sec.d, go: () => showSec(sec) }));
     $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--d:${i * .2}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
     orbit(nodes);
   }
