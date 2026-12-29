@@ -311,6 +311,8 @@ body.play .toast, body.presenter .toast { background: #17325C; }
 .is-guest .ts-slide { -webkit-touch-callout: none; }
 .acc-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -4px 0 18px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--a-warn-soft, #F0D9B5); background: rgba(163, 90, 0, .05); font-size: 14px; }
 .acc-note.plain { border-color: var(--a-line, #D5DAE3); background: #fff; color: var(--a-muted, #667085); }
+.acc-chk { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; font-size: 14px; cursor: pointer; } .acc-chk input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; } .acc-chk span { display: flex; flex-direction: column; gap: 2px; } .acc-chk small { color: var(--a-muted, #667085); font-size: 12.5px; line-height: 1.45; }
+.hm-mode button.out { color: #B42318; } .hm-mode button.out:hover { color: #fff; background: #B42318; } .play-bar .hm-mode.dark button.out { color: #FDA29B; } .play-bar .hm-mode.dark button.out:hover { color: #fff; background: #B42318; } body.home.dk .hm-mode button.out { color: #FDA29B; }
 .acc-msg { margin: 6px 0 0; font-size: 14px; color: var(--a-muted, #667085); } .acc-msg.bad { color: #B42318; }
 .sheet.acc .f { margin-bottom: 12px; } .acc-gate h1 { font-size: 26px; margin: 0 0 6px; } .acc-gate p { margin: 4px 0; }
 .chip .lk { margin-right: 4px; } .lockrows { display: grid; gap: 8px; margin: 12px 0; } .lockrows label { display: flex; align-items: center; gap: 10px; font-size: 15px; }

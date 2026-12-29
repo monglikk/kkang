@@ -1,14 +1,14 @@
 /* TAESTEP 관리자 모드 — 보기 전용(게스트) · 관리자
    · 관리자 비밀번호는 앱 화면에서 정한다. 원문은 어디에도 두지 않고, 소금을 섞어 느리게(PBKDF2-SHA256 60만 번) 바꾼 값의 해시만
      저장소의 kkang/admin.json 에 둔다(모든 기기가 같은 비밀번호를 쓰게).
-   · 맞히면 이 기기에서 30일 동안 관리자. [잠그기] 로 바로 잠근다. 5번 틀리면 1분 기다린다.
+   · 맞히면 이 기기에서 8시간 관리자([30일 유지]를 고르면 30일). [로그아웃] 으로 바로 끝낸다 — 남의 컴퓨터면 GitHub 연결(토큰)도 함께 지운다. 5번 틀리면 1분 기다린다.
    · 비밀번호를 정하기 · 바꾸기 · 잊었을 때 다시 정하기는 GitHub 토큰으로 admin.json 을 저장할 수 있어야 한다(= 저장소 주인).
    솔직한 한계: 확인은 브라우저 안에서 한다. 이 잠금은 "앱 화면의 편집 · 설정을 막는 문"이지 자료를 숨기는 금고가 아니다.
    저장소가 공개라 교안 파일은 주소를 알면 받을 수 있고, 실제로 저장하는 권한은 GitHub 토큰이 쥐고 있다.
    불러오는 순서: store.js → access.js → 화면 스크립트 */
 'use strict';
 const TSAccess = (() => {
-  const FILE = 'admin.json', SK = 'taestep:admin', CK = 'taestep:adminfile', TK = 'taestep:tries', DAYS = 30, ITER = 600000, MAX = 5, WAIT = 60000, MINLEN = 8;
+  const FILE = 'admin.json', SK = 'taestep:admin', CK = 'taestep:adminfile', TK = 'taestep:tries', KK = 'taestep:keep', WK = 'taestep:wipe', DAYS = 30, SHORT = 8 * 3600e3, ITER = 600000, MAX = 5, WAIT = 60000, MINLEN = 8;
   let cfg = null, state = 'guest', unknown = false, dkRaw = null, dkKey = null;
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join(''); const unhex = h => Uint8Array.from(String(h).match(/../g) || [], x => parseInt(x, 16));
@@ -50,16 +50,18 @@ const TSAccess = (() => {
   const ready = (async () => {
     cfg = await loadCfg();
     if (!cfg) state = unknown ? 'guest' : 'unset';
-    else { const s = ls.get(SK); state = 'guest'; if (s && s.k && s.h === cfg.hash && s.at && Date.now() - s.at < DAYS * 864e5 && can()) { try { if (await sha(unhex(s.k)) === cfg.hash) { state = 'admin'; await openDk(s.k); } } catch (e) { } } if (state !== 'admin' && s) ls.set(SK, null); }
+    else { const s = ls.get(SK); state = 'guest'; if (s && s.k && s.h === cfg.hash && s.at && Date.now() - s.at < (s.ttl || DAYS * 864e5) && can()) { try { if (await sha(unhex(s.k)) === cfg.hash) { state = 'admin'; await openDk(s.k); } } catch (e) { } } if (state !== 'admin' && s) ls.set(SK, null); }
+    /* 편집 화면에서 로그아웃하며 'GitHub 연결도 지우기'를 골랐으면, 저장을 마치고 넘어온 다음 화면에서 지운다 */
+    if (ls.get(WK)) { if (state !== 'admin') wipeToken(); ls.set(WK, null); }
     apply(); return state;
   })();
   function waitLeft() { const t = ls.get(TK); return t && t.until > Date.now() ? Math.ceil((t.until - Date.now()) / 1000) : 0; }
-  async function login(pw) {
+  async function login(pw, keep) {
     await ready; if (!cfg) throw err(unknown ? '관리자 설정을 읽지 못했습니다 — 인터넷 연결을 확인하고 다시 열어 주세요' : '관리자 비밀번호가 아직 정해지지 않았습니다');
     if (!can()) throw err('이 주소(http)에서는 비밀번호를 확인할 수 없습니다 — https 주소에서 열어 주세요');
     const w = waitLeft(); if (w) throw err(`여러 번 틀려 잠시 막았습니다 — ${w}초 뒤에 다시 해 주세요`, { wait: w });
     const key = await derive(pw, cfg.salt, cfg.iter || ITER);
-    if (await sha(key) === cfg.hash) { ls.set(SK, { k: hex(key), h: cfg.hash, at: Date.now() }); ls.set(TK, null); state = 'admin'; await openDk(hex(key)); apply(); return true; }
+    if (await sha(key) === cfg.hash) { ls.set(SK, { k: hex(key), h: cfg.hash, at: Date.now(), ttl: keep ? DAYS * 864e5 : SHORT }); ls.set(KK, !!keep); ls.set(TK, null); state = 'admin'; await openDk(hex(key)); apply(); return true; }
     const t = ls.get(TK) || { n: 0 }; t.n = (t.n || 0) + 1; if (t.n >= MAX) { ls.set(TK, { n: 0, until: Date.now() + WAIT }); throw err(`${MAX}번 틀렸습니다 — 1분 뒤에 다시 해 주세요`, { wait: WAIT / 1000 }); }
     ls.set(TK, t); throw err(`비밀번호가 맞지 않습니다 (${t.n} / ${MAX})`, { wrong: true });
   }
@@ -81,6 +83,9 @@ const TSAccess = (() => {
     if (!dkRaw) { if (cfg.dk) throw err('암호화 열쇠를 열지 못했습니다 — 잠그고 다시 들어가 주세요', { code: 'nokey' }); const s0 = ls.get(SK); const raw = crypto.getRandomValues(new Uint8Array(32)); next.v = 2; next.dk = await seal(await kek(s0.k), raw); next.dkCheck = await sha(raw); await write(next); await useDk(raw); return; }
     await write(next); }
   const lock = () => { ls.set(SK, null); dkRaw = dkKey = null; if (cfg) state = 'guest'; apply(); };
+  /* 이 기기에 저장된 GitHub 연결(토큰)을 지운다 — 예전 이름(gyoan:gh@…)으로 남은 것까지 */
+  const hasToken = () => { try { return !!(typeof TSStore !== 'undefined' && TSStore.repo().token); } catch (e) { return false; } };
+  function wipeToken() { try { if (typeof TSStore !== 'undefined') TSStore.setToken(''); for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && /^gyoan:gh@/.test(k)) localStorage.removeItem(k); } } catch (e) { } }
   const locked = () => (cfg && Array.isArray(cfg.locked) ? cfg.locked : []);
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -118,9 +123,10 @@ const TSAccess = (() => {
   function askLogin(done) {
     if (!cfg && !unknown) return askSet('first', done);
     const sh = sheet(`<h3>관리자로 들어가기</h3><label class="f"><span>관리자 비밀번호</span><input id="aPw" type="password" autocomplete="new-password" name="ts-admin-pass" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label>
+      <label class="acc-chk"><input type="checkbox" id="aKeep"${ls.get(KK) ? ' checked' : ''}><span>이 기기에서 30일 동안 로그인 유지<small>내 컴퓨터일 때만 고르세요. 고르지 않으면 8시간 뒤 저절로 로그아웃됩니다.</small></span></label>
       <p class="acc-msg" id="aMsg" hidden></p><div class="row end"><button class="btn ghost" id="aForgot" style="margin-right:auto">비밀번호를 잊었어요</button><button class="btn ghost" id="aNo">취소</button><button class="btn pri" id="aOk">들어가기</button></div>`);
     const msg = (t, bad) => { const o = sh.querySelector('#aMsg'); o.textContent = t; o.hidden = !t; o.classList.toggle('bad', !!bad); };
-    const go = async () => { const bt = sh.querySelector('#aOk'); bt.disabled = true; msg('확인하는 중…'); try { await login(sh.querySelector('#aPw').value); shut(); if (done) done(); } catch (e) { bt.disabled = false; msg(e.message || String(e), true); sh.querySelector('#aPw').select(); } };
+    const go = async () => { const bt = sh.querySelector('#aOk'); bt.disabled = true; msg('확인하는 중…'); try { await login(sh.querySelector('#aPw').value, sh.querySelector('#aKeep').checked); shut(); if (done) done(); } catch (e) { bt.disabled = false; msg(e.message || String(e), true); sh.querySelector('#aPw').select(); } };
     sh.querySelector('#aNo').onclick = shut; sh.querySelector('#aOk').onclick = go; sh.querySelector('#aPw').onkeydown = e => { if (e.key === 'Enter') go(); };
     sh.querySelector('#aForgot').onclick = () => askSet('reset', done);
     /* 브라우저가 저장해 둔 비밀번호(예: GitHub 토큰)를 이 칸에 미리 채우는 일이 있다 — 사람이 친 것이 아니면 비운다 */
@@ -133,6 +139,18 @@ const TSAccess = (() => {
     document.getElementById('gIn').onclick = () => askLogin(() => location.reload());
     return false;
   }
+  /* 로그아웃 — 관리자 모드를 끝낸다. 남의 컴퓨터라면 GitHub 연결(토큰)도 지워야 그 컴퓨터에서 저장소를 고칠 수 없다 */
+  function askLogout(o, after) {
+    const tok = hasToken();
+    const sh = sheet(`<h3>로그아웃</h3><p class="muted small">이 기기에서 관리자 모드를 끝내고 게스트(보기 전용)로 돌아갑니다. 다시 쓰려면 비밀번호를 넣어야 합니다.</p>`
+      + (tok ? `<label class="acc-chk"><input type="checkbox" id="aWipe" checked><span>이 기기에 저장된 GitHub 연결(토큰)도 지우기<small>다른 기관 · 공용 컴퓨터라면 꼭 고르세요. 내 컴퓨터라면 고르지 않아도 됩니다(지우면 다음에 토큰을 다시 넣어야 합니다).</small></span></label>` : '')
+      + `<div class="row end"><button class="btn ghost" id="aNo">취소</button><button class="btn pri" id="aOk">로그아웃</button></div>`);
+    sh.querySelector('#aNo').onclick = shut;
+    sh.querySelector('#aOk').onclick = () => { const w = tok && sh.querySelector('#aWipe').checked; shut();
+      /* 편집 화면은 고친 것을 저장하고 나가야 하므로, 토큰은 다음 화면에서 지운다(WK) */
+      if (o.toGuest) { if (w) ls.set(WK, true); return o.toGuest(); }
+      if (w) wipeToken(); lock(); if (o.say) o.say('로그아웃했습니다'); after(); };
+  }
   /* 모드 스위치 [게스트 | 관리자] — 지금 모드가 칠해져 보이고, 반대쪽을 누르면 바뀐다(관리자 쪽은 비밀번호 확인). 첫 화면 · 편집 · 발표가 함께 쓴다
      o: { cls, say(글), menu() = 관리자일 때 관리자 쪽을 누름, toGuest() = 게스트로 바꾸는 일을 화면이 맡음, changed() = 바뀐 뒤(없으면 새로 고침) } */
   const IC_EYE = '<svg class="hi" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>', IC_PEN = '<svg class="hi" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
@@ -141,13 +159,14 @@ const TSAccess = (() => {
     const paint = () => {
       if (!box) return; if (!cfg || state === 'unset') { box.hidden = true; return; }
       const adm = state === 'admin'; box.hidden = false; box.className = 'hm-mode ' + (adm ? 'is-adm' : 'is-gst') + (o.cls ? ' ' + o.cls : ''); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '지금 모드');
-      box.innerHTML = `<button data-md="guest" class="${adm ? '' : 'on'}" aria-pressed="${!adm}" title="${adm ? '누르면 바로 게스트(보기 전용)로 바뀝니다' : '지금 게스트(보기 전용)입니다'}">${IC_EYE}<span>게스트</span></button><button data-md="admin" class="${adm ? 'on' : ''}" aria-pressed="${adm}" title="${adm ? '지금 관리자입니다' : '누르면 비밀번호를 넣고 관리자로 바뀝니다'}">${IC_PEN}<span>관리자</span></button>`;
+      box.innerHTML = `<button data-md="guest" class="${adm ? '' : 'on'}" aria-pressed="${!adm}" title="${adm ? '누르면 바로 게스트(보기 전용)로 바뀝니다' : '지금 게스트(보기 전용)입니다'}">${IC_EYE}<span>게스트</span></button><button data-md="admin" class="${adm ? 'on' : ''}" aria-pressed="${adm}" title="${adm ? '지금 관리자입니다' : '누르면 비밀번호를 넣고 관리자로 바뀝니다'}">${IC_PEN}<span>관리자</span></button>${adm ? '<button data-md="out" class="out" title="이 기기에서 관리자 모드를 끝냅니다 — 남의 컴퓨터에서 쓴 뒤에는 꼭 누르세요">로그아웃</button>' : ''}`;
       box.querySelector('[data-md="guest"]').onclick = () => { if (!adm) return o.say && o.say('지금 게스트(보기 전용)입니다'); if (o.toGuest) return o.toGuest(); lock(); after(); };
+      if (adm) box.querySelector('[data-md="out"]').onclick = () => askLogout(o, after);
       box.querySelector('[data-md="admin"]').onclick = () => { if (adm) return o.menu ? o.menu() : o.say && o.say('지금 관리자 모드입니다'); askLogin(after); };
     };
     ready.then(paint); return paint;
   }
-  return { ready, get state() { return state; }, get isAdmin() { return state !== 'guest'; }, get isGuest() { return state === 'guest'; }, get isSet() { return !!cfg; }, login, lock, setPassword, setLocked, locked, encryptJson, decryptJson, showKey, get hasKey() { return !!dkKey; }, isLocked: f => !!f && locked().includes(f), askLogin, askSet, gate, waitLeft, modeSwitch, IC_EYE, IC_PEN,
+  return { ready, get state() { return state; }, get isAdmin() { return state !== 'guest'; }, get isGuest() { return state === 'guest'; }, get isSet() { return !!cfg; }, login, lock, askLogout, wipeToken, setPassword, setLocked, locked, encryptJson, decryptJson, showKey, get hasKey() { return !!dkKey; }, isLocked: f => !!f && locked().includes(f), askLogin, askSet, gate, waitLeft, modeSwitch, IC_EYE, IC_PEN,
     /* 게스트 폴더: 게스트(보기 전용)는 이 폴더의 교안만 목록 · 발표에서 본다. 관리자는 모두 본다 */
     GUEST: '게스트 공유', guestCan: f => f === '게스트 공유' && !locked().includes(f) };
 })();
