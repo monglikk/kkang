@@ -2009,7 +2009,8 @@
       "a": 0.35
      }
     ]
-   }
+   },
+   "both": true
   },
   {
    "layout": "split",
@@ -2186,7 +2187,7 @@
     }
    ],
    "image": {
-    "src": "media/em-recovery-steps.webp",
+    "src": "media/em-recovery-steps-b.webp",
     "caption": "회복자세 만드는 순서",
     "fit": "contain"
    },
@@ -2428,7 +2429,8 @@
       "a": 0.35
      }
     ]
-   }
+   },
+   "both": true
   },
   {
    "layout": "split",
@@ -2510,7 +2512,7 @@
      "d": "2분마다 자동으로 다시 분석"
     }
    ],
-   "notes": "[3분] 실습 연계.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 33장",
+   "notes": "[3분] 실습 연계. 다섯 단계가 처음부터 한꺼번에 보인다.\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 33장",
    "id": "s32",
    "bg": {
     "fx": [
@@ -2541,7 +2543,8 @@
      }
     ]
    },
-   "itemAnim": "rise"
+   "itemAnim": "rise",
+   "build": false
   },
   {
    "layout": "split",
@@ -2562,7 +2565,8 @@
     }
    ],
    "image": {
-    "src": "media/em-flow.jpg"
+    "src": "media/em-flow-b.webp",
+    "fit": "contain"
    },
    "side": "right",
    "notes": "[2분]\n[원본] 강사 교안 「2026년 응급처치교육 (CPR · AED · 하임리히 포함)」 34장",

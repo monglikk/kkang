@@ -197,6 +197,10 @@
    "name": "응급처치 · flow"
   },
   {
+   "src": "media/em-flow-b.webp",
+   "name": "일반인 기본소생술 흐름도"
+  },
+  {
    "src": "media/em-choke.jpg",
    "name": "응급처치 · choke"
   },
@@ -311,6 +315,10 @@
   {
    "src": "media/em-recovery-steps.webp",
    "name": "회복자세 4단계"
+  },
+  {
+   "src": "media/em-recovery-steps-b.webp",
+   "name": "회복자세 4단계 (세로)"
   },
   {
    "src": "media/heimlich-chest-thrust.webp",

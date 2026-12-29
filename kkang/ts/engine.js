@@ -152,9 +152,9 @@ const TS = (() => {
       return head(s, c) + wrap(`<div class="ts-steps" style="--n:${a.length || 1};--lift:${lift}px">${a.map(({ x, i }, n) => `<div class="ts-step ts-card${n === a.length - 1 ? ' last' : ''}${stepCls(s, L)}" ${stepAttr(s, L, c, n, `--idx:${n};`)}><div class="n">STEP ${pad(n + 1)}</div>${P('t', i, 't', x.t)}${P('d', i, 'd', x.d)}</div>`).join('')}</div>`);
     },
     compare(s, c, d, L) {
-      /* s.even: 두 칸을 똑같이(오른쪽 강조 없음) · s.build === true: 클릭마다 한 칸씩 */
+      /* s.even: 두 칸을 똑같이(오른쪽 강조 없음) · s.both: 두 칸 모두 강조 · s.build === true: 클릭마다 한 칸씩 */
       const bd = s.build === true;
-      return head(s, c) + wrap(`<div class="ts-cmp">${items(s, L).map(({ x, i }, n) => `<div class="ts-side ts-card${bd ? '' : ' in'} ${n && !s.even ? 'b' : 'a'}" ${bd ? `data-step="${n + 1}"` : `style="--i:${c.i++}"`}>${P('k', i, 'k', x.k)}${P('t', i, 't', x.t)}<ul data-fp="items.${i}.d">${String(x.d || '').split('\n').filter(l => l.trim()).map(l => `<li>${F(l.trim())}</li>`).join('')}</ul></div>`).join('')}</div>`);
+      return head(s, c) + wrap(`<div class="ts-cmp">${items(s, L).map(({ x, i }, n) => `<div class="ts-side ts-card${bd ? '' : ' in'} ${s.both || (n && !s.even) ? 'b' : 'a'}" ${bd ? `data-step="${n + 1}"` : `style="--i:${c.i++}"`}>${P('k', i, 'k', x.k)}${P('t', i, 't', x.t)}<ul data-fp="items.${i}.d">${String(x.d || '').split('\n').filter(l => l.trim()).map(l => `<li>${F(l.trim())}</li>`).join('')}</ul></div>`).join('')}</div>`);
     },
     agenda(s, c, d, L) {
       return head(s, c) + wrap(`<div class="ts-rows">${items(s, L).map(({ x, i }, n) => `<div class="ts-row in" style="--i:${c.i++}"><span class="k"${A(`items.${i}.k`)}>${F(x.k || pad(n + 1))}</span><span class="dot"></span><div>${P('t', i, 't', x.t)}${P('d', i, 'd', x.d)}</div></div>`).join('')}</div>`);
