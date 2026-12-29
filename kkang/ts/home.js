@@ -149,7 +149,8 @@
   async function pickFolder(id) {
     const all = await listNow(); const it = all.find(x => x.id === id); if (!it) return; const GF = A.GUEST; const names = [...new Set(all.map(x => x.folder || '').filter(n => n && n !== GF))].sort((a, b) => a.localeCompare(b, 'ko'));
     const row = (k, t, sub) => `<button data-to="${E(k)}"${(it.folder || '') === k ? ' disabled' : ''}><b>${E(t)}${A.isLocked(k) ? ' 🔒' : ''}</b><small>${(it.folder || '') === k ? '지금 있는 곳' : sub}</small></button>`;
-    const sh = modal(`<h3>폴더 옮기기 — ${E(it.title)}</h3><div class="xlist">${names.map(n => row(n, n, `교안 ${all.filter(x => x.folder === n).length}개`)).join('')}${row('', '폴더 없음', '어느 폴더에도 넣지 않기')}${row(GF, GF, '게스트에게 공개')}<button data-to-new><b>＋ 새 폴더…</b><small>이름을 정해 새 폴더에 넣기</small></button></div><div class="row end"><button class="btn ghost" id="mClose">닫기</button></div>`);
+    const pre = typeof KKF !== 'undefined' ? KKF.presets().filter(x => !names.includes(x.folder)) : [];
+    const sh = modal(`<h3>폴더 옮기기 — ${E(it.title)}</h3><div class="xlist">${names.map(n => row(n, n, `교안 ${all.filter(x => x.folder === n).length}개`)).join('')}${pre.length ? `<p class="xl-h">업무 폴더 (아직 비어 있음)</p>` + pre.map(x => row(x.folder, x.section + ' › ' + x.sub, x.priv ? '빈 폴더 · 개인정보는 넣지 마세요' : '빈 폴더')).join('') : ''}${row('', '폴더 없음', '어느 폴더에도 넣지 않기')}${row(GF, GF, '게스트에게 공개')}<button data-to-new><b>＋ 새 폴더…</b><small>이름을 정해 새 폴더에 넣기</small></button></div><div class="row end"><button class="btn ghost" id="mClose">닫기</button></div>`);
     sh.querySelector('#mClose').onclick = close; sh.querySelector('.xlist').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; close(); if (b.hasAttribute('data-to-new')) return askNewFolder(id); moveDeck(id, b.dataset.to); };
   }
   /* 끌어다 놓기: 교안 카드 → 왼쪽 폴더 줄 */

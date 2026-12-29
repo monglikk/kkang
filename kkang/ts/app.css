@@ -871,3 +871,17 @@ html.at-start .start.is-pick { grid-template-rows: 1fr; place-items: center; }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .st-pick-emb { display: none; } .st-pick .st-time { font-size: 52px; } .st-pick .st-date { font-size: 14px; } .st-cards { margin-top: 18px; } .st-card { padding: 14px 14px; gap: 3px; } .st-cic { width: 40px; } .st-card b { font-size: 18px; } .st-card small { font-size: 12px; } .st-pick .st-note { display: block; margin-top: 12px; font-size: 12px; } .st-act { height: 30px; padding: 0 12px; font-size: 13px; } }
 @media (max-aspect-ratio: 1/1) { .st-act { height: clamp(36px, 8vw, 64px); padding: 0 clamp(12px, 3.4vw, 28px); font-size: clamp(14px, 3.6vw, 30px); } .st-act svg { width: 1.1em; height: 1.1em; } .st-acts { gap: clamp(8px, 2vw, 16px); } .st-pick .st-time { font-size: clamp(56px, 17vw, 200px); } .st-pick .st-date { font-size: clamp(16px, 4.2vw, 40px); } .st-pick-emb { width: min(70vw, 30vh); } .st-card b { font-size: clamp(18px, 5vw, 44px); } .st-card small { font-size: clamp(13px, 3.4vw, 28px); } .st-cic { width: clamp(48px, 11vw, 110px); } .st-pick .st-note { font-size: clamp(12px, 3vw, 26px); } }
 @media (prefers-reduced-motion: reduce) { .start *, .start *::before { animation: none !important; } }
+/* 업무 폴더 화면 — 바로가기 · 빈 세부 폴더 · 대시보드 카드 */
+.start .pp-t.tool { min-height: 0; text-decoration: none; }
+.start .pp-t.tool .pp-ic { color: #FFB27A; }
+.start .pp-t.empty { opacity: .72; }
+.start .pp-t li.none { list-style: none; color: #8E857E; font-style: normal; }
+.start .pp-t.bd { align-content: start; }
+.start .pp-t.bd ul { margin: 8px 0 0; }
+.start .pp-t.bd li b { color: #FFB27A; margin-right: 6px; font-weight: 700; }
+.start .pp-t.wide { grid-column: span 2; }
+.start .pp-t.mini { min-height: 0; padding-block: 12px; }
+.start .bd-sub { margin: 12px 0 0; font-size: 13px; color: #B8AFA8; }
+.start .pc-priv { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13.5px; color: #B8AFA8; }
+@media (max-width: 700px) { .start .pp-t.wide { grid-column: auto; } }
+.xlist .xl-h { margin: 12px 12px 4px; font-size: 12.5px; color: var(--muted, #888); font-weight: 700; }

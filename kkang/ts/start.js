@@ -30,6 +30,16 @@
     out: svg('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'),
     eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
     key: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    dash: svg('<rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/>'),
+    doc: svg('<path d="M6.5 3.5h7l4 4v13h-11Z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6"/>'),
+    chart: svg('<path d="M4 20h16M7 16v-4M11 16V8M15 16v-6M19 16V5"/>'),
+    meet: svg('<circle cx="8" cy="9" r="2.6"/><circle cx="16" cy="9" r="2.6"/><path d="M3.5 18c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4M11.5 18c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/>'),
+    report: svg('<rect x="5" y="4" width="14" height="16.5" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/>'),
+    law: svg('<path d="M12 4v16M6 20h12M5 8h14M7 8l-3 6a3 3 0 0 0 6 0Zm10 0-3 6a3 3 0 0 0 6 0Z"/>'),
+    won: svg('<circle cx="12" cy="12" r="8.5"/><path d="M7.5 9l1.8 6 2.7-6 2.7 6 1.8-6M7 11.5h10"/>'),
+    user: svg('<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+    down: svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>'),
     hand: svg('<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'),
     box: svg('<rect x="3.5" y="4" width="17" height="5" rx="1.2"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>'),
     idea: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/>'),
@@ -44,7 +54,7 @@
     <header class="st-top">
       <div class="st-hello">
         <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
-        <h1 class="st-title"><em>소방</em> 교육 · 교안 발표</h1>
+        <h1 class="st-title"><em>개인</em> 업무 통합 관리</h1>
         <p class="st-greet" id="stGreet">안녕하세요.</p>
         <a class="st-cont" id="stCont" hidden></a>
       </div>
@@ -135,52 +145,96 @@
     };
     setTimeout(() => { const g = $('stGuest'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
-  /* ③ KKANG PPT — 교안 폴더 한눈에 보기. 폴더를 누르면 그 폴더 목록으로 들어간다 */
-  function showPpt() {
-    orbitStop(); view = 'ppt'; box.className = 'start is-ppt'; box.scrollTop = 0;
-    box.innerHTML = `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>첫 화면</span></button><h1>KKANG PPT <small>교안 폴더</small></h1><span class="sp"></span><button class="st-act" id="ppAll">${IC.deck}<span>전체 목록 열기</span></button></header>
-      <main class="pp-grid" id="ppGrid"><p class="pp-wait">교안을 불러오는 중…</p></main>`;
-    $('ppBack').onclick = showDash; $('ppAll').onclick = () => enter(tapF(''));
-    (async () => {
-      let all = []; try { all = await TSStore.list(); } catch (e) { }
-      const by = {}; all.forEach(x => { const f = x.folder || ''; (by[f] = by[f] || []).push(x); });
-      const GF = A ? A.GUEST : '';
-      const names = Object.keys(by).filter(f => f && !anySec(f)).sort((a, b) => a === GF ? -1 : b === GF ? 1 : a.localeCompare(b, 'ko'));
-      const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean);
-      const tile = (k, name, list, ic, cls) => `<button class="pp-t${cls ? ' ' + cls : ''}" data-k="${E(k)}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(name)}</b><small>교안 ${list.length}개</small></span><ul>${list.slice().sort((a, b) => (b.modified || '').localeCompare(a.modified || '')).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || '<li class="none">아직 교안이 없습니다</li>'}</ul></button>`;
-      $('ppGrid').innerHTML = tile('*', '전체 교안', all.filter(x => !anySec(x.folder)), IC.deck, 'all') + (rec.length ? tile('~', '최근 연 교안', rec, IC.clock, '') : '') + names.map(f => tile(f, f, by[f], IC.folder, f === GF ? 'gst' : '')).join('') + (by[''] ? tile('\u0000', '폴더 없음', by[''], IC.folder, 'none') : '');
-      $('ppGrid').querySelectorAll('.pp-t').forEach(b => { b.onclick = () => { const k = b.dataset.k; enter(k === '*' ? tapF('') : k === '~' ? tap('[data-nav="recent"]') : tapF(k)); }; });
-    })();
-    setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
-  }
-  /* ④ 정책제안 — 정책제안 폴더의 교안만 따로 모아 본다(KKANG PPT 폴더 화면에서는 빠짐). 교안 파일 · 폴더 이름은 그대로 */
-  /* ④ 따로 모아 보는 교안 묶음 — 원판의 단추로 들어가고, KKANG PPT 폴더 화면에서는 빠진다.
-     하위 폴더: 폴더 이름을 "묶음 / 하위 폴더" 로 쓴다(예: 업무 인수인계 / 소방학교 지휘역량강화센터). 교안 파일 이름은 그대로 */
-  const SECTIONS = [{ n: '정책제안', ic: 'idea', d: '정책 제안 교안' }, { n: '업무 인수인계', ic: 'hand', d: '인수인계 자료' }, { n: '잡동사니', ic: 'box', d: '기타 자료' }];
-  const SEP = ' / ', inSec = (f, n) => !!f && (f === n || f.indexOf(n + SEP) === 0), anySec = f => SECTIONS.some(x => inSec(f, x.n));
+  /* ③ 폴더 화면 — 원판의 11개 폴더(folders.js). 세부 폴더 · 바로가기 · 그 폴더의 교안(문서) */
+  const F = typeof KKF !== 'undefined' ? KKF : { SECTIONS: [], SEP: ' / ', under: () => false, sectionOf: () => null, folderOf: (s, x) => s.n + ' / ' + x.n };
+  const SECS = F.SECTIONS, EDU = SECS.find(x => x.kind === 'edu');
+  const newest = (a, b) => (b.modified || '').localeCompare(a.modified || '');
+  const dayS = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
+  const ymdS = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const frame = (title, sub, backLabel, manage) => `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
+      <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
+  const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
+        <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
+  const subTile = (k, name, list, extra) => `<button class="pp-t${list.length ? '' : ' empty'}" data-sub="${E(k)}"><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(name)}</b><small>${list.length ? `교안 ${list.length}개` : '비어 있음'}</small></span><ul>${list.slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || `<li class="none">${extra || '아직 자료가 없습니다'}</li>`}</ul></button>`;
+  const toolTile = (id, ic, t, d) => `<button class="pp-t tool" data-tool="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(t)}</b><small>${E(d)}</small></span></button>`;
+  const head = t => `<h2 class="pc-h">${t}</h2>`;
+  const after = () => { $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done())); };
+  const privNote = '<p class="pc-priv">이 앱의 교안(문서)은 공개 저장소에 올라갑니다 — 개인정보 · 비공개 내용은 넣지 마세요.</p>';
+  function setView(v) { orbitStop(); view = v; box.className = 'start is-ppt is-sec'; box.scrollTop = 0; }
+  async function listAll() { let all = []; try { all = await TSStore.list(); } catch (e) { } return all; }
+  /* 폴더 하나 */
   function showSec(sec, sub) {
-    orbitStop(); view = 'sec'; box.className = 'start is-ppt is-sec'; box.scrollTop = 0;
-    const full = sub ? sec.n + SEP + sub : sec.n;
-    box.innerHTML = `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${sub ? E(sec.n) : '첫 화면'}</span></button><h1>${E(sec.n)}${sub ? ` <small>› ${E(sub)}</small>` : ' <small>교안</small>'}</h1><span class="sp"></span><button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button></header>
-      <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">교안을 불러오는 중…</p></main>`;
-    $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); $('ppAll').onclick = () => enter(tapF(full));
+    if (!sec) return showDash();
+    if (sec.kind === 'dash') return showBoard(); if (sec.kind === 'set') return showSettings();
+    const subObj = sub ? (sec.subs || []).find(x => x.n === sub) || { n: sub } : null;
+    const full = sub ? (sec.kind === 'edu' && !subObj.f && !(sec.subs || []).some(x => x.n === sub) ? sub : F.folderOf(sec, subObj)) : sec.n;
+    setView('sec'); box.innerHTML = frame(E(sec.n), sub ? '› ' + E(sub) : '', sub ? sec.n : '첫 화면', true);
+    $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); $('ppAll').onclick = () => enter(full === sec.n && sec.kind === 'edu' ? tapF('') : tapF(full));
     (async () => {
-      let all = []; try { all = await TSStore.list(); } catch (e) { }
-      const newest = (a, b) => (b.modified || '').localeCompare(a.modified || '');
-      const list = all.filter(x => (x.folder || '') === full).sort(newest);
-      const subs = {}; if (!sub) all.forEach(x => { const f = x.folder || ''; if (f.indexOf(sec.n + SEP) === 0) { const k = f.slice(sec.n.length + SEP.length).split(SEP)[0]; (subs[k] = subs[k] || []).push(x); } });
-      const day = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
-      const sk = Object.keys(subs).sort((a, b) => a.localeCompare(b, 'ko'));
-      const subHtml = sk.map(k => `<button class="pp-t" data-sub="${E(k)}"><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(k)}</b><small>교안 ${subs[k].length}개</small></span><ul>${subs[k].slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('')}</ul></button>`).join('');
-      const deckHtml = list.map(x => `<article class="pc-c"><span class="pp-ic">${IC[sec.ic]}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + day(x.modified) : ''}</small></div>
-        <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`).join('');
-      $('ppGrid').innerHTML = (subHtml ? `<h2 class="pc-h">하위 폴더</h2>${subHtml}` : '') + (deckHtml ? (subHtml ? '<h2 class="pc-h">교안</h2>' : '') + deckHtml : '')
-        || `<p class="pp-wait">「${E(full)}」 폴더에 교안이 없습니다. 교안 목록에서 교안을 이 폴더로 옮기면 여기에 나옵니다.</p>`;
-      $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done()));
+      const all = await listAll(); let html = '';
+      if (sub) {
+        const list = all.filter(x => (x.folder || '') === full || F.under(x.folder, full) && x.folder !== full).sort(newest);
+        html = list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') || `<p class="pp-wait">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`;
+      } else {
+        /* 바로가기 */
+        let tools = '';
+        if (sec.kind === 'edu') tools = toolTile('ppt', IC.deck, '전체 교안', `교안 ${all.filter(x => F.sectionOf(x.folder) === EDU).length}개`) + toolTile('recent', IC.clock, '최근 연 교안', '최근에 연 순서') + ((A ? A.state : 'unset') !== 'guest' ? toolTile('new', IC.plus, '새 교안', '빈 교안 만들기') : '');
+        if (sec.kind === 'me') { const sch = lsj('kkang:schedule', []), nt = lsj('kkang:notes', []), td = ymdS(new Date()); tools = toolTile('sch', IC.cal, '스케줄', `오늘 일정 ${Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0}건`) + toolTile('notes', IC.note, '업무수첩', `메모 ${Array.isArray(nt) ? nt.length : 0}개`); }
+        (sec.links || []).forEach((l, k) => { tools += `<a class="pp-t tool" href="${E(l.u)}" target="_blank" rel="noopener"><span class="pp-ic">${IC.law}</span><span class="pp-n"><b>${E(l.t)}</b><small>새 창으로 열기 ↗</small></span></a>`; });
+        /* 세부 폴더 — 정해 둔 것 + 이 폴더 안에 새로 생긴 것 */
+        const subs = (sec.subs || []).map(x => ({ k: x.n, name: x.n, list: all.filter(d => F.under(d.folder, F.folderOf(sec, x))) }));
+        const known = new Set(subs.map(x => x.k));
+        all.forEach(d => { const f = d.folder || ''; if (f.indexOf(sec.n + F.SEP) === 0) { const k = f.slice(sec.n.length + F.SEP.length).split(F.SEP)[0]; if (!known.has(k)) { known.add(k); subs.push({ k, name: k, list: all.filter(z => F.under(z.folder, sec.n + F.SEP + k)) }); } } });
+        if (sec.kind === 'edu') { const legacy = {}; all.forEach(d => { const f = d.folder || ''; if (f && F.sectionOf(f) === EDU && f.indexOf(sec.n + F.SEP) !== 0) (legacy[f] = legacy[f] || []).push(d); }); Object.keys(legacy).sort((a, b) => a.localeCompare(b, 'ko')).forEach(f => subs.push({ k: f, name: f, list: legacy[f] })); }
+        const direct = all.filter(d => (d.folder || '') === sec.n || (sec.kind === 'edu' && !d.folder)).sort(newest);
+        html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + direct.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : '') + (sec.priv ? privNote : '');
+      }
+      $('ppGrid').innerHTML = html; after();
       $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
+      const T = { ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; } };
+      $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = T[b.dataset.tool]; });
     })();
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
+  /* 대시보드 — 오늘 일정 · 최근 메모 · 이어서 발표 · 폴더 현황 */
+  function showBoard() {
+    setView('board'); box.innerHTML = frame('대시보드', '오늘 한눈에', '첫 화면', false); $('ppBack').onclick = showDash;
+    (async () => {
+      const all = await listAll(), td = ymdS(new Date()), sch = (a => Array.isArray(a) ? a : [])(lsj('kkang:schedule', [])), nt = (a => Array.isArray(a) ? a : [])(lsj('kkang:notes', []));
+      const today = sch.filter(x => x.date === td).sort((a, b) => (a.start || '').localeCompare(b.start || '')), up = sch.filter(x => x.date > td).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 3);
+      const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean).slice(0, 3);
+      const notes = nt.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.updated || '').localeCompare(a.updated || '')).slice(0, 4);
+      const li = (a, f, none) => a.length ? `<ul>${a.map(f).join('')}</ul>` : `<ul><li class="none">${none}</li></ul>`;
+      const ev = x => `<li><b>${x.start ? E(x.start) : '종일'}</b> ${E(x.title)}${x.place ? ` · ${E(x.place)}` : ''}</li>`;
+      const md = v => { const d = new Date(v + 'T00:00'); return `${d.getMonth() + 1}.${d.getDate()}`; };
+      const card = (id, ic, t, d, body, cls) => `<button class="pp-t bd${cls ? ' ' + cls : ''}" data-b="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${t}</b><small>${d}</small></span>${body}</button>`;
+      const cnt = {}; all.forEach(x => { const s = F.sectionOf(x.folder); if (s) cnt[s.n] = (cnt[s.n] || 0) + 1; });
+      $('ppGrid').innerHTML = card('sch', IC.cal, '오늘 일정', `${today.length}건`, li(today, ev, '오늘은 일정이 없습니다') + (up.length ? `<p class="bd-sub">다가오는 일정</p>` + li(up, x => `<li><b>${md(x.date)}</b> ${E(x.title)}</li>`, '') : ''), 'wide')
+        + card('play', IC.play, '이어서 발표', rec[0] ? E(rec[0].title) : '최근에 연 교안이 없습니다', li(rec, x => `<li>${E(x.title)}</li>`, '교안을 열면 여기에 나옵니다'))
+        + card('notes', IC.note, '최근 메모', `업무수첩 ${nt.length}개`, li(notes, x => `<li>${x.pin ? '📌 ' : ''}${E(x.title || '(제목 없음)')}</li>`, '아직 메모가 없습니다'))
+        + head('폴더 현황') + SECS.filter(s => !s.kind || s.kind === 'edu' || s.kind === 'me').map(s => `<button class="pp-t mini" data-s="${E(s.n)}"><span class="pp-ic">${IC[s.ic]}</span><span class="pp-n"><b>${E(s.n)}</b><small>자료 ${cnt[s.n] || 0}개</small></span></button>`).join('');
+      after();
+      $('ppGrid').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => showSec(SECS.find(s => s.n === b.dataset.s)); });
+      const B = { sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, play: () => { if (rec[0]) { done(); location.href = 'play.html?deck=' + encodeURIComponent(rec[0].id); } else showSec(EDU); } };
+      $('ppGrid').querySelectorAll('[data-b]').forEach(b => { b.onclick = B[b.dataset.b]; });
+    })();
+  }
+  /* 설정 */
+  function showSettings() {
+    setView('set'); box.innerHTML = frame('설정', '', '첫 화면', false); $('ppBack').onclick = showDash;
+    const st = A ? A.state : 'unset';
+    $('ppGrid').innerHTML = toolTile('dev', IC.check, '이 기기 점검', '화면 · 소리 · 연결이 잘 되는지')
+      + toolTile('gh', IC.key, 'GitHub 연결', '교안 저장에 쓰는 연결(토큰)')
+      + (A && A.isSet && st === 'admin' ? toolTile('pw', IC.key, '관리자 비밀번호 바꾸기', '다른 기기에는 1~2분 뒤부터') : '')
+      + (A && !A.isSet ? toolTile('pwset', IC.key, '관리자 비밀번호 정하기', '아직 비밀번호가 없습니다') : '')
+      + toolTile('inst', IC.down, '앱 설치', '바탕화면 · 홈 화면에 추가')
+      + toolTile('first', IC.home, '처음 화면', '게스트 · 관리자 고르기로')
+      + (st === 'admin' ? toolTile('out', IC.out, '로그아웃', '이 기기에서 관리자 나가기') : '');
+    const S = { dev: () => { done(); location.href = 'device.html'; }, gh: () => enter(tap('#btGh')), inst: () => enter(tap('#btInstall')), first: showPick,
+      pw: () => A.askSet('change', () => {}), pwset: () => A.askSet('first', () => location.reload()), out: () => A.askLogout({}, () => { ss(null); location.reload(); }) };
+    $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = S[b.dataset.tool]; });
+  }
+  const showPpt = () => showSec(EDU);
   function showDash() {
     view = 'dash'; ss('dash'); box.className = 'start is-dash'; box.innerHTML = DASH(); run();
     $('stMain').onclick = showPpt; $('stFirst').onclick = showPick;
@@ -230,18 +284,11 @@
     $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
-    /* 원판 둘레를 도는 기능 단추 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다(저절로 돌지 않음) */
-    const sch = lsj('kkang:schedule', []), notes = lsj('kkang:notes', []), today = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
-    const todayN = Array.isArray(sch) ? sch.filter(x => x.date === today).length : 0, noteN = Array.isArray(notes) ? notes.length : 0;
-    const nodes = [
-      { ic: IC.clock, t: '최근 연 교안', d: '최근에 연 순서', go: () => enter(tap('[data-nav="recent"]')) },
-      rec && { ic: IC.play, t: '이어서 발표', d: rec.title, go: () => { done(); location.href = 'play.html?deck=' + encodeURIComponent(rec.id); } },
-      { ic: IC.check, t: '이 기기 점검', d: '화면 · 소리 · 연결', go: () => { done(); location.href = 'device.html'; } },
-      adm && { ic: IC.plus, t: '새 교안', d: '빈 교안 만들기', go: () => enter(tap('#btNew')) },
-      { ic: IC.note, t: '업무수첩', d: noteN ? `메모 ${noteN}개` : '메모 · 기록', go: () => { location.href = 'notes.html'; } },
-      { ic: IC.cal, t: '스케줄', d: todayN ? `오늘 일정 ${todayN}건` : '내 일정', go: () => { location.href = 'schedule.html'; } },
-      ...SECTIONS.map(sec => ({ ic: IC[sec.ic], t: sec.n, d: (() => { const n = all.filter(x => inSec(x.folder, sec.n)).length; return n ? `교안 ${n}개` : sec.d; })(), go: () => showSec(sec) })),
-    ].filter(Boolean);
+    /* 원판 둘레의 11개 폴더 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다 */
+    const sch = lsj('kkang:schedule', []), td = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
+    const todayN = Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0;
+    const cnt = {}; all.forEach(x => { const s = F.sectionOf(x.folder); if (s) cnt[s.n] = (cnt[s.n] || 0) + 1; });
+    const nodes = SECS.map(sec => ({ ic: IC[sec.ic], t: sec.n, d: sec.kind === 'dash' ? (todayN ? `오늘 일정 ${todayN}건` : sec.d) : cnt[sec.n] ? `자료 ${cnt[sec.n]}개` : sec.d, go: () => showSec(sec) }));
     $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--d:${i * .2}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
     orbit(nodes);
   }
