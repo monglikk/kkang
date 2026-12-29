@@ -183,15 +183,14 @@
     const move = e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) { } stage.classList.add('dragging'); }
       e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; } ang = drag.a + dx / drag.w / STEP; target = ang; place(); };
-    const up = e => { if (!drag || e.pointerId !== drag.id) return; const was = drag.on; drag = null; stage.classList.remove('dragging'); if (was) { last = Date.now(); go(Math.round(ang)); } };
+    const up = e => { if (!drag || e.pointerId !== drag.id) return; const was = drag.on, d = ang - drag.a; drag = null; stage.classList.remove('dragging'); if (was) { last = Date.now(); go(Math.abs(d) >= 0.15 && Math.abs(d) < 0.5 ? (d > 0 ? Math.ceil(ang) : Math.floor(ang)) : Math.round(ang)); } }; /* 조금만 밀어도 한 칸 넘어간다 */
     stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
     const clickGuard = e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }; stage.addEventListener('click', clickGuard, true);
     els.forEach((el, i) => { el.onclick = () => nodes[i].go(); el.addEventListener('focus', () => { const want = i - (Math.abs(((i - Math.round(ang)) % N + N) % N) <= N / 2 ? 0 : 0); const k = Math.round(ang); let d = ((i - k) % N + N) % N; if (d > N / 2) d -= N; if (d !== 0 && d !== -1) { last = Date.now(); go(k + d); } }); });
     const key = e => { if (!box.isConnected || !document.getElementById('stNodes')) return; if (e.key === 'ArrowLeft') { last = Date.now(); go(Math.round(target) - 1); } else if (e.key === 'ArrowRight') { last = Date.now(); go(Math.round(target) + 1); } };
     document.addEventListener('keydown', key);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
-    const auto = calm ? 0 : setInterval(() => { if (hover || drag || document.visibilityState !== 'visible' || Date.now() - last < 9000) return; go(Math.round(target) + 1); }, 4500);
-    orbitStop = () => { removeEventListener('resize', onRs); clearInterval(auto); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); };
+    orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); };
   }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
@@ -200,7 +199,7 @@
     $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
-    /* 원판 둘레를 도는 기능 단추 — 옆으로 밀거나(끌기) ← → 키로 돌리고, 가만히 두면 천천히 한 칸씩 돈다 */
+    /* 원판 둘레를 도는 기능 단추 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다(저절로 돌지 않음) */
     const sch = lsj('kkang:schedule', []), notes = lsj('kkang:notes', []), today = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
     const todayN = Array.isArray(sch) ? sch.filter(x => x.date === today).length : 0, noteN = Array.isArray(notes) ? notes.length : 0;
     const nodes = [
