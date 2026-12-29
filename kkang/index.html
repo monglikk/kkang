@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#010427"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KKANG"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="ts/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="ts/fonts.css"><link rel="stylesheet" href="ts/engine.css"><link rel="stylesheet" href="ts/app.css?v=26">
 <title>KKANG</title>
+<script>try{if(!sessionStorage.getItem('kkang:started'))document.documentElement.classList.add('at-start')}catch(e){document.documentElement.classList.add('at-start')}</script>
 <meta name="description" content="교안 만들기 · 발표">
 
 </head>
@@ -33,8 +34,9 @@
     <div id="decks" class="deck-grid"><p class="muted">불러오는 중…</p></div>
   </main>
 </div>
+<div id="start" class="start" aria-label="시작 화면"></div>
 <div id="modal" class="modal" hidden></div>
 <div id="toast" class="toast" hidden></div>
-<script src="ts/icons.js"></script><script src="ts/engine.js"></script><script src="ts/store.js"></script><script src="ts/access.js"></script><script src="ts/export.js"></script><script src="ts/home.js"></script>
+<script src="ts/icons.js"></script><script src="ts/engine.js"></script><script src="ts/store.js"></script><script src="ts/access.js"></script><script src="ts/start.js"></script><script src="ts/export.js"></script><script src="ts/home.js"></script>
 </body>
 </html>

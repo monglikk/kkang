@@ -729,3 +729,31 @@ body.home:not(.dk) .hm-top, body.home:not(.dk) .hm-side { background: #FFFAF5; }
 body.home:not(.dk) .hm-search { background: #FFF1E4; color: #A88A74; }
 body.home:not(.dk) .deck, body.home:not(.dk) .hm-rc { background: #FFFFFF; }
 body.studio:not(.dk) .btn.pri { background: #E8590C; border-color: #E8590C; color: #fff; } body.studio:not(.dk) .btn.pri:hover { background: #C64A07; }
+
+/* ---------- 시작 화면(start.js) — 시계 + [게스트 | 관리자] ---------- */
+.start { display: none; }
+html.at-start, html.at-start body.home { overflow: hidden; height: 100%; }
+html.at-start .start { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; overflow: hidden auto; padding: 32px max(20px, env(safe-area-inset-left)); background: #010427; color: #EAF1FF; transition: opacity .38s ease, transform .38s ease; }
+.start.leaving { opacity: 0; transform: scale(1.015); }
+.st-bg { position: fixed; inset: 0; pointer-events: none; background: url(../home-bg.webp) center 58% / min(1500px, 120%) auto no-repeat, radial-gradient(ellipse at 50% 40%, #0B1B5C 0, #010427 70%); opacity: .55; }
+.st-in { position: relative; width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; animation: stUp .7s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes stUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.st-brand { display: flex; align-items: center; gap: 12px; font-size: 18px; letter-spacing: .28em; color: #C9D8F5; } .st-brand img { width: 36px; height: 36px; border-radius: 9px; } .st-brand b { font-weight: 700; }
+.st-clock { margin: 28px 0 40px; }
+.st-time { display: flex; align-items: baseline; justify-content: center; gap: .18em; font-size: clamp(64px, 13vw, 150px); font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 6px 40px rgba(60, 130, 255, .35); }
+.st-time .ap { font-size: .26em; font-weight: 700; letter-spacing: .04em; color: #9FB8E8; margin-right: .25em; }
+.st-time .sec { font-size: .3em; font-weight: 700; color: #FF8A3D; min-width: 1.4em; text-align: left; }
+.st-date { margin-top: 14px; font-size: clamp(18px, 2.4vw, 26px); font-weight: 600; color: #B9C8E6; letter-spacing: .02em; }
+.st-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.st-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 24px 24px 22px; border-radius: 18px; border: 1px solid rgba(140, 180, 255, .28); background: rgba(14, 28, 82, .62); color: #EAF1FF; font: inherit; text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.st-card:hover, .st-card:focus-visible { transform: translateY(-3px); border-color: rgba(160, 200, 255, .7); background: rgba(24, 44, 116, .75); outline: none; }
+.st-card.adm { border-color: rgba(255, 138, 61, .45); } .st-card.adm:hover, .st-card.adm:focus-visible { border-color: #FF8A3D; background: rgba(90, 40, 20, .55); }
+.st-card.adm.on { background: rgba(255, 138, 61, .16); }
+.st-card b { font-size: 26px; font-weight: 800; color: #fff; } .st-card small { font-size: 15px; color: #A9B9DA; }
+.st-ic { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: rgba(95, 170, 255, .16); color: #8FD0FF; margin-bottom: 6px; } .st-card.adm .st-ic { background: rgba(255, 138, 61, .16); color: #FFB07A; }
+.st-ic .hi { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.st-note { margin: 22px 0 0; font-size: 15px; line-height: 1.6; color: #93A6CC; word-break: keep-all; } .st-note b { color: #DCE6FA; }
+.st-out { margin-left: 10px; padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(253, 162, 155, .6); background: none; color: #FDA29B; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; } .st-out:hover { background: #B42318; color: #fff; border-color: #B42318; }
+@media (max-height: 520px) { .st-clock { margin: 10px 0 18px; } .st-time { font-size: clamp(48px, 15vh, 96px); } .st-date { margin-top: 6px; font-size: 16px; } .st-card { padding: 14px 18px; } .st-card b { font-size: 20px; } .st-ic { display: none; } .st-note { margin-top: 12px; font-size: 13px; } .st-brand { font-size: 14px; } .st-brand img { width: 26px; height: 26px; } }
+@media (max-width: 480px) { .st-cards { grid-template-columns: 1fr; gap: 12px; } .st-card b { font-size: 22px; } }
+@media (min-width: 1600px) and (min-height: 860px) { .st-in { width: 1000px; } .st-brand { font-size: 22px; } .st-brand img { width: 44px; height: 44px; } .st-time { font-size: 200px; } .st-date { font-size: 32px; } .st-card { padding: 30px 32px 28px; } .st-card b { font-size: 34px; } .st-card small { font-size: 19px; } .st-ic { width: 56px; height: 56px; } .st-ic .hi { width: 30px; height: 30px; } .st-note { font-size: 19px; } }
