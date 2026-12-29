@@ -58,12 +58,14 @@
         <h1 class="st-title"><em>개인</em> 업무 통합 관리</h1>
         <p class="st-greet" id="stGreet">안녕하세요.</p>
         <a class="st-cont" id="stCont" hidden></a>
+        <div class="st-agent" id="stAgent"></div>
       </div>
       <div class="st-side">
         <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>처음 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
         ${CLOCK}
       </div>
     </header>
+    <div class="st-agent wide" id="stAgent2"></div>
     <main class="st-stage" id="stStage">
       <div class="st-emblem" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div>
       <svg class="st-ring" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
@@ -254,6 +256,7 @@
   function showDash() {
     view = 'dash'; ss('dash'); box.className = 'start is-dash'; box.innerHTML = DASH(); run();
     $('stMain').onclick = showPpt; $('stFirst').onclick = showPick;
+    if (typeof KKAgent !== 'undefined') KKAgent.mount([$('stAgent'), $('stAgent2')], { sec: (n, sub) => showSec(SECS.find(s => s.n === n), sub), settings: showSettings, board: showBoard, first: showPick, newDeck: () => enter(tap('#btNew')), list: () => enter(tapF('')), done });
     if (A && A.state === 'admin') { const o = $('stOut'); o.hidden = false; o.onclick = () => A.askLogout({}, () => { ss(null); location.reload(); }); }
     paint(); setTimeout(() => { const g = $('stMain'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
