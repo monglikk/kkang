@@ -816,8 +816,8 @@ html.at-start .start { --or: #FF8A3D; --or2: #FFB86B; position: fixed; inset: 0;
 @keyframes stSpinY { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 /* 원판 회전 — 끌어서 돌리기(세로로 밀면 화면은 그대로 내려간다) */
 .st-stage { touch-action: pan-y; -webkit-user-select: none; user-select: none; } .st-stage.dragging, .st-stage.dragging * { cursor: grabbing !important; }
-.st-node.back small { opacity: 0; } .st-node.back .st-nic { box-shadow: none; }
-.st-hint { position: absolute; left: 50%; top: 101%; translate: -50% 0; margin: 0; white-space: nowrap; font-size: clamp(12px, .9vw, 15px); letter-spacing: .08em; color: rgba(255, 190, 140, .55); animation: stUp .7s 1s cubic-bezier(.2, .7, .2, 1) both; }
+.st-node.back small { opacity: 0; } .st-node.far b { opacity: .7; } .st-node.back .st-nic { box-shadow: none; }
+.st-hint { position: absolute; left: 50%; top: 110%; translate: -50% 0; margin: 0; white-space: nowrap; font-size: clamp(12px, .9vw, 15px); letter-spacing: .08em; color: rgba(255, 190, 140, .55); animation: stUp .7s 1s cubic-bezier(.2, .7, .2, 1) both; }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .st-hint { display: none; } }
 @media (max-aspect-ratio: 1/1) { .st-hint { font-size: clamp(12px, 3vw, 26px); } }
 /* ③ KKANG PPT — 교안 폴더 보기 */
@@ -836,6 +836,11 @@ html.at-start .start.is-ppt { grid-template-rows: auto 1fr; align-content: start
 .pp-t.all { border-color: rgba(255, 138, 61, .55); background: linear-gradient(160deg, rgba(255, 138, 61, .22), rgba(40, 18, 8, .9)); } .pp-t.gst .pp-ic { background: rgba(111, 227, 165, .14); border-color: rgba(111, 227, 165, .4); color: #7FE8B0; } .pp-t.all .pp-ic { background: var(--or); color: #1A0B02; }
 @media (max-aspect-ratio: 1/1) { .pp-top h1 { font-size: clamp(22px, 6vw, 56px); } .pp-n b { font-size: clamp(17px, 4.4vw, 40px); } .pp-n small, .pp-t li { font-size: clamp(13px, 3.3vw, 28px); } .pp-ic { width: clamp(42px, 10vw, 90px) !important; height: clamp(42px, 10vw, 90px) !important; } }
 @media (max-width: 560px) { .pp-top .st-act span { display: none; } .pp-top .st-act { padding: 0 12px; } }
+.pc-h { grid-column: 1 / -1; margin: 10px 0 -4px; font-size: clamp(15px, 1.1vw, 19px); font-weight: 700; color: #B8AFA8; letter-spacing: .04em; } .pc-h:first-child { margin-top: 0; }
+.pc-c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .13); background: linear-gradient(160deg, rgba(40, 26, 19, .9), rgba(16, 11, 9, .9)); animation: stUp .55s cubic-bezier(.2, .7, .2, 1) both; transition: border-color .2s, box-shadow .2s; } .pc-c:hover { border-color: var(--or); box-shadow: 0 0 30px rgba(255, 110, 30, .22); }
+.pc-c .pp-n b { white-space: normal; line-height: 1.35; } .pc-b { grid-column: 1 / -1; display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .09); }
+.pc-b a { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 800; font-size: 15px; text-decoration: none; } .pc-go { background: var(--or); color: #1A0B02; } .pc-go:hover { background: #FF9D5C; } .pc-ed { border: 1px solid rgba(255, 255, 255, .18); color: #E4E8F0; } .pc-ed:hover { border-color: var(--or); }
+@media (max-aspect-ratio: 1/1) { .pc-b a { height: clamp(40px, 9vw, 80px); font-size: clamp(14px, 3.6vw, 30px); padding: 0 clamp(16px, 4vw, 36px); } }
 /* 날씨 줄(시계 아래) — 인천 기준 */
 .st-wx { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: #D6DBE6; font-size: clamp(14px, 1.15vw, 19px); } .st-wx[hidden] { display: none; }
 .st-wx .wx-ic { width: 1.6em; height: 1.6em; color: var(--or2); display: grid; place-items: center; } .st-wx .wx-ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

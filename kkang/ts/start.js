@@ -30,6 +30,9 @@
     out: svg('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'),
     eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
     key: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    hand: svg('<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'),
+    box: svg('<rect x="3.5" y="4" width="17" height="5" rx="1.2"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>'),
+    idea: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/>'),
     note: svg('<path d="M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15H7.5A1.5 1.5 0 0 1 6 18.5Z"/><path d="M6 18.5A1.5 1.5 0 0 1 7.5 17H18M9.5 8h5M9.5 11.5h5"/>'),
     cal: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01M8 17.5h2M12 17.5h2"/>'),
     folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>'),
@@ -62,7 +65,7 @@
         <path vector-effect="non-scaling-stroke" class="st-arc" d="M80 170 A 430 113 0 0 0 920 170" fill="none" stroke="url(#stRg)" stroke-width="5" stroke-linecap="round"/>
       </svg>
       <div class="st-nodes" id="stNodes"></div>
-      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG PPT <small>교안</small></b><span>교안 목록 열기 · 고치기 · 발표</span></button><p class="st-hint" aria-hidden="true">‹ 옆으로 밀면 돌아갑니다 ›</p>
+      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG PPT <small>교안</small></b></button><p class="st-hint" aria-hidden="true">‹ 옆으로 밀면 돌아갑니다 ›</p>
     </main>
     <p class="st-note" id="stNote">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>`;
   /* ① 처음 화면 — 게스트 · 관리자 고르기 */
@@ -142,11 +145,39 @@
       let all = []; try { all = await TSStore.list(); } catch (e) { }
       const by = {}; all.forEach(x => { const f = x.folder || ''; (by[f] = by[f] || []).push(x); });
       const GF = A ? A.GUEST : '';
-      const names = Object.keys(by).filter(Boolean).sort((a, b) => a === GF ? -1 : b === GF ? 1 : a.localeCompare(b, 'ko'));
+      const names = Object.keys(by).filter(f => f && !anySec(f)).sort((a, b) => a === GF ? -1 : b === GF ? 1 : a.localeCompare(b, 'ko'));
       const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean);
       const tile = (k, name, list, ic, cls) => `<button class="pp-t${cls ? ' ' + cls : ''}" data-k="${E(k)}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(name)}</b><small>교안 ${list.length}개</small></span><ul>${list.slice().sort((a, b) => (b.modified || '').localeCompare(a.modified || '')).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || '<li class="none">아직 교안이 없습니다</li>'}</ul></button>`;
-      $('ppGrid').innerHTML = tile('*', '전체 교안', all, IC.deck, 'all') + (rec.length ? tile('~', '최근 연 교안', rec, IC.clock, '') : '') + names.map(f => tile(f, f, by[f], IC.folder, f === GF ? 'gst' : '')).join('') + (by[''] ? tile('\u0000', '폴더 없음', by[''], IC.folder, 'none') : '');
+      $('ppGrid').innerHTML = tile('*', '전체 교안', all.filter(x => !anySec(x.folder)), IC.deck, 'all') + (rec.length ? tile('~', '최근 연 교안', rec, IC.clock, '') : '') + names.map(f => tile(f, f, by[f], IC.folder, f === GF ? 'gst' : '')).join('') + (by[''] ? tile('\u0000', '폴더 없음', by[''], IC.folder, 'none') : '');
       $('ppGrid').querySelectorAll('.pp-t').forEach(b => { b.onclick = () => { const k = b.dataset.k; enter(k === '*' ? tapF('') : k === '~' ? tap('[data-nav="recent"]') : tapF(k)); }; });
+    })();
+    setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
+  }
+  /* ④ 정책제안 — 정책제안 폴더의 교안만 따로 모아 본다(KKANG PPT 폴더 화면에서는 빠짐). 교안 파일 · 폴더 이름은 그대로 */
+  /* ④ 따로 모아 보는 교안 묶음 — 원판의 단추로 들어가고, KKANG PPT 폴더 화면에서는 빠진다.
+     하위 폴더: 폴더 이름을 "묶음 / 하위 폴더" 로 쓴다(예: 업무 인수인계 / 소방학교 지휘역량강화센터). 교안 파일 이름은 그대로 */
+  const SECTIONS = [{ n: '정책제안', ic: 'idea', d: '정책 제안 교안' }, { n: '업무 인수인계', ic: 'hand', d: '인수인계 자료' }, { n: '잡동사니', ic: 'box', d: '기타 자료' }];
+  const SEP = ' / ', inSec = (f, n) => !!f && (f === n || f.indexOf(n + SEP) === 0), anySec = f => SECTIONS.some(x => inSec(f, x.n));
+  function showSec(sec, sub) {
+    orbitStop(); view = 'sec'; box.className = 'start is-ppt is-sec'; box.scrollTop = 0;
+    const full = sub ? sec.n + SEP + sub : sec.n;
+    box.innerHTML = `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${sub ? E(sec.n) : '첫 화면'}</span></button><h1>${E(sec.n)}${sub ? ` <small>› ${E(sub)}</small>` : ' <small>교안</small>'}</h1><span class="sp"></span><button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button></header>
+      <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">교안을 불러오는 중…</p></main>`;
+    $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); $('ppAll').onclick = () => enter(tapF(full));
+    (async () => {
+      let all = []; try { all = await TSStore.list(); } catch (e) { }
+      const newest = (a, b) => (b.modified || '').localeCompare(a.modified || '');
+      const list = all.filter(x => (x.folder || '') === full).sort(newest);
+      const subs = {}; if (!sub) all.forEach(x => { const f = x.folder || ''; if (f.indexOf(sec.n + SEP) === 0) { const k = f.slice(sec.n.length + SEP.length).split(SEP)[0]; (subs[k] = subs[k] || []).push(x); } });
+      const day = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
+      const sk = Object.keys(subs).sort((a, b) => a.localeCompare(b, 'ko'));
+      const subHtml = sk.map(k => `<button class="pp-t" data-sub="${E(k)}"><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(k)}</b><small>교안 ${subs[k].length}개</small></span><ul>${subs[k].slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('')}</ul></button>`).join('');
+      const deckHtml = list.map(x => `<article class="pc-c"><span class="pp-ic">${IC[sec.ic]}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + day(x.modified) : ''}</small></div>
+        <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`).join('');
+      $('ppGrid').innerHTML = (subHtml ? `<h2 class="pc-h">하위 폴더</h2>${subHtml}` : '') + (deckHtml ? (subHtml ? '<h2 class="pc-h">교안</h2>' : '') + deckHtml : '')
+        || `<p class="pp-wait">「${E(full)}」 폴더에 교안이 없습니다. 교안 목록에서 교안을 이 폴더로 옮기면 여기에 나옵니다.</p>`;
+      $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done()));
+      $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
     })();
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
@@ -166,14 +197,14 @@
     /* 원판 그림(st-ring)의 실제 자리에서 타원을 잰다(화면 모양마다 무대 비율이 다르다). 바깥 점선 타원: 가로 430/1000, 세로 113/300 */
     const ring = stage.querySelector('.st-ring'), mainB = $('stMain');
     const geo = () => { const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H || !ring) return; const rw = ring.clientWidth || W, rh = ring.getBoundingClientRect().height || rw * .3, top = H - rh - parseFloat(getComputedStyle(ring).bottom || 0);
-      CX = 50; CY = (top + rh / 2) / H * 100; RX = 43 * rw / W; RY = rh * 113 / 300 / H * 100; if (mainB) mainB.style.top = CY + '%'; };
+      CX = 50; CY = (top + rh / 2) / H * 100; RX = 46.5 * rw / W; RY = rh * 113 / 300 / H * 100 * 1.22; /* 단추는 점선보다 조금 바깥 타원 */ if (mainB) mainB.style.top = CY + '%'; };
     geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = 0, hover = false;
     const place = () => els.forEach((el, i) => {
       const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
       el.style.left = (CX + RX * Math.cos(th)) + '%'; el.style.top = (CY + RY * sn) + '%';
-      el.style.scale = (0.62 + 0.38 * t).toFixed(3); el.style.opacity = (0.38 + 0.62 * t).toFixed(3); el.style.zIndex = String(Math.round(t * 100));
+      el.style.scale = (0.5 + 0.5 * t).toFixed(3); el.style.opacity = (0.3 + 0.7 * t).toFixed(3); el.style.zIndex = String(Math.round(t * 100));
       el.classList.toggle('back', t < 0.3); el.tabIndex = t < 0.3 ? -1 : 0;
     });
     const loop = () => { const d = target - ang; if (Math.abs(d) < 0.002) { ang = target; place(); raf = 0; return; } ang += d * (calm ? 1 : 0.14); place(); raf = requestAnimationFrame(loop); };
@@ -209,6 +240,7 @@
       adm && { ic: IC.plus, t: '새 교안', d: '빈 교안 만들기', go: () => enter(tap('#btNew')) },
       { ic: IC.note, t: '업무수첩', d: noteN ? `메모 ${noteN}개` : '메모 · 기록', go: () => { location.href = 'notes.html'; } },
       { ic: IC.cal, t: '스케줄', d: todayN ? `오늘 일정 ${todayN}건` : '내 일정', go: () => { location.href = 'schedule.html'; } },
+      ...SECTIONS.map(sec => ({ ic: IC[sec.ic], t: sec.n, d: (() => { const n = all.filter(x => inSec(x.folder, sec.n)).length; return n ? `교안 ${n}개` : sec.d; })(), go: () => showSec(sec) })),
     ].filter(Boolean);
     $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--d:${i * .2}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
     orbit(nodes);
