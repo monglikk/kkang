@@ -31,6 +31,45 @@ const KKAgent = (() => {
         <g class="ag-eyes" filter="url(#agGl)" fill="#FFD9A8"><rect class="ag-eye" x="43" y="88" width="9" height="12" rx="4.5"/><rect class="ag-eye" x="68" y="88" width="9" height="12" rx="4.5"/></g>
         <g class="ag-mouth" filter="url(#agGl)" fill="#FFD9A8"><rect x="50.5" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="54.7" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="58.8" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="62.9" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="67.1" y="102.5" width="2.4" height="2.4" rx="1.2"/></g>
       </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span></span>`;
+  /* 에이전트 본체 — 디지털 소방 로봇(헬멧 · 얼굴 화면 · 방화복 반사띠 · 팔 · 가슴 빛)
+     떠다니기 · 숨쉬기 · 눈 깜빡임 · 눈이 손가락/마우스를 따라봄 · 인사(손 흔들기) · 생각(고개 갸웃) · 말(입 막대 · 끄덕임) */
+  const robot = () => `<div class="ag-fig" aria-hidden="true"><svg viewBox="0 0 160 205">
+    <defs><linearGradient id="rbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48A"/><stop offset=".55" stop-color="#FF7A2F"/><stop offset="1" stop-color="#C23A08"/></linearGradient>
+      <linearGradient id="rbC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A2A1A"/><stop offset="1" stop-color="#1E110A"/></linearGradient>
+      <radialGradient id="rbV" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2A1206"/><stop offset="1" stop-color="#070302"/></radialGradient>
+      <radialGradient id="rbCore" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".45" stop-color="#FFB24A"/><stop offset="1" stop-color="#FF6A00" stop-opacity="0"/></radialGradient>
+      <filter id="rbGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <ellipse class="rb-shadow" cx="80" cy="198" rx="38" ry="5" fill="#000" opacity=".45"/>
+    <g class="rb-body">
+      <g class="rb-torso">
+        <path d="M46 116c0-8 6-12 14-12h40c8 0 14 4 14 12l4 64c0 6-4 9-9 9H51c-5 0-9-3-9-9Z" fill="url(#rbC)" stroke="#FF9A55" stroke-opacity=".8" stroke-width="1.6"/>
+        <path d="M66 104l14 16 14-16" fill="none" stroke="#FFB27A" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="44" y="160" width="72" height="6" fill="#E8FF6A" opacity=".92"/><rect x="44" y="166" width="72" height="3" fill="#D9D9D9" opacity=".8"/>
+        <path d="M80 120v40" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+        <circle class="rb-core" cx="80" cy="138" r="13" fill="url(#rbCore)"/><circle cx="80" cy="138" r="5.5" fill="#FFF1D0" filter="url(#rbGl)"/>
+        <rect x="55" y="124" width="10" height="4" rx="2" fill="#FFB27A" opacity=".6"/><rect x="95" y="124" width="10" height="4" rx="2" fill="#FFB27A" opacity=".6"/>
+      </g>
+      <g class="rb-armL"><rect x="27" y="110" width="15" height="48" rx="7.5" fill="url(#rbC)" stroke="#FF9A55" stroke-opacity=".7" stroke-width="1.4"/><rect x="27" y="136" width="15" height="5" fill="#E8FF6A" opacity=".9"/><circle cx="34.5" cy="163" r="8" fill="#FF7A2F" stroke="#FFD2AA" stroke-width="1.2"/></g>
+      <g class="rb-armR"><rect x="118" y="110" width="15" height="48" rx="7.5" fill="url(#rbC)" stroke="#FF9A55" stroke-opacity=".7" stroke-width="1.4"/><rect x="118" y="136" width="15" height="5" fill="#E8FF6A" opacity=".9"/><circle cx="125.5" cy="163" r="8" fill="#FF7A2F" stroke="#FFD2AA" stroke-width="1.2"/></g>
+      <rect x="72" y="96" width="16" height="12" rx="3" fill="#2B1A12" stroke="#FF9A55" stroke-opacity=".6"/>
+      <g class="rb-head"><g transform="translate(26 4) scale(.9)">
+        <circle class="rb-beacon" cx="60" cy="17" r="4.5" fill="#FF3B1F" filter="url(#rbGl)"/>
+        <path d="M24 66C24 38 40 21 60 21s36 17 36 45Z" fill="url(#rbH)"/>
+        <path d="M60 21v45M42 27c-6 9-9 21-9 39M78 27c6 9 9 21 9 39" stroke="#FFE1C4" stroke-opacity=".45" stroke-width="1.4" fill="none"/>
+        <path d="M53 27h14v13l-7 6-7-6Z" fill="#FFF1E2" stroke="#7A2A06" stroke-width="1.2"/><path d="M60 30.5c2.2 2.6 3 4.6 1.2 7-.6-1.4-1.6-2-2.6-2.4.4 2-1.4 3.4-2.6 2.2-.6-2.6 2.4-4 4-6.8Z" fill="#E2470E"/>
+        <path d="M8 71c18-8 86-8 104 0 2 4-2 8-6 8-20-6-72-6-92 0-4 0-8-4-6-8Z" fill="url(#rbH)" stroke="#FFD2AA" stroke-opacity=".6" stroke-width="1.2"/>
+        <rect x="29" y="80" width="62" height="30" rx="15" fill="url(#rbV)" stroke="#FFB27A" stroke-opacity=".85" stroke-width="1.6"/>
+        <ellipse class="rb-cheek" cx="37" cy="101" rx="4" ry="2.2" fill="#FF7A5A" opacity=".45"/><ellipse class="rb-cheek" cx="83" cy="101" rx="4" ry="2.2" fill="#FF7A5A" opacity=".45"/>
+        <g class="rb-eyes" filter="url(#rbGl)" fill="#FFD9A8"><rect class="rb-eye" x="43" y="87" width="9" height="12" rx="4.5"/><rect class="rb-eye" x="68" y="87" width="9" height="12" rx="4.5"/></g>
+        <g class="rb-mouth" filter="url(#rbGl)" fill="#FFD9A8"><rect x="50.5" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="54.7" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="58.8" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="62.9" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="67.1" y="102.5" width="2.4" height="2.4" rx="1.2"/></g>
+      </g></g>
+    </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
+  let fig = null, waveT = 0;
+  const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
+  function wave() { pose('wave', 2600); }
+  /* 눈이 손가락 · 마우스를 따라본다 */
+  function look(e) { if (!fig || fig.hidden) return; const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, x = (e.touches ? e.touches[0].clientX : e.clientX) - cx, y = (e.touches ? e.touches[0].clientY : e.clientY) - cy, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 300);
+    fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
   function mount(slots, a) {
     api = a || {}; (Array.isArray(slots) ? slots : [slots]).filter(Boolean).forEach(slot => {
       slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button>`;
@@ -39,14 +78,18 @@ const KKAgent = (() => {
 
   /* ── 대화창 ── */
   function open() {
-    if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); focusIn(); return; }
+    if (panel) { panel.hidden = false; fig.hidden = false; document.body.classList.add('ag-on'); fig.classList.remove('bye'); setTimeout(wave, 250); focusIn(); return; }
     panel = document.createElement('section'); panel.className = 'ag-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
-    panel.innerHTML = `<header class="ag-head">${bot()}<div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
+    panel.innerHTML = `<header class="ag-head"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
       <div class="ag-log" id="agLog" aria-live="polite"></div>
       <div class="ag-chips" id="agChips"></div>
       <form class="ag-in" id="agForm"><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="예) 응급처치 교안 찾아줘 · 오늘 일정 · 사진 올리기"><button type="button" class="ag-ib mic" id="agMic" title="말로 묻기" hidden>${IC.mic}</button><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form>`;
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
+    const fw = document.createElement('div'); fw.innerHTML = robot(); fig = fw.firstChild; document.body.appendChild(fig);
+    fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
+    addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
+    setTimeout(wave, 350);
     panel.querySelector('#agX').onclick = close;
     panel.querySelector('#agVoice').onclick = e => { speak = !speak; try { localStorage.setItem('kkang:agent:voice', JSON.stringify(speak)); } catch (x) { } e.currentTarget.innerHTML = speak ? IC.vol : IC.mute; if (!speak && window.speechSynthesis) speechSynthesis.cancel(); };
     panel.querySelector('#agForm').onsubmit = e => { e.preventDefault(); const q = panel.querySelector('#agQ'); const t = q.value.trim(); if (!t) return; q.value = ''; ask(t); };
@@ -56,12 +99,12 @@ const KKAgent = (() => {
     say(`${hi}. 저는 KKANG 에이전트 <b>${NAME}</b>입니다.<br>이 앱의 기능 · 교안 · 일정 · 메모 · 사진을 찾아서 열어 드려요. 아래 단추를 누르거나 편하게 물어보세요.`, chipsHome(), `${hi}. 저는 KKANG 에이전트 ${NAME}입니다. 무엇을 도와 드릴까요?`);
     focusIn();
   }
-  function close() { if (!panel) return; panel.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
+  function close() { if (!panel) return; panel.hidden = true; fig.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
   const focusIn = () => { if (matchMedia('(pointer: fine)').matches) setTimeout(() => panel.querySelector('#agQ').focus(), 80); };
   function bubble(html, me) { const d = document.createElement('div'); d.className = 'ag-m ' + (me ? 'me' : 'ai'); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function chips(list) { const c = panel.querySelector('#agChips'); c.innerHTML = (list || []).map((x, i) => `<button class="ag-chip" data-i="${i}">${E(x.t)}</button>`).join(''); c.querySelectorAll('.ag-chip').forEach(b => { b.onclick = () => { const x = list[+b.dataset.i]; if (x.q) ask(x.q); else if (x.go) run(x); }; }); }
   function say(html, ch, voice) {
-    const face2 = panel.querySelector('.ag-bot'); face2.classList.add('think');
+    const face2 = fig; face2.classList.add('think');
     const d = bubble('<span class="ag-dots"><i></i><i></i><i></i></span>');
     setTimeout(() => { face2.classList.remove('think'); d.innerHTML = html; d.querySelectorAll('[data-act]').forEach(b => { const x = (d._acts || [])[+b.dataset.act]; if (x) b.onclick = () => run(x); }); log.scrollTop = log.scrollHeight; chips(ch); talk(voice || d.textContent); }, 420);
     return d;
@@ -72,7 +115,7 @@ const KKAgent = (() => {
     d._acts = acts || [];
   }
   function talk(t) {
-    const f = panel.querySelector('.ag-bot'); if (!speak || !window.speechSynthesis || !t) { f.classList.add('speak'); setTimeout(() => f.classList.remove('speak'), 1200); return; }
+    const f = fig; if (!speak || !window.speechSynthesis || !t) { f.classList.add('speak'); clearTimeout(talk.t); talk.t = setTimeout(() => f.classList.remove('speak'), Math.min(4200, 900 + String(t || '').length * 45)); return; }
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/[▶›·—]/g, ' ').slice(0, 220)); u.lang = 'ko-KR'; u.rate = 1.05; u.pitch = 1.05;
     const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v;
     u.onstart = () => f.classList.add('speak'); u.onend = u.onerror = () => f.classList.remove('speak'); speechSynthesis.speak(u);

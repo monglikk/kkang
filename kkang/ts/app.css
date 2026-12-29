@@ -982,3 +982,59 @@ body.ag-on .st-agent { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ag-float, .ag-eye, .ag-halo, .ag-spark i { animation: none !important; } }
 /* 세로 화면 원판: 단추 12개가 옆에서 겹치지 않게 타원을 높인다 */
 @media (max-aspect-ratio: 1/1) { .st-ring { aspect-ratio: 10 / 7.6; bottom: 5%; } .st-stage { aspect-ratio: 10 / 11; } }
+/* ── 에이전트 v2: 단추 한 칸 위로 · 대화창 절반 · 로봇 본체 ── */
+.st-agent.wide { transform: translateY(-150%); }
+@media (max-aspect-ratio: 1/1) { .st-agent:not(.wide) { transform: translateY(-100%); } }
+:root { --agW: min(380px, calc(100vw - 32px)); --agH: clamp(330px, 50vh, 470px); }
+.ag-panel { width: var(--agW); height: var(--agH); }
+.ag-head { padding: 10px 10px 10px 16px; } .ag-who b { font-size: 17px; }
+.ag-live { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #5BE37D; box-shadow: 0 0 0 4px rgba(91, 227, 125, .18); animation: agPulse2 2s infinite; }
+.ag-log { padding: 12px; } .ag-m { font-size: 15px; padding: 9px 12px; }
+.ag-fig { position: fixed; z-index: 71; right: calc(max(16px, env(safe-area-inset-right)) + 24px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--agH) - 14px); width: clamp(120px, 11vw, 170px); aspect-ratio: 160 / 205; pointer-events: auto; cursor: pointer; animation: rbIn .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ag-fig[hidden] { display: none; }
+.ag-fig svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 14px rgba(255, 110, 30, .45)); }
+.ag-fig .ag-spark { position: absolute; inset: 0 10% 20%; pointer-events: none; }
+.rb-say { display: none; }
+@keyframes rbIn { from { opacity: 0; transform: translateY(40px) scale(.6); } }
+/* 움직임 — SVG 안의 관절은 그림 좌표로 돌린다 */
+.ag-fig .rb-body, .ag-fig .rb-head, .ag-fig .rb-armL, .ag-fig .rb-armR, .ag-fig .rb-shadow, .ag-fig .rb-core, .ag-fig .rb-eye, .ag-fig .rb-mouth rect { transform-box: view-box; }
+.rb-body { animation: rbFloat 3.4s ease-in-out infinite; }
+.rb-shadow { transform-origin: 80px 198px; animation: rbShadow 3.4s ease-in-out infinite; }
+.rb-head { transform-origin: 80px 100px; animation: rbIdle 6s ease-in-out infinite; transition: transform .3s; }
+.rb-armL { transform-origin: 34px 114px; animation: rbArmL 4s ease-in-out infinite; }
+.rb-armR { transform-origin: 126px 114px; animation: rbArmR 4s ease-in-out infinite; }
+.rb-core { transform-origin: 80px 138px; animation: rbCore 2.2s ease-in-out infinite; }
+.rb-beacon { animation: rbBeacon 1.6s steps(1) infinite; }
+.rb-eyes { transform: translate(var(--ex, 0), var(--ey, 0)); transition: transform .12s; }
+.rb-eye { transform-box: fill-box !important; transform-origin: center; animation: agBlink 4.2s infinite; }
+.rb-mouth { opacity: .5; } .rb-mouth rect { transform-box: fill-box !important; transform-origin: center; }
+.ag-fig.wave .rb-armR { animation: rbWave .65s ease-in-out 4; }
+.ag-fig.wave .rb-head { animation: rbNod .65s ease-in-out 2; }
+.ag-fig.think .rb-head { animation: none; transform: rotate(-9deg); } .ag-fig.think .rb-eyes { animation: rbLook 1.1s ease-in-out infinite; } .ag-fig.think .rb-armL { animation: rbChin 1.1s ease-in-out infinite; }
+.ag-fig.speak .rb-mouth { opacity: 1; } .ag-fig.speak .rb-mouth rect { animation: agTalk .45s ease-in-out infinite; } .ag-fig.speak .rb-mouth rect:nth-child(2) { animation-delay: .08s; } .ag-fig.speak .rb-mouth rect:nth-child(3) { animation-delay: .18s; } .ag-fig.speak .rb-mouth rect:nth-child(4) { animation-delay: .1s; } .ag-fig.speak .rb-mouth rect:nth-child(5) { animation-delay: .22s; }
+.ag-fig.speak .rb-head { animation: rbTalkHead 1.3s ease-in-out infinite; } .ag-fig.speak .rb-core { animation-duration: .7s; } .ag-fig.speak svg { filter: drop-shadow(0 0 20px rgba(255, 130, 40, .8)); }
+@keyframes rbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes rbShadow { 0%, 100% { transform: scaleX(1); opacity: .45; } 50% { transform: scaleX(.82); opacity: .3; } }
+@keyframes rbIdle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(3deg); } 70% { transform: rotate(-2.5deg); } }
+@keyframes rbArmL { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-2deg); } }
+@keyframes rbArmR { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(2deg); } }
+@keyframes rbWave { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-115deg); } }
+@keyframes rbNod { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(4deg) translateY(2px); } }
+@keyframes rbTalkHead { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(2deg) translateY(1px); } 75% { transform: rotate(-2deg); } }
+@keyframes rbChin { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(-42deg); } }
+@keyframes rbLook { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px) translateY(-1px); } }
+@keyframes rbCore { 0%, 100% { transform: scale(.85); opacity: .7; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes rbBeacon { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ag-fig *, .ag-fig { animation: none !important; } }
+/* 휴대폰 세로: 아래 절반 대화창 + 그 위에 로봇 */
+@media (max-width: 560px) {
+  .ag-panel { right: 0; bottom: 0; width: 100vw; height: 52dvh; border-radius: 20px 20px 0 0; border: 1px solid rgba(255, 140, 60, .35); border-bottom: 0; }
+  .ag-fig { right: auto; left: 18px; bottom: calc(52dvh - 12px); width: clamp(104px, 30vw, 150px); }
+}
+/* 가로로 낮은 화면(휴대폰 가로): 오른쪽 절반 대화창 + 왼쪽에 로봇 */
+@media (max-height: 520px) and (min-width: 561px) {
+  .ag-panel { right: 0; bottom: 0; width: 50vw; height: 100dvh; border-radius: 20px 0 0 20px; }
+  .ag-fig { right: calc(50vw + 14px); bottom: 14px; width: auto; height: min(70dvh, 260px); }
+}
+.st-agent { animation: none; } .st-agent .ag-btn { animation: stUp .7s .35s cubic-bezier(.2, .7, .2, 1) both; }
+@media (max-aspect-ratio: 1/1) { .st-hello { z-index: 3; } .st-side { pointer-events: none; } .st-side > * { pointer-events: auto; } }
