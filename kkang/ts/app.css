@@ -1161,3 +1161,4 @@ body.ag-on { overflow: hidden; }
 @keyframes emoPeek { 20%, 40% { transform: rotate(-10deg) translateX(-3px); } 60%, 80% { transform: rotate(10deg) translateX(3px); } }
 @keyframes emoEyes { 20%, 40% { transform: translateX(-5px); } 60%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .ag-fig[class*="emo-"] * , .ag-fig[class*="emo-"] svg { animation: none !important; } }
+.ag-snip { color: #CDBFB4 !important; font-style: italic; } .ag-say .ag-ul li { margin: 4px 0; }

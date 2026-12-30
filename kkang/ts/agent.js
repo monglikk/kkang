@@ -166,7 +166,7 @@ const KKAgent = (() => {
   const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
   const has = (t, ...w) => w.some(x => t.includes(x));
   const FILL = /(을|를|이|가|은|는|좀|에서|으로|로|에|의|도|만)?(찾아\s*줘|찾아\s*주세요|찾아|찾기|검색해?\s*줘?|검색|열어\s*줘|열어\s*주세요|열어|열기|보여\s*줘|보여\s*주세요|보여|보기|알려\s*줘|알려|어디\s*(있어|야|있나요|에\s*있어)?|있어\??|있나\??|뭐\s*있어|줘|주세요|해\s*줘|할래|하고\s*싶어|싶어)\s*[?？!.]*\s*$/;
-  const term = q => { let t = q.trim(); for (let i = 0; i < 4; i++) t = t.replace(FILL, '').trim(); return t.replace(/^(내|나의|제|우리)\s*/, '').replace(/\s*(교안|자료|문서|메모|일정|사진|폴더)\s*$/, '').trim(); };
+  const term = q => { let t = q.trim(); for (let i = 0; i < 4; i++) t = t.replace(FILL, '').trim(); return t.replace(/^(나의|우리)\s*|^(내|제)\s+/, '').replace(/\s*(교안|자료|문서|메모|일정|사진|폴더)\s*$/, '').trim(); };
   const FEATURES = [
     { k: ['사진', '앨범', '포토', '사진첩'], t: '사진첩', d: '휴대폰에서 사진을 올리면 다른 기기에서도 보고 내려받을 수 있어요.', a: [{ t: '사진첩 열기', href: 'photos.html', pri: 1 }] },
     { k: ['일정', '스케줄', '약속', '캘린더', '달력'], t: '스케줄', d: '달력에 일정을 넣고 날짜별로 볼 수 있어요.', a: [{ t: '스케줄 열기', href: 'schedule.html', pri: 1 }] },
@@ -248,27 +248,64 @@ const KKAgent = (() => {
     if (s.kind === 'photo') return answer(`<b>사진첩${sub ? ' › ' + E(sub) : ''}</b>을 열까요?`, [{ t: '열기', href: 'photos.html' + (sub ? '#' + encodeURIComponent(sub) : ''), pri: 1 }]);
     answer(`<b>${E(s.n)}${sub ? ' › ' + E(sub) : ''}</b> 폴더예요. ${E(s.d || '')}`, [{ t: '열기', go: () => api.sec && api.sec(s.n, sub), pri: 1 }].concat(sub ? [] : (s.subs || []).slice(0, 4).map(x => ({ t: x.n, go: () => api.sec && api.sec(s.n, x.n) }))), null, `${s.n}${sub ? ' ' + sub : ''} 폴더예요. 열기를 누르세요.`);
   }
+  /* ── 전체 찾기: 낱말을 나눠서 모든 폴더의 교안 제목 · 부제 · 본문, 메모 · 일정 · 실적 · 사진에서 찾는다 ── */
+  const JOSA = /(에서는|에서|으로|에게|한테|까지|부터|이랑|하고|이나|은|는|이|가|을|를|에|의|도|로|와|과|랑|좀)$/;
+  const SKIP = new Set(['관련', '관한', '대한', '내용', '정보', '자료', '것', '거', '좀', '그', '어디', '어디에', '있는', '있어', '알려', '보여', '추천', '목록', '전부', '모두', '전체', '찾기', '검색']);
+  function words(w) {
+    const out = []; String(w || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).forEach(x => {
+      if (!x || SKIP.has(x)) return; let y = x; if (y.length >= 3 && JOSA.test(y)) y = y.replace(JOSA, ''); if (!y || SKIP.has(y)) return;
+      const v = [y]; if (y.length >= 3) v.push(y.slice(0, -1)); /* 제주도 → 제주 */ out.push(v); });
+    return out;
+  }
+  const flat = (o, a) => { if (o == null) return a; if (typeof o === 'string') { if (!/^(data:|https?:|media\/|#|[\w.-]+\.(jpe?g|png|webp|gif|svg|mp4))/i.test(o)) a.push(o); } else if (Array.isArray(o)) o.forEach(x => flat(x, a)); else if (typeof o === 'object') for (const k in o) { if (!/^(id|img|image|src|bg|theme|layout|type|kind|color|icon|pos|fit)$/i.test(k)) flat(o[k], a); } return a; };
+  let BODY = null, bodyAt = 0;
+  async function bodies(list) {
+    if (BODY && Date.now() - bodyAt < 10 * 60e3 && list.every(x => BODY.has(x.id))) return BODY;
+    const m = BODY && Date.now() - bodyAt < 10 * 60e3 ? BODY : new Map();
+    await Promise.all(list.filter(x => !m.has(x.id)).map(async x => { try { const d = await TSStore.load(x.id); m.set(x.id, d && !d.locked ? flat(d.slides || [], []).join(' \n ').replace(/<[^>]+>/g, ' ') : ''); } catch (e) { m.set(x.id, ''); } }));
+    BODY = m; bodyAt = Date.now(); return m;
+  }
+  async function photoItems() { try { const r = await fetch('photos/index.json', { cache: 'no-store' }); if (r.ok) return (await r.json()).items || []; } catch (e) { } return []; }
+  /* 낱말별로 맞는지 — 몇 개 맞았는지 · 어디서 맞았는지 */
+  function score(ws, fields) {
+    let got = 0, pts = 0, where = '', snip = '';
+    ws.forEach(v => { let best = 0;
+      fields.forEach(([txt, wt, lab]) => { if (!txt) return; const n = norm(txt); const hitv = v.find(x => n.includes(norm(x))); if (hitv && wt > best) { best = wt; if (!where || wt > 1) where = lab;
+          if (lab === '본문' && !snip) { const raw = String(txt), at = raw.toLowerCase().indexOf(hitv); if (at >= 0) snip = (at > 18 ? '…' : '') + raw.slice(Math.max(0, at - 18), at + hitv.length + 26).replace(/\s+/g, ' ').trim() + '…'; } } });
+      if (best) { got++; pts += best; } });
+    return { got, pts, where, snip };
+  }
   async function search(w) {
-    const k = norm(w); if (k.length < 1) return answer('잘 알아듣지 못했어요. 이렇게 물어봐 주세요.', [], chipsHome());
-    const hit = s => norm(s).includes(k);
+    const ws = words(w); if (!ws.length) return answer('잘 알아듣지 못했어요. 찾고 싶은 낱말을 말씀해 주세요.<br><small>예) "제주 맛집", "응급처치", "회의 메모"</small>', [], chipsHome());
+    const st = panel.querySelector('#agSt'); if (st) st.textContent = '모든 폴더에서 찾는 중…'; fig.classList.add('think');
     let decks = []; try { decks = typeof TSStore !== 'undefined' ? await TSStore.list() : []; } catch (e) { }
     const A = typeof TSAccess !== 'undefined' ? TSAccess : null; if (A && A.isGuest) decks = decks.filter(x => x.where === 'repo' && A.guestCan(x.folder));
-    const D = decks.filter(x => hit(x.title) || hit(x.folder || '')).slice(0, 6);
-    const N = arr('kkang:notes').filter(x => hit(x.title) || hit(x.body) || hit(x.tag)).slice(0, 4);
-    const S = arr('kkang:schedule').filter(x => hit(x.title) || hit(x.place) || hit(x.memo)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4);
-    const P = arr('kkang:perf').filter(x => hit(x.title) || hit(x.memo)).slice(0, 3);
-    const n = D.length + N.length + S.length + P.length;
-    if (!n) return answer(`「${E(w)}」(으)로는 교안 · 메모 · 일정에서 찾지 못했어요.<br><small>다른 낱말로 말씀해 주시거나, 아래에서 골라 보세요.</small>`, [], chipsHome(), `${w}로는 찾지 못했어요.`);
+    const [B, PH] = await Promise.all([bodies(decks).catch(() => new Map()), photoItems()]);
+    if (st) st.textContent = '무엇을 도와 드릴까요?';
+    const pick = (list, f, max) => { const r = list.map(x => ({ x, ...score(ws, f(x)) })).filter(r => r.got); const top = r.reduce((m, y) => Math.max(m, y.got), 0); return r.filter(y => y.got === top || y.got >= 2).sort((a, b) => b.got - a.got || b.pts - a.pts).slice(0, max); };
+    const D = pick(decks, x => [[x.title, 4, '제목'], [x.subtitle, 3, '부제'], [x.folder, 2, '폴더'], [x.audience, 2, '대상'], [B.get(x.id), 1, '본문']], 6);
+    const N = pick(arr('kkang:notes'), x => [[x.title, 3, '제목'], [x.tag, 2, '태그'], [x.body, 1, '본문']], 4);
+    const S = pick(arr('kkang:schedule'), x => [[x.title, 3, '제목'], [x.place, 2, '장소'], [x.memo, 1, '메모']], 4);
+    const P = pick(arr('kkang:perf'), x => [[x.title, 3, '제목'], [x.memo, 1, '메모']], 3);
+    const F = pick(PH, x => [[x.name, 2, '이름'], [x.folder, 2, '폴더']], 4);
+    /* 결과 중 가장 많이 맞은 것만 남김(예: '제주'+'맛집' 둘 다 맞은 것이 있으면 하나만 맞은 것은 뺌) */
+    const top = Math.max(0, ...[D, N, S, P, F].map(l => l.reduce((m, y) => Math.max(m, y.got), 0)));
+    const keep = l => top >= 2 ? l.filter(y => y.got === top) : l;
+    const [d2, n2, s2, p2_, f2] = [D, N, S, P, F].map(keep), n = d2.length + n2.length + s2.length + p2_.length + f2.length;
+    const label = ws.map(v => v[0]).join(' · ');
+    if (!n) return answer(`「${E(label)}」(으)로는 모든 폴더의 교안(본문 포함) · 메모 · 일정 · 실적 · 사진에서 찾지 못했어요.<br><small>다른 낱말로 말씀해 주시거나, 아래에서 골라 보세요.</small>`, [], chipsHome(), `${label}로는 찾지 못했어요.`);
     const acts = [];
     const part = (title, list, f) => list.length ? `<p class="ag-h">${title} ${list.length}</p><ul class="ag-ul">${list.map(f).join('')}</ul>` : '';
-    const html = `「${E(w)}」(으)로 <b>${n}건</b> 찾았어요.`
-      + part('교안', D, x => { const i = acts.push({ t: '▶ ' + (x.title.length > 16 ? x.title.slice(0, 15) + '…' : x.title), href: 'play.html?deck=' + encodeURIComponent(x.id), deck: 1 }) - 1; return `<li><button class="ag-link" data-act="${i}">${E(x.title)}</button>${x.folder ? `<small> · ${E(x.folder)}</small>` : ''}</li>`; })
-      + part('메모', N, x => `<li>${E(x.title || '(제목 없음)')}</li>`)
-      + part('일정', S, x => `<li><time>${E((x.date || '').slice(5).replace('-', '.'))}</time> ${E(x.title)}</li>`)
-      + part('개인 실적', P, x => `<li><time>${E((x.date || '').slice(5).replace('-', '.'))}</time> ${E(x.title)}</li>`);
-    if (N.length) acts.push({ t: '업무수첩 열기', href: 'notes.html' }); if (S.length) acts.push({ t: '스케줄 열기', href: 'schedule.html' }); if (P.length) acts.push({ t: '개인 실적 열기', href: 'perf.html' });
-    const d = say(html + `<div class="ag-acts">${acts.map((a, i) => /^▶/.test(a.t) ? '' : `<button class="ag-act" data-act="${i}">${E(a.t)}</button>`).join('')}</div>`, chipsHome(), `${w}로 ${n}건 찾았어요.`);
-    d._acts = acts;
+    const html = `「${E(label)}」(으)로 모든 폴더에서 <b>${n}건</b> 찾았어요.`
+      + part('교안', d2, r => { const x = r.x, i = acts.push({ t: x.title, href: 'play.html?deck=' + encodeURIComponent(x.id), deck: 1 }) - 1; return `<li><button class="ag-link" data-act="${i}">${E(x.title)}</button><small> · ${E(x.folder || '폴더 없음')}${r.where && r.where !== '제목' ? ` · ${E(r.where)}에서` : ''}</small>${r.snip ? `<br><small class="ag-snip">“${E(r.snip)}”</small>` : ''}</li>`; })
+      + part('메모', n2, r => `<li>${E(r.x.title || '(제목 없음)')}</li>`)
+      + part('일정', s2, r => `<li><time>${E((r.x.date || '').slice(5).replace('-', '.'))}</time> ${E(r.x.title)}</li>`)
+      + part('개인 실적', p2_, r => `<li><time>${E((r.x.date || '').slice(5).replace('-', '.'))}</time> ${E(r.x.title)}</li>`)
+      + part('사진', f2, r => `<li>${E(r.x.name || r.x.id)}<small> · ${E(r.x.folder || '사진첩')}</small></li>`);
+    if (n2.length) acts.push({ t: '업무수첩 열기', href: 'notes.html' }); if (s2.length) acts.push({ t: '스케줄 열기', href: 'schedule.html' }); if (p2_.length) acts.push({ t: '개인 실적 열기', href: 'perf.html' }); if (f2.length) acts.push({ t: '사진첩 열기', href: 'photos.html' + (f2[0].x.folder ? '#' + encodeURIComponent(f2[0].x.folder) : '') });
+    const first = d2[0] ? `가장 잘 맞는 건 ${d2[0].x.title} 이에요.` : '';
+    const dd = say(html + `<div class="ag-acts">${acts.map((a, i) => a.deck ? '' : `<button class="ag-act" data-act="${i}">${E(a.t)}</button>`).join('')}</div>`, chipsHome(), `${n}건 찾았어요. ${first}`);
+    dd._acts = acts;
   }
   return { mount, open, emote };
 })();

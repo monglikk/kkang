@@ -293,6 +293,13 @@
     els.forEach((el, i) => { el.onclick = () => nodes[i].go(); el.addEventListener('focus', () => { const want = i - (Math.abs(((i - Math.round(ang)) % N + N) % N) <= N / 2 ? 0 : 0); const k = Math.round(ang); let d = ((i - k) % N + N) % N; if (d > N / 2) d -= N; if (d !== 0 && d !== -1) { last = Date.now(); go(k + d); } }); });
     const key = e => { if (!box.isConnected || !document.getElementById('stNodes')) return; if (e.key === 'ArrowLeft') { last = Date.now(); go(Math.round(target) - 1); } else if (e.key === 'ArrowRight') { last = Date.now(); go(Math.round(target) + 1); } };
     document.addEventListener('keydown', key);
+    /* 마우스 휠 · 노트북 터치패드로도 돌린다: 한 번 굴리면 한 칸 */
+    let wAcc = 0, wAt = 0;
+    const wheel = e => { const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (!d) return; e.preventDefault();
+      const px = e.deltaMode === 1 ? d * 40 : e.deltaMode === 2 ? d * 400 : d; wAcc += px; const now = Date.now();
+      if (Math.abs(wAcc) >= 40 && now - wAt > 160) { wAt = now; last = now; go(Math.round(target) + (wAcc > 0 ? 1 : -1)); wAcc = 0; }
+      clearTimeout(wheel.t); wheel.t = setTimeout(() => { wAcc = 0; }, 220); };
+    stage.addEventListener('wheel', wheel, { passive: false });
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
     orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); };
   }
