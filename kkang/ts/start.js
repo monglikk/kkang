@@ -158,14 +158,19 @@
       <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
   const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
-  const subTile = (k, name, list, extra) => `<button class="pp-t${list.length ? '' : ' empty'}" data-sub="${E(k)}"><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(name)}</b><small>${list.length ? `교안 ${list.length}개` : '비어 있음'}</small></span><ul>${list.slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || `<li class="none">${extra || '아직 자료가 없습니다'}</li>`}</ul></button>`;
+  const subTile = (k, name, list, extra, full) => `<button class="pp-t${list.length ? '' : ' empty'}" data-sub="${E(k)}"${full ? ` data-full="${E(full)}" data-dn="${list.length}"` : ''}><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(name)}</b><small>${list.length ? `교안 ${list.length}개` : '비어 있음'}</small></span><ul>${list.slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || `<li class="none">${extra || '아직 자료가 없습니다'}</li>`}</ul></button>`;
   /* ── 파일 보관함(비공개 저장소) — 폴더 화면마다 바로가기 칸 + 화면에 끌어다 놓으면 이 폴더에 올리기 ── */
   const IC_FILE = '<svg viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6Z"/><path d="M14 3.5V8h4.5"/><rect x="9" y="12.5" width="6" height="5" rx="1"/><path d="M10.5 12.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg>';
   const filesTile = (folder, inTools) => (inTools ? '' : head('바로가기')) + toolTile('files', IC_FILE, '파일 보관함', '한글 · PDF · 엑셀 — 비공개').replace('class="pp-t tool"', 'class="pp-t tool fl-tile" data-ff="' + E(folder) + '"');
   async function filesCount(folder) {
     if (typeof KKFiles === 'undefined') return; const el = document.querySelector('.fl-tile small'); if (!el) return;
     const st = await KKFiles.state(); if (st === 'notoken') { el.textContent = 'GitHub 연결 후 사용 · 비공개'; return; } if (st !== 'ok') { el.textContent = '토큰에 비공개 저장소 추가 필요'; return; }
-    try { const ix = KKFiles.cached() || await KKFiles.readIndex(); const n = KKFiles.inFolder(ix, folder, true).length; if (el.isConnected) el.textContent = n ? `파일 ${n}개 · 비공개` : '비어 있음 · 끌어다 놓아 올리기'; } catch (e) { }
+    try { const ix = KKFiles.cached() || await KKFiles.readIndex(); const n = KKFiles.inFolder(ix, folder, true).length; if (el.isConnected) el.textContent = n ? `파일 ${n}개 · 비공개` : '비어 있음 · 끌어다 놓아 올리기';
+      /* 세부 폴더 칸에도 파일 수 · 파일 이름 */
+      document.querySelectorAll('.pp-t[data-full]').forEach(t => { const fl = KKFiles.inFolder(ix, t.dataset.full, true); if (!fl.length) return; const dn = +t.dataset.dn || 0, sm = t.querySelector('.pp-n small'); t.classList.remove('empty');
+        if (sm) sm.textContent = (dn ? `교안 ${dn}개 · ` : '') + `파일 ${fl.length}개`;
+        if (!dn) { const ul = t.querySelector('ul'); if (ul) ul.innerHTML = fl.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 3).map(x => `<li>${E(x.name.replace(/\.[a-z0-9]{1,6}$/i, ''))}</li>`).join(''); } });
+    } catch (e) { }
   }
   let dropTo = '', dropN = 0;
   const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
@@ -216,12 +221,12 @@
         tools += filesTile(sec.n, true);
         (sec.links || []).forEach((l, k) => { tools += `<a class="pp-t tool" href="${E(l.u)}" target="_blank" rel="noopener"><span class="pp-ic">${IC.law}</span><span class="pp-n"><b>${E(l.t)}</b><small>새 창으로 열기 ↗</small></span></a>`; });
         /* 세부 폴더 — 정해 둔 것 + 이 폴더 안에 새로 생긴 것 */
-        const subs = (sec.subs || []).map(x => ({ k: x.n, name: x.n, list: all.filter(d => F.under(d.folder, F.folderOf(sec, x))) }));
+        const subs = (sec.subs || []).map(x => ({ k: x.n, name: x.n, full: F.folderOf(sec, x), list: all.filter(d => F.under(d.folder, F.folderOf(sec, x))) }));
         const known = new Set(subs.map(x => x.k));
-        all.forEach(d => { const f = d.folder || ''; if (f.indexOf(sec.n + F.SEP) === 0) { const k = f.slice(sec.n.length + F.SEP.length).split(F.SEP)[0]; if (!known.has(k)) { known.add(k); subs.push({ k, name: k, list: all.filter(z => F.under(z.folder, sec.n + F.SEP + k)) }); } } });
+        all.forEach(d => { const f = d.folder || ''; if (f.indexOf(sec.n + F.SEP) === 0) { const k = f.slice(sec.n.length + F.SEP.length).split(F.SEP)[0]; if (!known.has(k)) { known.add(k); subs.push({ k, name: k, full: sec.n + F.SEP + k, list: all.filter(z => F.under(z.folder, sec.n + F.SEP + k)) }); } } });
         if (sec.kind === 'edu') { const legacy = {}; all.forEach(d => { const f = d.folder || ''; if (f && F.sectionOf(f) === EDU && f.indexOf(sec.n + F.SEP) !== 0) (legacy[f] = legacy[f] || []).push(d); }); Object.keys(legacy).sort((a, b) => a.localeCompare(b, 'ko')).forEach(f => subs.push({ k: f, name: f, list: legacy[f] })); }
         const direct = all.filter(d => (d.folder || '') === sec.n || (sec.kind === 'edu' && !d.folder)).sort(newest);
-        html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + direct.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : '') + (sec.priv ? privNote : '');
+        html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list, '', x.full)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + direct.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : '') + (sec.priv ? privNote : '');
       }
       $('ppGrid').innerHTML = html; after(); filesCount(sub ? full : sec.n);
       $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
