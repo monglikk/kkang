@@ -1214,3 +1214,16 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
   .ag-full .ag-say { box-shadow: none; }
   .ag-full * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+
+/* 세로 화면: 에이전트 단추를 시계 옆(머리 맨 위 오른쪽)으로 — 시계 · 날씨는 단추 자리만큼 비운다 */
+@media (max-aspect-ratio: 1/1) {
+  .st-top .st-hello { position: static; }
+  .st-top .st-agent:not(.wide) { position: absolute; top: 0; right: -1vw; transform: none; z-index: 5; }
+  .st-title, .st-greet { padding-right: 0; }
+  .st-top .st-clock { padding-right: clamp(84px, 24vw, 240px); box-sizing: border-box; width: 100%; }
+}
+/* 휴대폰 가로(낮은 화면): 에이전트 단추가 시계를 가리지 않게 오른쪽 아래 빈 곳으로 */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .st-agent.wide { top: auto; bottom: max(6px, env(safe-area-inset-bottom)); transform: none; }
+  .st-agent.wide .ag-face { width: 78px; } .st-agent.wide .ag-btn { gap: 2px; padding: 2px; } .st-agent.wide .ag-btn small { display: none; }
+}

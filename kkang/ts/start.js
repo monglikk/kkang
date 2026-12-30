@@ -55,11 +55,11 @@
     <header class="st-top">
       <div class="st-hello">
         <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
-        <h1 class="st-title"><em>개인</em> 업무 통합 관리</h1>
+        <h1 class="st-title"><em>깡</em> 업무 통합 관리</h1>
         <p class="st-greet" id="stGreet">안녕하세요.</p>
         <a class="st-cont" id="stCont" hidden></a>
-        <div class="st-agent" id="stAgent"></div>
       </div>
+      <div class="st-agent" id="stAgent"></div>
       <div class="st-side">
         <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>처음 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
         ${CLOCK}
@@ -359,10 +359,15 @@
   }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
+    /* 관리자 인사말 — 나를 응원하고 업무를 돕겠다는 말. 시간대에 맞춰 고르고, 하루 안에서는 같은 말을 보여 준다 */
+    const cheer = () => { const d = new Date(), h = d.getHours();
+      const hi = h < 5 ? '늦은 밤까지 수고 많으십니다.' : h < 11 ? '좋은 아침입니다!' : h < 14 ? '점심은 든든히 챙기셨나요?' : h < 18 ? '오후도 힘내세요!' : h < 22 ? '오늘 하루도 정말 수고 많으셨습니다.' : '늦은 시간까지 고생 많으십니다.';
+      const L = ['오늘도 현장을 지키는 당신을 <b>깡이가 응원합니다.</b> 필요한 자료는 언제든 불러 주세요.', '당신의 한 걸음이 누군가의 안전이 됩니다. <b>업무는 깡이가 든든히 돕겠습니다.</b>', '혼자 다 하지 않으셔도 됩니다. <b>찾기 · 정리 · 일정은 깡이에게</b> 맡겨 주세요.', '오늘 할 일, 하나씩 해내면 충분합니다. <b>깡이가 곁에서 함께하겠습니다.</b>', '늘 최선을 다하는 당신, <b>정말 멋집니다.</b> 오늘도 깡이가 힘이 되어 드릴게요.', '바쁜 하루 속에서도 <b>당신을 응원합니다.</b> 교안 · 보고 · 일정, 깡이가 챙기겠습니다.'];
+      const k = (d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate()) % L.length; return `${hi} ${L[k]}`; };
     let all = []; try { all = await TSStore.list(); } catch (e) { }
     if (guest) all = all.filter(x => x.where === 'repo' && A.guestCan(x.folder));
     if (!$('stGreet')) return; /* 그사이 폴더 화면으로 넘어갔으면 그리지 않는다 */
-    $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
+    $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : cheer();
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
     /* 원판 둘레의 11개 폴더 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다 */
