@@ -1109,3 +1109,33 @@ body.ag-on { overflow: hidden; }
 @media (min-aspect-ratio: 1/1) { .ag-figwrap { height: min(62dvh, 900px); } .ag-talk { width: min(48vw, 900px); } .ag-say { max-height: 54dvh; } }
 @media (max-width: 560px) { .ag-mic { width: 54px; } }
 @media (max-height: 520px) { .ag-figwrap { height: 62dvh; } .ag-say { font-size: 15px; } .ag-full .ag-in input, .ag-mic, .ag-full .ag-ib.send { height: 44px; } .ag-full .ag-ib.send { width: 44px; } .ag-full .ag-ib { width: 40px; height: 40px; } }
+/* 깡이 뒤에서 30초에 한 바퀴 도는 소방로고 */
+.ag-logo { position: absolute; z-index: 0; left: 50%; top: 46%; width: 175%; aspect-ratio: 1; transform: translate(-50%, -50%); perspective: 900px; pointer-events: none; }
+.ag-logo img { width: 100%; height: 100%; object-fit: contain; opacity: .5; animation: stSpinY 30s linear infinite; transform-style: preserve-3d; backface-visibility: visible; mask-image: radial-gradient(circle, #000 52%, transparent 72%); -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 72%); }
+.ag-figwrap > .ag-pad { z-index: 0; } .ag-full .ag-fig { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .ag-logo img { animation: none; } }
+/* 앞 대화 한 쌍(흐리게) + 지금 대화 */
+.ag-prev:empty { display: none; }
+.ag-pair { display: grid; gap: 6px; opacity: .55; max-height: 20dvh; overflow-y: auto; overscroll-behavior: contain; animation: agUp .35s ease-out; }
+.ag-pair .ag-say { max-height: none; overflow: visible; font-size: .78em; padding: 10px 16px; border-color: rgba(255, 160, 90, .22); box-shadow: none; }
+.ag-pair .ag-you { font-size: .85em; padding: 5px 12px; opacity: .9; }
+.ag-pair .ag-say::before { display: none; }
+.ag-pair:hover { opacity: .85; }
+.ag-talk { font-size: clamp(16px, 2.4vmin, 32px); }
+.ag-full.has-prev .ag-say:not(.ag-pair .ag-say) { max-height: 24dvh; }
+@media (min-aspect-ratio: 1/1) { .ag-full.has-prev .ag-say:not(.ag-pair .ag-say) { max-height: 40dvh; } .ag-pair { max-height: 26dvh; } }
+@media (max-aspect-ratio: 1/1) { .ag-full.has-prev .ag-figwrap { height: min(30dvh, 50vmin); } }
+@media (max-height: 520px) { .ag-pair { max-height: 30dvh; } .ag-full.has-prev .ag-say:not(.ag-pair .ag-say) { max-height: 36dvh; } }
+/* 로고: 첫 화면과 같은 빛 — 가로로 긴 그림이라 비율 그대로 크게 */
+.ag-logo { width: 330%; aspect-ratio: auto; top: 44%; perspective: 1800px; }
+.ag-logo img { height: auto; display: block; opacity: .62; mask-image: none; -webkit-mask-image: none; filter: drop-shadow(0 0 6px rgba(255, 140, 60, .9)) drop-shadow(0 0 22px rgba(255, 100, 20, .55)) brightness(1.15) saturate(1.2); }
+@media (max-aspect-ratio: 1/1) { .ag-logo { width: 300%; } }
+/* 대화 칸은 무대 높이 안에서만 — 넘치면 대답 칸만 스크롤 */
+.ag-scene { overflow: hidden; }
+.ag-talk { display: flex; flex-direction: column; gap: 8px; max-height: 100%; min-height: 0; }
+.ag-talk > * { flex: none; } .ag-talk > .ag-you { align-self: flex-end; }
+.ag-talk > .ag-say { flex: 0 1 auto; min-height: 0; max-height: none !important; }
+.ag-talk > .ag-prev { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; } .ag-prev .ag-pair { max-height: 100%; width: 100%; }
+.ag-full.has-prev .ag-talk > .ag-prev { flex-shrink: 2; }
+@media (max-aspect-ratio: 1/1) { .ag-talk { max-height: calc(100% - min(30dvh, 50vmin) - 10px); } .ag-full:not(.has-prev) .ag-talk { max-height: calc(100% - min(40dvh, 62vmin) - 10px); } }
+@media (max-height: 520px) { .ag-scene { padding-top: 4px; padding-bottom: 4px; } .ag-talk { gap: 5px; } .ag-pair { max-height: 32%; } }

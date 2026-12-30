@@ -84,8 +84,8 @@ const KKAgent = (() => {
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
-      <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
-        <div class="ag-talk"><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
+      <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div><i class="ag-pad" aria-hidden="true"></i></div>
+        <div class="ag-talk"><div class="ag-prev" id="agPrev"></div><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
       <div class="ag-bottom"><div class="ag-chips" id="agChips"></div>
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
       <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
@@ -109,7 +109,13 @@ const KKAgent = (() => {
   /* 기록에 한 줄 + (내 말이면) 무대 위에 '나:' 로 보여 줌 */
   function bubble(html, me) {
     const d = document.createElement('div'); d.className = 'ag-m ' + (me ? 'me' : 'ai'); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight;
-    if (me) { const y = panel.querySelector('#agYou'); y.hidden = false; y.innerHTML = `<small>나</small>${html}`; y.classList.remove('in'); void y.offsetWidth; y.classList.add('in'); }
+    if (me) { const y = panel.querySelector('#agYou'), st = panel.querySelector('#agSay');
+      /* 바로 앞 대화 한 쌍을 위로 올려 남겨 둔다(지금 대화 + 앞 대화 = 최근 2개) */
+      if (st.textContent.trim()) { const pv = panel.querySelector('#agPrev'), pr = document.createElement('div'); pr.className = 'ag-pair';
+        if (!y.hidden) { const a = document.createElement('div'); a.className = 'ag-you'; a.innerHTML = y.innerHTML; pr.appendChild(a); }
+        const b = document.createElement('div'); b.className = 'ag-say'; while (st.firstChild) b.appendChild(st.firstChild); pr.appendChild(b);
+        pv.innerHTML = ''; pv.appendChild(pr); panel.classList.add('has-prev'); }
+      y.hidden = false; y.innerHTML = `<small>나</small>${html}`; y.classList.remove('in'); void y.offsetWidth; y.classList.add('in'); }
     return d;
   }
   function chips(list) { const c = panel.querySelector('#agChips'); c.innerHTML = (list || []).map((x, i) => `<button class="ag-chip" data-i="${i}">${E(x.t)}</button>`).join(''); c.querySelectorAll('.ag-chip').forEach(b => { b.onclick = () => { const x = list[+b.dataset.i]; if (x.q) ask(x.q); else if (x.go) run(x); }; }); }
