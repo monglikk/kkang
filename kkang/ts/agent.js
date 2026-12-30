@@ -68,6 +68,15 @@ const KKAgent = (() => {
   let fig = null, waveT = 0;
   const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
   function wave() { pose('wave', 2600); }
+  /* 가만히 있을 때 가끔 하는 몸짓 — 한 바퀴 돌기 · 점프 · 만세 · 두리번 */
+  const EMO = { spin: 1600, jump: 1100, cheer: 1700, peek: 2400 };
+  let emoT = 0, emoLast = '';
+  function emote(k) {
+    if (!fig || fig.hidden || !panel || panel.hidden) return;
+    if (!k) { if (/\b(speak|think|wave|emo-)/.test(fig.className) || document.hidden) return; const ks = Object.keys(EMO).filter(x => x !== emoLast); k = ks[Math.floor(Math.random() * ks.length)]; }
+    emoLast = k; fig.classList.add('emo-' + k); setTimeout(() => fig.classList.remove('emo-' + k), EMO[k]);
+  }
+  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 7000 + Math.random() * 6000); }
   /* 눈이 손가락 · 마우스를 따라본다 */
   function look(e) { if (!fig || fig.hidden) return; const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, x = (e.touches ? e.touches[0].clientX : e.clientX) - cx, y = (e.touches ? e.touches[0].clientY : e.clientY) - cy, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 300);
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
@@ -79,7 +88,7 @@ const KKAgent = (() => {
 
   /* ── 대화창 ── */
   function open() {
-    if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); setTimeout(wave, 300); focusIn(); return; }
+    if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); emoLoop(); setTimeout(wave, 300); focusIn(); return; }
     panel = document.createElement('section'); panel.className = 'ag-full'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
@@ -93,7 +102,7 @@ const KKAgent = (() => {
     const fw = document.createElement('div'); fw.innerHTML = robot(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
-    setTimeout(wave, 500);
+    setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
     const hb = panel.querySelector('#agHistBox'); panel.querySelector('#agHist').onclick = () => { hb.hidden = !hb.hidden; log.scrollTop = log.scrollHeight; }; panel.querySelector('#agHistX').onclick = () => { hb.hidden = true; };
     panel.querySelector('#agVoice').onclick = e => { speak = !speak; try { localStorage.setItem('kkang:agent:voice', JSON.stringify(speak)); } catch (x) { } e.currentTarget.innerHTML = speak ? IC.vol : IC.mute; if (!speak && window.speechSynthesis) speechSynthesis.cancel(); };
@@ -104,7 +113,7 @@ const KKAgent = (() => {
     say(`${hi}. 저는 KKANG 에이전트 <b>${NAME}</b>예요.<br>이 앱의 기능 · 교안 · 일정 · 메모 · 사진을 찾아서 열어 드려요. 아래 단추를 누르거나 편하게 말씀해 주세요.`, chipsHome(), `${hi}. 저는 KKANG 에이전트 ${NAME}예요. 무엇을 도와 드릴까요?`);
     focusIn();
   }
-  function close() { if (!panel) return; panel.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
+  function close() { if (!panel) return; clearTimeout(emoT); panel.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
   const focusIn = () => { if (matchMedia('(pointer: fine)').matches) setTimeout(() => panel.querySelector('#agQ').focus(), 80); };
   /* 기록에 한 줄 + (내 말이면) 무대 위에 '나:' 로 보여 줌 */
   function bubble(html, me) {
@@ -261,5 +270,5 @@ const KKAgent = (() => {
     const d = say(html + `<div class="ag-acts">${acts.map((a, i) => /^▶/.test(a.t) ? '' : `<button class="ag-act" data-act="${i}">${E(a.t)}</button>`).join('')}</div>`, chipsHome(), `${w}로 ${n}건 찾았어요.`);
     d._acts = acts;
   }
-  return { mount, open };
+  return { mount, open, emote };
 })();
