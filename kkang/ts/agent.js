@@ -81,10 +81,10 @@ const KKAgent = (() => {
   function open() {
     if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); setTimeout(wave, 300); focusIn(); return; }
     panel = document.createElement('section'); panel.className = 'ag-full'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
-    panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i></div>
+    panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
-      <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div><i class="ag-pad" aria-hidden="true"></i></div>
+      <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
         <div class="ag-talk"><div class="ag-prev" id="agPrev"></div><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
       <div class="ag-bottom"><div class="ag-chips" id="agChips"></div>
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>

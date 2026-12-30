@@ -1139,3 +1139,6 @@ body.ag-on { overflow: hidden; }
 .ag-full.has-prev .ag-talk > .ag-prev { flex-shrink: 2; }
 @media (max-aspect-ratio: 1/1) { .ag-talk { max-height: calc(100% - min(30dvh, 50vmin) - 10px); } .ag-full:not(.has-prev) .ag-talk { max-height: calc(100% - min(40dvh, 62vmin) - 10px); } }
 @media (max-height: 520px) { .ag-scene { padding-top: 4px; padding-bottom: 4px; } .ag-talk { gap: 5px; } .ag-pair { max-height: 32%; } }
+/* 소방로고를 화면 한가운데로 */
+.ag-bg .ag-logo { position: absolute; inset: auto; left: 50%; top: 50%; width: min(96vw, 150dvh); aspect-ratio: auto; transform: translate(-50%, -50%); }
+@media (max-aspect-ratio: 1/1) { .ag-bg .ag-logo { width: 130vw; } }
