@@ -66,70 +66,75 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
-  /* ── 본체 v5: 사이버 AI 사람 — 홀로그램 선으로 그린 상반신(소방 헬멧 선 · 빛나는 눈가리개 · 가슴 에너지 핵) + 머리 뒤에서 도는 빛 고리.
+  /* ── 본체 v6: 사이버 AI 사람(온몸) — 홀로그램 선으로 그린 머리 · 몸 · 팔(어깨 · 팔꿈치) · 다리(엉덩이 · 무릎)가 마디마다 따로 움직인다.
      상태는 .ag-fig 의 class(think · speak · wave · emo-*)로만 바뀐다. 움직임은 transform · opacity 만 써서 휴대폰에서도 가볍다 */
   function coreHTML() {
     const P = (cx, cy, r, a) => [(cx + r * Math.cos(a)).toFixed(1), (cy + r * Math.sin(a)).toFixed(1)];
-    const HX = 150, HY = 112; let ticks = '', bars = '', mouth = '';
-    for (let n = 0; n < 72; n++) { const a = n * 5 * Math.PI / 180, [x1, y1] = P(HX, HY, 106, a), [x2, y2] = P(HX, HY, n % 6 ? 101 : 95, a); ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-    for (let n = 0; n < 24; n++) { const a = n * 15 * Math.PI / 180, [x1, y1] = P(150, 268, 30, a), [x2, y2] = P(150, 268, 37, a); bars += `<line style="--d:${(n % 6) * .08}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-    for (let n = 0; n < 7; n++) mouth += `<rect style="--d:${[0, .1, .2, .05, .15, .25, .12][n]}s" x="${133 + n * 5}" y="149" width="3" height="3" rx="1.5"/>`;
-    return `<div class="ag-fig ag-core ag-hum" aria-hidden="true"><svg viewBox="0 0 300 384">
+    const HX = 150, HY = 66; let ticks = '', bars = '', mouth = '';
+    for (let n = 0; n < 60; n++) { const a = n * 6 * Math.PI / 180, [x1, y1] = P(HX, HY, 62, a), [x2, y2] = P(HX, HY, n % 5 ? 58 : 54, a); ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    for (let n = 0; n < 20; n++) { const a = n * 18 * Math.PI / 180, [x1, y1] = P(150, 172, 19, a), [x2, y2] = P(150, 172, 24, a); bars += `<line style="--d:${(n % 5) * .08}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    for (let n = 0; n < 5; n++) mouth += `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${140 + n * 4.4}" y="88" width="2.6" height="2.6" rx="1.3"/>`;
+    const F = 'fill="url(#hbF)"', S = 'fill="url(#hbS)"';
+    const limb = (x, y, w, h) => `<rect class="hb-out" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" ${F}/><rect class="hb-out" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" ${S}/>`;
+    const leg = (s, hx) => `<g class="hb-thigh${s}">${limb(hx - 12, 246, 24, 80)}<path class="hb-mesh" d="M${hx - 11} 270h22M${hx - 11} 296h22"/>
+        <g class="hb-shin${s}">${limb(hx - 10.5, 318, 21, 72)}<path class="hb-strip" d="M${hx - 9} 352h18"/><path class="hb-out hb-boot" d="M${hx - 13} 384h26c4 0 6 3 6 7v5h-38v-5c0-4 2-7 6-7Z" ${F}/></g></g>`;
+    const arm = (s, sx, dir) => `<g class="hb-arm${s}"><g class="hb-tilt" transform="rotate(${dir * 9} ${sx} 126)">${limb(sx - 9, 120, 18, 70)}<path class="hb-mesh" d="M${sx - 8} 150h16"/>
+        <g class="hb-fore${s}">${limb(sx - 8, 184, 16, 62)}<path class="hb-strip" d="M${sx - 7} 214h14"/><circle class="hb-out hb-hand" cx="${sx}" cy="252" r="9" ${F}/></g></g></g>`;
+    return `<div class="ag-fig ag-core ag-hb" aria-hidden="true"><svg viewBox="0 0 300 410">
       <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#BDF4FF"/><stop offset=".65" stop-color="#3FC8F0" stop-opacity=".5"/><stop offset="1" stop-color="#3FC8F0" stop-opacity="0"/></radialGradient>
-        <linearGradient id="ahF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity=".26"/><stop offset=".7" stop-color="#5CE1FF" stop-opacity=".1"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></linearGradient>
-        <linearGradient id="ahV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5CE1FF" stop-opacity=".2"/><stop offset=".5" stop-color="#C9F6FF" stop-opacity=".85"/><stop offset="1" stop-color="#5CE1FF" stop-opacity=".2"/></linearGradient>
-        <linearGradient id="ahB" x1="0" y1="0" x2="0" y2="1"><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <linearGradient id="ahHg" x1="0" y1="0" x2="0" y2="1"><stop offset=".42" stop-color="#fff"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="ahHm"><rect width="300" height="384" fill="url(#ahHg)"/></mask><mask id="ahM"><rect width="300" height="384" fill="url(#ahB)"/></mask>
-        <pattern id="ahS" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.2" fill="#BDF4FF" fill-opacity=".22"/></pattern>
-        <path id="acT" d="M${HX} ${HY}m-116 0a116 116 0 1 1 232 0a116 116 0 1 1 -232 0"/></defs>
-      <g class="ah-halo" mask="url(#ahHm)">
-        <g class="ac-r1">${ticks}<circle cx="${HX}" cy="${HY}" r="108"/></g>
-        <g class="ac-txt"><text><textPath href="#acT">KKANG · 119 AI CORE · ONLINE · FIRE SAFETY · KKANG · 119 AI CORE · ONLINE · FIRE SAFETY ·</textPath></text></g>
-        <g class="ac-r2"><circle cx="${HX}" cy="${HY}" r="88" pathLength="100" stroke-dasharray="16 3 6 3 26 4 2 4 10 26"/></g>
-        <g class="ac-r4"><path d="M${HX} 38a74 74 0 0 1 64 37"/><path d="M${HX - 64} 149a74 74 0 0 1 0 -74"/></g>
-      </g>
-      <g class="ah-fig" mask="url(#ahM)">
-        <g class="ah-body">
-          <path class="ah-out" d="M128 176 L126 196 C96 204 58 214 40 236 C26 254 22 300 20 384 L280 384 C278 300 274 254 260 236 C242 214 204 204 174 196 L172 176 Z" fill="url(#ahF)"/>
-          <path class="ah-out" d="M128 176 L126 196 C96 204 58 214 40 236 C26 254 22 300 20 384 L280 384 C278 300 274 254 260 236 C242 214 204 204 174 196 L172 176 Z" fill="url(#ahS)"/>
-          <g class="ah-mesh"><path d="M126 196c8 8 40 8 48 0"/><path d="M60 226c26 10 54 14 90 14s64-4 90-14"/><path d="M42 260c30 12 68 16 108 16s78-4 108-16"/><path d="M32 302c34 12 74 16 118 16s84-4 118-16"/><path d="M26 346c36 12 80 16 124 16s88-4 124-16"/>
-            <path d="M150 200v184"/><path d="M104 206c-6 40-10 100-10 178"/><path d="M196 206c6 40 10 100 10 178"/><path d="M68 222c-12 40-18 100-20 162"/><path d="M232 222c12 40 18 100 20 162"/>
-            <path class="ah-strip" d="M44 330h70M186 330h70"/></g>
+        <linearGradient id="hbF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity=".26"/><stop offset="1" stop-color="#5CE1FF" stop-opacity=".1"/></linearGradient>
+        <linearGradient id="hbV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5CE1FF" stop-opacity=".2"/><stop offset=".5" stop-color="#C9F6FF" stop-opacity=".85"/><stop offset="1" stop-color="#5CE1FF" stop-opacity=".2"/></linearGradient>
+        <pattern id="hbS" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.2" fill="#BDF4FF" fill-opacity=".22"/></pattern>
+        <linearGradient id="hbHg" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#fff"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="hbHm" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#hbHg)"/></mask><path id="acT" d="M${HX} ${HY}m-70 0a70 70 0 1 1 140 0a70 70 0 1 1 -140 0"/></defs>
+      <g class="hb-all">
+        <g class="hb-halo" mask="url(#hbHm)">
+          <g class="ac-r1">${ticks}<circle cx="${HX}" cy="${HY}" r="63"/></g>
+          <g class="ac-txt"><text><textPath href="#acT">KKANG · 119 AI CORE · ONLINE · FIRE SAFETY · KKANG · 119 AI · </textPath></text></g>
+          <g class="ac-r2"><circle cx="${HX}" cy="${HY}" r="50" pathLength="100" stroke-dasharray="16 3 6 3 26 4 2 4 10 26"/></g>
+          <g class="ac-r4"><path d="M${HX} 22a44 44 0 0 1 38 22"/><path d="M${HX - 38} 88a44 44 0 0 1 0 -44"/></g>
+        </g>
+        ${leg('L', 136)}${leg('R', 164)}
+        <g class="hb-torso">
+          <path class="hb-out" d="M140 104h20l2 12c14 2 26 6 34 12 4 3 6 8 6 13l-6 52c-2 16-6 34-10 48l-2 10h-72l-2-10c-4-14-8-32-10-48l-6-52c0-5 2-10 6-13 8-6 20-10 34-12Z" ${F}/>
+          <path class="hb-out" d="M140 104h20l2 12c14 2 26 6 34 12 4 3 6 8 6 13l-6 52c-2 16-6 34-10 48l-2 10h-72l-2-10c-4-14-8-32-10-48l-6-52c0-5 2-10 6-13 8-6 20-10 34-12Z" ${S}/>
+          <g class="hb-mesh"><path d="M150 116v134"/><path d="M110 140c26 8 54 8 80 0"/><path d="M106 200c30 8 58 8 88 0"/><path d="M116 116c-6 40-6 90 6 134"/><path d="M184 116c6 40 6 90-6 134"/></g>
+          <path class="hb-strip" d="M108 226h84"/><path class="hb-belt" d="M112 246h76"/>
           <g class="ac-bars">${bars}</g>
-          <g class="ac-core"><circle class="ac-glow" cx="150" cy="268" r="40" fill="url(#acG)"/>
-            <polygon class="ac-hex" points="150,244 171,256 171,280 150,292 129,280 129,256"/>
-            <path class="ac-fire" d="M150 251c6.6 7.6 11.6 14 11.6 21.6a11.6 11.6 0 0 1-23.2 0c0-4.6 2-7.8 4.6-10.4 0 3.8 2 5.8 3.8 6.4-.6-6.4 0-11.6 3.2-17.6Z"/></g>
-          <g class="ac-ping"><circle cx="150" cy="268" r="44"/></g>
+          <g class="ac-core"><circle class="ac-glow" cx="150" cy="172" r="26" fill="url(#acG)"/>
+            <polygon class="ac-hex" points="150,156 164,164 164,180 150,188 136,180 136,164"/>
+            <path class="ac-fire" d="M150 160.5c4.4 5 7.7 9.3 7.7 14.4a7.7 7.7 0 0 1-15.4 0c0-3 1.3-5.2 3-6.9 0 2.5 1.3 3.9 2.5 4.3-.4-4.3 0-7.7 2.2-11.8Z"/></g>
+          <g class="ac-ping"><circle cx="150" cy="172" r="30"/></g>
         </g>
-        <g class="ah-head">
-          <path class="ah-out" d="M138 160 L136 182 L164 182 L162 160 Z" fill="url(#ahF)"/>
-          <path class="ah-mesh" d="M136 170h28M137 176h26"/>
-          <path class="ah-out" d="M150 52c-30 0-46 22-46 52 0 12 2 24 6 34 6 14 20 26 40 28 20-2 34-14 40-28 4-10 6-22 6-34 0-30-16-52-46-52Z" fill="url(#ahF)"/>
-          <path class="ah-out" d="M150 52c-30 0-46 22-46 52 0 12 2 24 6 34 6 14 20 26 40 28 20-2 34-14 40-28 4-10 6-22 6-34 0-30-16-52-46-52Z" fill="url(#ahS)"/>
-          <g class="ah-mesh"><path d="M150 52v114"/><path d="M118 62c-8 26-8 64 6 90"/><path d="M182 62c8 26 8 64-6 90"/><path d="M106 96c28 6 60 6 88 0"/><path d="M108 132c26 6 58 6 84 0"/><path d="M136 116l14 6 14-6"/></g>
-          <path class="ah-helm" d="M98 92c2-36 24-58 52-58s50 22 52 58c-14-6-32-9-52-9s-38 3-52 9Z"/>
-          <path class="ah-helm2" d="M150 30v52M132 36c-4 14-5 28-4 46M168 36c4 14 5 28 4 46"/><path class="ah-brim" d="M92 94c18-8 38-11 58-11s40 3 58 11"/>
-          <rect class="ah-visor" x="112" y="100" width="76" height="16" rx="8" fill="url(#ahV)"/>
-          <g class="ah-eyes"><rect class="ah-eye" x="126" y="104.5" width="14" height="7" rx="3.5"/><rect class="ah-eye" x="160" y="104.5" width="14" height="7" rx="3.5"/></g>
-          <g class="ah-mouth">${mouth}</g>
+        <g class="hb-head">
+          <path class="hb-out" d="M142 96h16l1 12h-18Z" ${F}/>
+          <path class="hb-out" d="M150 30c-20 0-31 15-31 35 0 8 1 16 4 23 4 9 13 17 27 18 14-1 23-9 27-18 3-7 4-15 4-23 0-20-11-35-31-35Z" ${F}/>
+          <path class="hb-out" d="M150 30c-20 0-31 15-31 35 0 8 1 16 4 23 4 9 13 17 27 18 14-1 23-9 27-18 3-7 4-15 4-23 0-20-11-35-31-35Z" ${S}/>
+          <g class="hb-mesh"><path d="M150 30v76"/><path d="M129 36c-5 18-5 42 4 60"/><path d="M171 36c5 18 5 42-4 60"/><path d="M121 62c19 4 39 4 58 0"/><path d="M140 76l10 4 10-4"/></g>
+          <path class="hb-helm" d="M115 60c1-24 16-39 35-39s34 15 35 39c-10-4-22-6-35-6s-25 2-35 6Z"/>
+          <path class="hb-helm2" d="M150 19v35M138 23c-3 9-3 19-3 31M162 23c3 9 3 19 3 31"/><path class="hb-brim" d="M111 62c12-5 25-7 39-7s27 2 39 7"/>
+          <rect class="hb-visor" x="126" y="65" width="48" height="11" rx="5.5" fill="url(#hbV)"/>
+          <g class="hb-eyes"><rect class="hb-eye" x="134" y="68" width="9" height="5" rx="2.5"/><rect class="hb-eye" x="157" y="68" width="9" height="5" rx="2.5"/></g>
+          <g class="hb-mouth">${mouth}</g>
         </g>
-        <rect class="ah-scan" x="10" y="0" width="280" height="3" rx="1.5"/>
+        ${arm('L', 106, 1)}${arm('R', 194, -1)}
       </g>
+      <rect class="hb-scan" x="40" y="0" width="220" height="3" rx="1.5"/>
     </svg><span class="rb-say" id="agBubble"></span></div>`;
   }
+
 
 
   const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
   function wave() { pose('wave', 2600); }
   /* 가만히 있을 때 가끔 하는 몸짓 — 한 바퀴 돌기 · 점프 · 만세 · 두리번 */
-  const EMO = { spin: 1600, jump: 1100, cheer: 1700, peek: 2400 };
+  const EMO = { spin: 1600, jump: 1300, cheer: 1800, peek: 2400, sit: 4000, dance: 3200, run: 2800, salute: 2400 };
   let emoT = 0, emoLast = '';
   function emote(k) {
     if (!fig || fig.hidden || !panel || panel.hidden) return;
     if (!k) { if (/\b(speak|think|wave|emo-)/.test(fig.className) || document.hidden) return; const ks = Object.keys(EMO).filter(x => x !== emoLast); k = ks[Math.floor(Math.random() * ks.length)]; }
     emoLast = k; fig.classList.add('emo-' + k); setTimeout(() => fig.classList.remove('emo-' + k), EMO[k]);
   }
-  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 7000 + Math.random() * 6000); }
+  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 5000 + Math.random() * 4000); }
   /* 눈이 손가락 · 마우스를 따라본다 */
   function look(e) { if (!fig || fig.hidden) return; const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, x = (e.touches ? e.touches[0].clientX : e.clientX) - cx, y = (e.touches ? e.touches[0].clientY : e.clientY) - cy, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 300);
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }

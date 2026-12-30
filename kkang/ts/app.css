@@ -1262,34 +1262,114 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full .ag-core svg { filter: none; }
 @media (hover: hover) and (min-width: 901px) { .ag-full .ag-core svg { filter: drop-shadow(0 0 8px rgba(92, 225, 255, .55)); } }
 @media (prefers-reduced-motion: reduce) { .ag-core g, .ag-core .ac-glow, .ag-core .ac-hex { animation: none !important; } }
-/* 에이전트 본체 v5 — 사이버 AI 사람 (v4 고리 · 핵 모양을 그대로 쓰고, 사람 몸 · 머리를 더한다) */
-.ag-hum svg { width: 118%; aspect-ratio: 300 / 384; }
-.ag-hum .ac-txt { font-size: 9px; }
-.ag-hum .ah-out { stroke: #7FE7FF; stroke-width: 1.6; stroke-opacity: .9; }
-.ag-hum .ah-mesh { stroke: rgba(127, 231, 255, .32); stroke-width: 1; }
-.ag-hum .ah-strip { stroke: rgba(230, 255, 120, .6); stroke-width: 3; stroke-linecap: round; }
-.ag-hum .ah-helm { stroke: #FF9A4A; stroke-width: 2; fill: rgba(255, 140, 60, .14); }
-.ag-hum .ah-helm2 { stroke: rgba(255, 170, 100, .55); stroke-width: 1.2; } .ag-hum .ah-brim { stroke: #FFB070; stroke-width: 2.4; stroke-linecap: round; }
-.ag-hum .ah-visor { stroke: rgba(201, 246, 255, .7); stroke-width: 1; animation: ahVisor 3.2s ease-in-out infinite; }
-.ag-hum .ah-eye { fill: #FFFFFF; transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
-.ag-hum .ah-mouth rect { fill: #BDF4FF; opacity: .45; transform-box: fill-box; transform-origin: center; }
-.ag-hum .ah-fig { animation: ahFloat 4.2s ease-in-out infinite; }
-.ag-hum .ah-head { transition: transform .5s ease; transform-origin: 150px 182px; }
-.ag-hum .ah-scan { fill: rgba(170, 240, 255, .55); animation: ahScan 5.5s linear infinite; }
-.ag-hum .ah-halo .ac-r1, .ag-hum .ah-halo .ac-r2, .ag-hum .ah-halo .ac-r4, .ag-hum .ah-halo .ac-txt { transform-origin: 150px 112px; }
-.ag-hum .ac-core .ac-hex { transform-origin: center; }
-@keyframes ahFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* 에이전트 본체 v6 — 사이버 AI 사람(온몸). 마디: 어깨(106|194,126) · 팔꿈치(…,190) · 엉덩이(136|164,250) · 무릎(…,322) · 목(150,104) */
+.ag-hb { place-items: end center; }
+.ag-hb svg { width: auto; height: 100%; aspect-ratio: 300 / 410; margin-bottom: 0; overflow: visible; fill: none; }
+.ag-hb g { transform-box: view-box; } .ag-hb .hb-tilt { transform-origin: 0 0; }
+.ag-hb .hb-out { stroke: #7FE7FF; stroke-width: 1.5; stroke-opacity: .9; }
+.ag-hb .hb-mesh { stroke: rgba(127, 231, 255, .3); stroke-width: 1; }
+.ag-hb .hb-strip { stroke: rgba(230, 255, 120, .7); stroke-width: 3; stroke-linecap: round; } .ag-hb .hb-belt { stroke: rgba(127, 231, 255, .6); stroke-width: 2; }
+.ag-hb .hb-helm { stroke: #FF9A4A; stroke-width: 1.8; fill: rgba(255, 140, 60, .14); }
+.ag-hb .hb-helm2 { stroke: rgba(255, 170, 100, .55); stroke-width: 1.1; } .ag-hb .hb-brim { stroke: #FFB070; stroke-width: 2.2; stroke-linecap: round; }
+.ag-hb .hb-visor { stroke: rgba(201, 246, 255, .7); stroke-width: .8; }
+.ag-hb .hb-eye { fill: #FFFFFF; transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
+.ag-hb .hb-mouth rect { fill: #BDF4FF; opacity: .45; transform-box: fill-box; transform-origin: center; }
+.ag-hb .hb-scan { fill: rgba(170, 240, 255, .55); animation: hbScan 5.5s linear infinite; }
+.ag-hb .hb-halo g { transform-origin: 150px 66px; }
+.ag-hb .ac-txt { font-size: 6.4px; letter-spacing: 2px; }
+.ag-hb .ac-core .ac-hex, .ag-hb .ac-glow { transform-box: fill-box; transform-origin: center; }
+.ag-hb .ac-bars line { transform-box: fill-box; transform-origin: 50% 50%; }
+/* 마디 기준점 */
+.ag-hb .hb-all { transform-origin: 150px 400px; animation: hbFloat 4.2s ease-in-out infinite; }
+.ag-hb .hb-head { transform-origin: 150px 106px; } .ag-hb .hb-torso { transform-origin: 150px 250px; }
+.ag-hb .hb-armL { transform-origin: 106px 126px; } .ag-hb .hb-armR { transform-origin: 194px 126px; }
+.ag-hb .hb-foreL { transform-origin: 106px 190px; } .ag-hb .hb-foreR { transform-origin: 194px 190px; }
+.ag-hb .hb-thighL { transform-origin: 136px 250px; } .ag-hb .hb-thighR { transform-origin: 164px 250px; }
+.ag-hb .hb-shinL { transform-origin: 136px 322px; } .ag-hb .hb-shinR { transform-origin: 164px 322px; }
+.ag-hb .hb-armL, .ag-hb .hb-armR, .ag-hb .hb-foreL, .ag-hb .hb-foreR, .ag-hb .hb-head { transition: transform .45s cubic-bezier(.3, .7, .3, 1); }
+/* 가만히: 숨쉬기 · 팔 살짝 흔들기 */
+.ag-hb .hb-armL { animation: hbSwayL 4.2s ease-in-out infinite; } .ag-hb .hb-armR { animation: hbSwayR 4.2s ease-in-out infinite; }
+@keyframes hbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes hbSwayL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+@keyframes hbSwayR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+@keyframes hbScan { 0% { transform: translateY(16px); opacity: 0; } 8% { opacity: 1; } 85% { opacity: .8; } 100% { transform: translateY(396px); opacity: 0; } }
+/* 인사: 오른팔을 들어 손 흔들기 */
+.ag-hb.wave .hb-armR { animation: none; transform: rotate(-150deg); } .ag-hb.wave .hb-foreR { animation: hbWave .5s ease-in-out infinite alternate; }
+@keyframes hbWave { from { transform: rotate(-30deg); } to { transform: rotate(25deg); } }
+/* 생각: 손을 턱에 · 고개 기울이기 · 눈 굴리기 */
+.ag-hb.think .hb-armR { animation: none; transform: rotate(22deg); } .ag-hb.think .hb-foreR { transform: rotate(150deg); }
+.ag-hb.think .hb-head { transform: rotate(-7deg); } .ag-hb.think .hb-eyes { animation: ahLook 1.1s ease-in-out infinite; }
+/* 말하기: 손짓 · 끄덕임 · 입 빛 */
+.ag-hb.speak .hb-armR { animation: hbTalkA 1.6s ease-in-out infinite; } .ag-hb.speak .hb-foreR { animation: hbTalkF 1.6s ease-in-out infinite; }
+.ag-hb.speak .hb-head { animation: ahNod 1.6s ease-in-out infinite; }
+.ag-hb.speak .hb-mouth rect { animation: ahTalk .42s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes hbTalkA { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(-32deg); } }
+@keyframes hbTalkF { 0%, 100% { transform: rotate(-60deg); } 50% { transform: rotate(-95deg); } }
+/* 이모션 — 앉기 */
+.ag-hb.emo-sit .hb-all { animation: hbSitAll 4s ease-in-out; }
+.ag-hb.emo-sit .hb-thighL { animation: hbSitTL 4s ease-in-out; } .ag-hb.emo-sit .hb-thighR { animation: hbSitTR 4s ease-in-out; }
+.ag-hb.emo-sit .hb-shinL { animation: hbSitSL 4s ease-in-out; } .ag-hb.emo-sit .hb-shinR { animation: hbSitSR 4s ease-in-out; }
+.ag-hb.emo-sit .hb-armL { animation: hbSitAL 4s ease-in-out; } .ag-hb.emo-sit .hb-armR { animation: hbSitAR 4s ease-in-out; }
+@keyframes hbSitAll { 0%, 100% { transform: translateY(0); } 15%, 85% { transform: translateY(52px); } }
+@keyframes hbSitTL { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(62deg); } }
+@keyframes hbSitTR { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(-62deg); } }
+@keyframes hbSitSL { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(-70deg); } }
+@keyframes hbSitSR { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(70deg); } }
+@keyframes hbSitAL { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(18deg); } }
+@keyframes hbSitAR { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(-18deg); } }
+/* 뛰기(점프) */
+.ag-hb.emo-jump .hb-all { animation: hbJump 1.3s cubic-bezier(.3, .6, .4, 1); }
+.ag-hb.emo-jump .hb-thighL { animation: hbCrL 1.3s ease-in-out; } .ag-hb.emo-jump .hb-thighR { animation: hbCrR 1.3s ease-in-out; }
+.ag-hb.emo-jump .hb-shinL { animation: hbCrR 1.3s ease-in-out; } .ag-hb.emo-jump .hb-shinR { animation: hbCrL 1.3s ease-in-out; }
+.ag-hb.emo-jump .hb-armL { animation: hbUpL 1.3s ease-in-out; } .ag-hb.emo-jump .hb-armR { animation: hbUpR 1.3s ease-in-out; }
+@keyframes hbJump { 0%, 100% { transform: translateY(0); } 22% { transform: translateY(18px); } 50% { transform: translateY(-70px); } 78% { transform: translateY(10px); } }
+@keyframes hbCrL { 0%, 100% { transform: rotate(0); } 22%, 78% { transform: rotate(24deg); } 50% { transform: rotate(-6deg); } }
+@keyframes hbCrR { 0%, 100% { transform: rotate(0); } 22%, 78% { transform: rotate(-24deg); } 50% { transform: rotate(6deg); } }
+@keyframes hbUpL { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(-20deg); } 50% { transform: rotate(150deg); } }
+@keyframes hbUpR { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(20deg); } 50% { transform: rotate(-150deg); } }
+/* 돌기 */
+.ag-hb.emo-spin .hb-all { animation: hbSpin 1.6s cubic-bezier(.45, 0, .25, 1); }
+@keyframes hbSpin { 0% { transform: scaleX(1); } 25% { transform: scaleX(.05); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+/* 만세(파이팅) */
+.ag-hb.emo-cheer .hb-armL { animation: hbCheerL 1.8s ease-in-out; } .ag-hb.emo-cheer .hb-armR { animation: hbCheerR 1.8s ease-in-out; }
+.ag-hb.emo-cheer .hb-all { animation: hbHop .45s ease-in-out 4; }
+@keyframes hbCheerL { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(140deg); } 50% { transform: rotate(160deg); } }
+@keyframes hbCheerR { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(-140deg); } 50% { transform: rotate(-160deg); } }
+@keyframes hbHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+/* 춤추기 */
+.ag-hb.emo-dance .hb-all { animation: hbDanceB .8s ease-in-out 4; }
+.ag-hb.emo-dance .hb-armL { animation: hbDanceL .8s ease-in-out 4; } .ag-hb.emo-dance .hb-armR { animation: hbDanceR .8s ease-in-out 4; }
+.ag-hb.emo-dance .hb-foreL, .ag-hb.emo-dance .hb-foreR { animation: hbDanceF .4s ease-in-out 8 alternate; }
+.ag-hb.emo-dance .hb-thighL { animation: hbStepL .8s ease-in-out 4; } .ag-hb.emo-dance .hb-thighR { animation: hbStepR .8s ease-in-out 4; }
+@keyframes hbDanceB { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-10px, -6px) rotate(-5deg); } 75% { transform: translate(10px, -6px) rotate(5deg); } }
+@keyframes hbDanceL { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(130deg); } }
+@keyframes hbDanceR { 0%, 100% { transform: rotate(-130deg); } 50% { transform: rotate(-20deg); } }
+@keyframes hbDanceF { from { transform: rotate(-40deg); } to { transform: rotate(40deg); } }
+@keyframes hbStepL { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(16deg); } }
+@keyframes hbStepR { 0%, 100% { transform: rotate(0); } 75% { transform: rotate(-16deg); } }
+/* 제자리 달리기 */
+.ag-hb.emo-run .hb-all { animation: hbHop .35s ease-in-out 8; }
+.ag-hb.emo-run .hb-thighL { animation: hbRunT .7s ease-in-out 4; } .ag-hb.emo-run .hb-thighR { animation: hbRunT .7s ease-in-out 4 reverse; }
+.ag-hb.emo-run .hb-shinL { animation: hbRunS .7s ease-in-out 4; } .ag-hb.emo-run .hb-shinR { animation: hbRunS .7s ease-in-out 4 reverse; }
+.ag-hb.emo-run .hb-armL { animation: hbRunA .7s ease-in-out 4 reverse; } .ag-hb.emo-run .hb-armR { animation: hbRunA .7s ease-in-out 4; }
+.ag-hb.emo-run .hb-foreL, .ag-hb.emo-run .hb-foreR { transform: rotate(-70deg); }
+@keyframes hbRunT { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(.82); } }
+@keyframes hbRunS { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(18deg); } }
+@keyframes hbRunA { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+/* 거수경례 */
+.ag-hb.emo-salute .hb-armR { animation: hbSalA 2.4s ease-in-out; } .ag-hb.emo-salute .hb-foreR { animation: hbSalF 2.4s ease-in-out; }
+@keyframes hbSalA { 0%, 100% { transform: rotate(0); } 18%, 82% { transform: rotate(-100deg); } }
+@keyframes hbSalF { 0%, 100% { transform: rotate(0); } 18%, 82% { transform: rotate(-128deg); } }
+/* 두리번 */
+.ag-hb.emo-peek .hb-head { animation: hbPeek 2.4s ease-in-out; } .ag-hb.emo-peek .hb-eyes { animation: emoEyes 2.4s ease-in-out; }
+.ag-hb.emo-peek .hb-armL { animation: hbPeekA 2.4s ease-in-out; } .ag-hb.emo-peek .hb-foreL { animation: hbPeekF 2.4s ease-in-out; }
+@keyframes hbPeek { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) translateX(-4px); } 70% { transform: rotate(9deg) translateX(4px); } }
+@keyframes hbPeekA { 0%, 100% { transform: rotate(0); } 20%, 80% { transform: rotate(110deg); } }
+@keyframes hbPeekF { 0%, 100% { transform: rotate(0); } 20%, 80% { transform: rotate(120deg); } }
+.ag-hb.wave .ac-ping, .ag-hb[class*="emo-"] .ac-ping { animation: acPing 1.1s ease-out 2; }
+.ag-fig.ag-hb.emo-spin svg { animation: none; }
 @keyframes ahBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
-@keyframes ahVisor { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
-@keyframes ahScan { 0% { transform: translateY(20px); opacity: 0; } 8% { opacity: 1; } 85% { opacity: .8; } 100% { transform: translateY(370px); opacity: 0; } }
 @keyframes ahTalk { 0%, 100% { transform: scaleY(1); opacity: .6; } 50% { transform: scaleY(3.2); opacity: 1; } }
 @keyframes ahNod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
-.ag-hum.think .ah-head { transform: rotate(-6deg); } .ag-hum.think .ah-eyes { animation: ahLook 1.1s ease-in-out infinite; }
-@keyframes ahLook { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-.ag-hum.speak .ah-mouth rect { animation: ahTalk .42s ease-in-out infinite; animation-delay: var(--d); }
-.ag-hum.speak .ah-head { animation: ahNod 1.6s ease-in-out infinite; }
-.ag-hum.wave .ah-head, .ag-hum.emo-peek .ah-head { animation: ahNod .9s ease-in-out 2; }
-.ag-hum.emo-jump .ah-fig, .ag-hum.emo-cheer .ah-fig { animation: ahHop .55s ease-in-out 2; }
-@keyframes ahHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-.ag-fig.ag-hum.emo-spin svg { animation: none; }
-@media (prefers-reduced-motion: reduce) { .ag-hum .ah-fig, .ag-hum .ah-scan, .ag-hum .ah-eye, .ag-hum .ah-visor { animation: none !important; } }
+@keyframes ahLook { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .ag-hb g, .ag-hb .hb-scan, .ag-hb .hb-eye { animation: none !important; } }
