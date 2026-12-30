@@ -182,6 +182,7 @@ const KKAgent = (() => {
     { k: ['설치', '앱설치', '바탕화면', '홈화면'], t: '앱 설치', d: '바탕화면 · 홈 화면에 KKANG 을 앱처럼 깔 수 있어요.', a: [{ t: '설정 열기', go: () => api.settings && api.settings(), pri: 1 }] },
     { k: ['게스트', '손님', '공유'], t: '게스트 보기', d: '처음 화면에서 [게스트로 보기]를 고르면 공유한 교안만 보여요.', a: [{ t: '처음 화면으로', go: () => api.first && api.first(), pri: 1 }] },
     { k: ['대시보드', '한눈에', '오늘할일'], t: '대시보드', d: '오늘 일정 · 이어서 발표 · 최근 메모 · 방금 전 확인한 일을 한눈에 봐요.', a: [{ t: '대시보드 열기', go: () => api.sec && api.sec('대시보드'), pri: 1 }] },
+    { k: ['파일보관함', '파일 보관함', '한글파일', '한글 파일', 'hwp', '파일올리', '파일 올리', '파일 넣', '첨부', 'pdf', '엑셀파일'], t: '파일 보관함', d: '한글 · PDF · 엑셀 같은 파일을 비공개 저장소에 두고 어느 기기에서나 내려받아요. 컴퓨터에서는 폴더 화면에 파일을 끌어다 놓으면 바로 올라가요.', a: [{ t: '파일 보관함 열기', href: 'files.html', pri: 1 }] },
     { k: ['설정'], t: '설정', d: '기기 점검 · GitHub 연결 · 비밀번호 · 앱 설치 · 로그아웃이 모여 있어요.', a: [{ t: '설정 열기', go: () => api.settings && api.settings(), pri: 1 }] },
   ];
   const secs = () => (typeof KKF !== 'undefined' ? KKF.SECTIONS : []);
@@ -280,7 +281,8 @@ const KKAgent = (() => {
     const st = panel.querySelector('#agSt'); if (st) st.textContent = '모든 폴더에서 찾는 중…'; fig.classList.add('think');
     let decks = []; try { decks = typeof TSStore !== 'undefined' ? await TSStore.list() : []; } catch (e) { }
     const A = typeof TSAccess !== 'undefined' ? TSAccess : null; if (A && A.isGuest) decks = decks.filter(x => x.where === 'repo' && A.guestCan(x.folder));
-    const [B, PH] = await Promise.all([bodies(decks).catch(() => new Map()), photoItems()]);
+    const fileItems = async () => { if (typeof KKFiles === 'undefined' || (await KKFiles.state()) !== 'ok') return []; try { return (KKFiles.cached() || await KKFiles.readIndex()).items; } catch (e) { return []; } };
+    const [B, PH, FI] = await Promise.all([bodies(decks).catch(() => new Map()), photoItems(), fileItems()]);
     if (st) st.textContent = '무엇을 도와 드릴까요?';
     const pick = (list, f, max) => { const r = list.map(x => ({ x, ...score(ws, f(x)) })).filter(r => r.got); const top = r.reduce((m, y) => Math.max(m, y.got), 0); return r.filter(y => y.got === top || y.got >= 2).sort((a, b) => b.got - a.got || b.pts - a.pts).slice(0, max); };
     const D = pick(decks, x => [[x.title, 4, '제목'], [x.subtitle, 3, '부제'], [x.folder, 2, '폴더'], [x.audience, 2, '대상'], [B.get(x.id), 1, '본문']], 6);
@@ -288,12 +290,13 @@ const KKAgent = (() => {
     const S = pick(arr('kkang:schedule'), x => [[x.title, 3, '제목'], [x.place, 2, '장소'], [x.memo, 1, '메모']], 4);
     const P = pick(arr('kkang:perf'), x => [[x.title, 3, '제목'], [x.memo, 1, '메모']], 3);
     const F = pick(PH, x => [[x.name, 2, '이름'], [x.folder, 2, '폴더']], 4);
+    const G = pick(FI, x => [[x.name, 3, '이름'], [x.folder, 2, '폴더']], 6);
     /* 결과 중 가장 많이 맞은 것만 남김(예: '제주'+'맛집' 둘 다 맞은 것이 있으면 하나만 맞은 것은 뺌) */
-    const top = Math.max(0, ...[D, N, S, P, F].map(l => l.reduce((m, y) => Math.max(m, y.got), 0)));
+    const top = Math.max(0, ...[D, N, S, P, F, G].map(l => l.reduce((m, y) => Math.max(m, y.got), 0)));
     const keep = l => top >= 2 ? l.filter(y => y.got === top) : l;
-    const [d2, n2, s2, p2_, f2] = [D, N, S, P, F].map(keep), n = d2.length + n2.length + s2.length + p2_.length + f2.length;
+    const [d2, n2, s2, p2_, f2, g2] = [D, N, S, P, F, G].map(keep), n = d2.length + n2.length + s2.length + p2_.length + f2.length + g2.length;
     const label = ws.map(v => v[0]).join(' · ');
-    if (!n) return answer(`「${E(label)}」(으)로는 모든 폴더의 교안(본문 포함) · 메모 · 일정 · 실적 · 사진에서 찾지 못했어요.<br><small>다른 낱말로 말씀해 주시거나, 아래에서 골라 보세요.</small>`, [], chipsHome(), `${label}로는 찾지 못했어요.`);
+    if (!n) return answer(`「${E(label)}」(으)로는 모든 폴더의 교안(본문 포함) · 메모 · 일정 · 실적 · 사진 · 파일에서 찾지 못했어요.<br><small>다른 낱말로 말씀해 주시거나, 아래에서 골라 보세요.</small>`, [], chipsHome(), `${label}로는 찾지 못했어요.`);
     const acts = [];
     const part = (title, list, f) => list.length ? `<p class="ag-h">${title} ${list.length}</p><ul class="ag-ul">${list.map(f).join('')}</ul>` : '';
     const html = `「${E(label)}」(으)로 모든 폴더에서 <b>${n}건</b> 찾았어요.`
@@ -301,6 +304,7 @@ const KKAgent = (() => {
       + part('메모', n2, r => `<li>${E(r.x.title || '(제목 없음)')}</li>`)
       + part('일정', s2, r => `<li><time>${E((r.x.date || '').slice(5).replace('-', '.'))}</time> ${E(r.x.title)}</li>`)
       + part('개인 실적', p2_, r => `<li><time>${E((r.x.date || '').slice(5).replace('-', '.'))}</time> ${E(r.x.title)}</li>`)
+      + part('파일', g2, r => { const i = acts.push({ t: r.x.name, href: 'files.html#' + encodeURIComponent(r.x.folder || ''), deck: 1 }) - 1; return `<li><button class="ag-link" data-act="${i}">${E(r.x.name)}</button><small> · ${E((r.x.folder || '폴더 없음').split(' / ').join(' › '))} · 파일 보관함</small></li>`; })
       + part('사진', f2, r => `<li>${E(r.x.name || r.x.id)}<small> · ${E(r.x.folder || '사진첩')}</small></li>`);
     if (n2.length) acts.push({ t: '업무수첩 열기', href: 'notes.html' }); if (s2.length) acts.push({ t: '스케줄 열기', href: 'schedule.html' }); if (p2_.length) acts.push({ t: '개인 실적 열기', href: 'perf.html' }); if (f2.length) acts.push({ t: '사진첩 열기', href: 'photos.html' + (f2[0].x.folder ? '#' + encodeURIComponent(f2[0].x.folder) : '') });
     const first = d2[0] ? `가장 잘 맞는 건 ${d2[0].x.title} 이에요.` : '';

@@ -159,6 +159,32 @@
   const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
   const subTile = (k, name, list, extra) => `<button class="pp-t${list.length ? '' : ' empty'}" data-sub="${E(k)}"><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(name)}</b><small>${list.length ? `교안 ${list.length}개` : '비어 있음'}</small></span><ul>${list.slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || `<li class="none">${extra || '아직 자료가 없습니다'}</li>`}</ul></button>`;
+  /* ── 파일 보관함(비공개 저장소) — 폴더 화면마다 바로가기 칸 + 화면에 끌어다 놓으면 이 폴더에 올리기 ── */
+  const IC_FILE = '<svg viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6Z"/><path d="M14 3.5V8h4.5"/><rect x="9" y="12.5" width="6" height="5" rx="1"/><path d="M10.5 12.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg>';
+  const filesTile = (folder, inTools) => (inTools ? '' : head('바로가기')) + toolTile('files', IC_FILE, '파일 보관함', '한글 · PDF · 엑셀 — 비공개').replace('class="pp-t tool"', 'class="pp-t tool fl-tile" data-ff="' + E(folder) + '"');
+  async function filesCount(folder) {
+    if (typeof KKFiles === 'undefined') return; const el = document.querySelector('.fl-tile small'); if (!el) return;
+    const st = await KKFiles.state(); if (st === 'notoken') { el.textContent = 'GitHub 연결 후 사용 · 비공개'; return; } if (st !== 'ok') { el.textContent = '토큰에 비공개 저장소 추가 필요'; return; }
+    try { const ix = KKFiles.cached() || await KKFiles.readIndex(); const n = KKFiles.inFolder(ix, folder, true).length; if (el.isConnected) el.textContent = n ? `파일 ${n}개 · 비공개` : '비어 있음 · 끌어다 놓아 올리기'; } catch (e) { }
+  }
+  let dropTo = '', dropN = 0;
+  const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  const onSec = () => view === 'sec' && dropTo && box.isConnected;
+  addEventListener('dragenter', e => { if (!hasFiles(e) || !onSec()) return; e.preventDefault(); dropN++; box.classList.add('fl-drag'); box.dataset.dropTo = dropTo.split(' / ').join(' › '); });
+  addEventListener('dragover', e => { if (!hasFiles(e) || !onSec()) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dropN <= 0) { dropN = 0; box.classList.remove('fl-drag'); } });
+  addEventListener('drop', e => { if (!hasFiles(e) || !onSec()) return; e.preventDefault(); dropN = 0; box.classList.remove('fl-drag'); const fl = [...e.dataTransfer.files]; if (fl.length) dropUp(fl, dropTo); });
+  function note(html, keep) { let n = document.getElementById('flNote'); if (!n) { n = document.createElement('div'); n.id = 'flNote'; n.className = 'fl-note'; document.body.appendChild(n); } n.innerHTML = html; n.hidden = false; clearTimeout(note.t); if (!keep) note.t = setTimeout(() => { n.hidden = true; }, 6000); return n; }
+  async function dropUp(fl, folder) {
+    if (typeof KKFiles === 'undefined') return; const go = `<a href="files.html#${encodeURIComponent(folder)}">파일 보관함 열기</a>`;
+    const st = await KKFiles.state(); if (st !== 'ok') { note(`${st === 'notoken' ? '이 기기에 GitHub 연결이 없어 올리지 못했습니다.' : '토큰이 비공개 저장소를 열 수 없어 올리지 못했습니다.'} ${go} 에서 안내를 확인해 주세요.`); return; }
+    const ok = fl.filter(f => f.size <= KKFiles.MAXB); if (ok.length < fl.length) note('50MB 가 넘는 파일은 뺐습니다', true);
+    if (!ok.length) return;
+    try { note(`「${E(folder.split(' / ').join(' › '))}」 에 ${ok.length}개 올리는 중…`, true); const a = await KKFiles.upload(ok, folder, m => note(`${E(m)}…`, true));
+      if (typeof KKLOG !== 'undefined') KKLOG.add('file', `파일 올리기 — ${a[0] ? a[0].name : ''}${a.length > 1 ? ` 외 ${a.length - 1}개` : ''}`, 'files.html#' + encodeURIComponent(folder));
+      note(`<b>${a.length}개를 올렸습니다</b> — ${E(a.map(x => x.name).slice(0, 2).join(', '))}${a.length > 2 ? ' …' : ''} · ${go}`); filesCount(folder); }
+    catch (er) { note(`올리지 못했습니다: ${E(er.message)} · ${go}`); }
+  }
   const toolTile = (id, ic, t, d) => `<button class="pp-t tool" data-tool="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(t)}</b><small>${E(d)}</small></span></button>`;
   const head = t => `<h2 class="pc-h">${t}</h2>`;
   const after = () => { $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done())); };
@@ -171,19 +197,23 @@
     if (sec.kind === 'dash') return showBoard(); if (sec.kind === 'photo') { location.href = 'photos.html'; return; } if (sec.kind === 'set') return showSettings();
     const subObj = sub ? (sec.subs || []).find(x => x.n === sub) || { n: sub } : null;
     const full = sub ? (sec.kind === 'edu' && !subObj.f && !(sec.subs || []).some(x => x.n === sub) ? sub : F.folderOf(sec, subObj)) : sec.n;
-    if (typeof KKLOG !== 'undefined') KKLOG.add('folder', '폴더 — ' + sec.n + (sub ? ' › ' + sub : ''), '#sec=' + encodeURIComponent(sec.n) + (sub ? '|' + encodeURIComponent(sub) : ''));
+    const secH = '#sec=' + encodeURIComponent(sec.n) + (sub ? '|' + encodeURIComponent(sub) : '');
+    if (typeof KKLOG !== 'undefined') KKLOG.add('folder', '폴더 — ' + sec.n + (sub ? ' › ' + sub : ''), secH);
+    /* 주소 끝에 지금 폴더를 적어 둔다 → 다른 화면에서 [이전] 을 누르면 이 폴더로 돌아온다 */
+    try { if (location.hash !== secH) history.replaceState(null, '', location.pathname + location.search + secH); } catch (e) { }
     setView('sec'); box.innerHTML = frame(E(sec.n), sub ? '› ' + E(sub) : '', sub ? sec.n : '첫 화면', true);
-    $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); $('ppAll').onclick = () => enter(full === sec.n && sec.kind === 'edu' ? tapF('') : tapF(full));
+    $('ppBack').onclick = () => (sub ? showSec(sec) : showDash()); dropTo = sub ? full : sec.n; $('ppAll').onclick = () => enter(full === sec.n && sec.kind === 'edu' ? tapF('') : tapF(full));
     (async () => {
       const all = await listAll(); let html = '';
       if (sub) {
         const list = all.filter(x => (x.folder || '') === full || F.under(x.folder, full) && x.folder !== full).sort(newest);
-        html = list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') || `<p class="pp-wait">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`;
+        html = filesTile(full) + (list.length ? head('교안') + list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : `<p class="pp-wait">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`);
       } else {
         /* 바로가기 */
         let tools = '';
         if (sec.kind === 'edu') tools = toolTile('ppt', IC.deck, '전체 교안', `교안 ${all.filter(x => F.sectionOf(x.folder) === EDU).length}개`) + toolTile('recent', IC.clock, '최근 연 교안', '최근에 연 순서') + ((A ? A.state : 'unset') !== 'guest' ? toolTile('new', IC.plus, '새 교안', '빈 교안 만들기') : '');
         if (sec.kind === 'me') { const sch = lsj('kkang:schedule', []), nt = lsj('kkang:notes', []), td = ymdS(new Date()); tools = toolTile('sch', IC.cal, '스케줄', `오늘 일정 ${Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0}건`) + toolTile('notes', IC.note, '업무수첩', `메모 ${Array.isArray(nt) ? nt.length : 0}개`) + toolTile('perf', IC.chart, '개인 실적', (a => `${new Date().getFullYear()}년 ${a.filter(x => (x.date || '').slice(0, 4) === String(new Date().getFullYear())).length}건`)((v => Array.isArray(v) ? v : [])(lsj('kkang:perf', [])))) + toolTile('assets', IC.won, '개인 자산', '예금 · 투자 · 부채 · 순자산'); }
+        tools += filesTile(sec.n, true);
         (sec.links || []).forEach((l, k) => { tools += `<a class="pp-t tool" href="${E(l.u)}" target="_blank" rel="noopener"><span class="pp-ic">${IC.law}</span><span class="pp-n"><b>${E(l.t)}</b><small>새 창으로 열기 ↗</small></span></a>`; });
         /* 세부 폴더 — 정해 둔 것 + 이 폴더 안에 새로 생긴 것 */
         const subs = (sec.subs || []).map(x => ({ k: x.n, name: x.n, list: all.filter(d => F.under(d.folder, F.folderOf(sec, x))) }));
@@ -193,9 +223,9 @@
         const direct = all.filter(d => (d.folder || '') === sec.n || (sec.kind === 'edu' && !d.folder)).sort(newest);
         html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + direct.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : '') + (sec.priv ? privNote : '');
       }
-      $('ppGrid').innerHTML = html; after();
+      $('ppGrid').innerHTML = html; after(); filesCount(sub ? full : sec.n);
       $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
-      const T = { ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, perf: () => { location.href = 'perf.html'; }, assets: () => { location.href = 'assets.html'; } };
+      const T = { files: () => { location.href = 'files.html#' + encodeURIComponent(sub ? full : sec.n); }, ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, perf: () => { location.href = 'perf.html'; }, assets: () => { location.href = 'assets.html'; } };
       $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = T[b.dataset.tool]; });
     })();
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
@@ -254,7 +284,7 @@
   }
   const showPpt = () => showSec(EDU);
   function showDash() {
-    view = 'dash'; ss('dash'); box.className = 'start is-dash'; box.innerHTML = DASH(); run();
+    view = 'dash'; ss('dash'); try { if (location.hash.indexOf('#sec=') === 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) { } box.className = 'start is-dash'; box.innerHTML = DASH(); run();
     $('stMain').onclick = showPpt; $('stFirst').onclick = showPick;
     if (typeof KKAgent !== 'undefined') KKAgent.mount([$('stAgent'), $('stAgent2')], { sec: (n, sub) => showSec(SECS.find(s => s.n === n), sub), settings: showSettings, board: showBoard, first: showPick, newDeck: () => enter(tap('#btNew')), list: () => enter(tapF('')), done });
     if (A && A.state === 'admin') { const o = $('stOut'); o.hidden = false; o.onclick = () => A.askLogout({}, () => { ss(null); location.reload(); }); }
@@ -307,6 +337,7 @@
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
     let all = []; try { all = await TSStore.list(); } catch (e) { }
     if (guest) all = all.filter(x => x.where === 'repo' && A.guestCan(x.folder));
+    if (!$('stGreet')) return; /* 그사이 폴더 화면으로 넘어갔으면 그리지 않는다 */
     $('stGreet').innerHTML = guest ? (all.length ? `안녕하세요. 게스트로 볼 수 있는 교안이 <b>${all.length}개</b> 있습니다.` : `안녕하세요. 게스트에게 공유된 교안이 아직 없습니다.<small>교안을 「게스트 공유」 폴더에 넣으면 여기에서 볼 수 있습니다.</small>`) : `안녕하세요. 교안 <b>${all.length}개</b>가 준비돼 있습니다.`;
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
@@ -318,6 +349,7 @@
     $('stNodes').innerHTML = nodes.map((n, i) => `<button class="st-node" style="--d:${i * .2}s" data-i="${i}"><span class="st-nic">${n.ic}</span><b>${E(n.t)}</b><small>${E(n.d)}</small></button>`).join('');
     orbit(nodes);
   }
-  const begin = () => (view === 'dash' && (!A || A.isAdmin) ? showDash() : showPick());
+  const begin = () => { if (!(view === 'dash' && (!A || A.isAdmin))) return showPick(); const h = location.hash; showDash();
+    if (h.indexOf('#sec=') === 0) { const [a, b] = h.slice(5).split('|').map(decodeURIComponent), sec = SECS.find(x => x.n === a); if (sec && !/^(photo)$/.test(sec.kind || '')) showSec(sec, b || undefined); } };
   if (A) A.ready.then(begin); else begin();
 })();

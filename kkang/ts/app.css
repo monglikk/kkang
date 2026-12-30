@@ -1162,3 +1162,7 @@ body.ag-on { overflow: hidden; }
 @keyframes emoEyes { 20%, 40% { transform: translateX(-5px); } 60%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .ag-fig[class*="emo-"] * , .ag-fig[class*="emo-"] svg { animation: none !important; } }
 .ag-snip { color: #CDBFB4 !important; font-style: italic; } .ag-say .ag-ul li { margin: 4px 0; }
+/* 폴더 화면에 파일을 끌어다 놓을 때 */
+.start.fl-drag::after { content: '「' attr(data-drop-to) '」 파일 보관함에 올립니다'; position: fixed; inset: 12px; z-index: 60; display: grid; place-items: center; padding: 20px; text-align: center; border: 3px dashed #FF8A3D; border-radius: 22px; background: rgba(20, 10, 5, .7); color: #FFD2AA; font-size: clamp(20px, 2.6vw, 34px); font-weight: 800; pointer-events: none; }
+.fl-note { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 65; max-width: min(640px, calc(100vw - 24px)); padding: 14px 20px; border-radius: 14px; background: #1F1410; border: 1px solid rgba(255, 150, 70, .5); color: #F2F4F8; font-size: 16px; line-height: 1.5; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
+.fl-note[hidden] { display: none; } .fl-note a { color: #FFB27A; font-weight: 700; }

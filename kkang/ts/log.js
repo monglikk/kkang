@@ -31,3 +31,13 @@ const KKLOG = (() => {
   }
   return { add, read, sessions, clear, deckPage, GAP };
 })();
+/* 화면 위쪽 [이전] 단추 — 바로 앞 화면으로(앞 화면이 없으면 첫 화면으로). [첫 화면] 단추는 집 모양으로 */
+(() => {
+  const home = document.querySelector('.my-top .my-back'); if (!home || document.querySelector('.my-prev')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'my-back my-prev'; b.title = '바로 앞 화면으로';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>이전</span>';
+  b.onclick = () => { if (history.length > 1) { const at = location.href; history.back(); setTimeout(() => { if (location.href === at) location.href = './'; }, 600); } else location.href = './'; };
+  home.parentNode.insertBefore(b, home);
+  const sv = home.querySelector('svg'); if (sv) sv.innerHTML = '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/>';
+})();
+
