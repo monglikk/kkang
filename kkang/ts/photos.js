@@ -1,15 +1,16 @@
 /* KKANG 사진첩 (photos.html)
-   · 사진은 GitHub 저장소의 kkang/photos/ 에 올린다 → 휴대폰에서 올리면 컴퓨터 등 다른 기기에서도 보고 내려받는다.
-   · 목록: kkang/photos/index.json  { folders: [...], items: [{ id, name, folder, file, thumb, w, h, size, added }] }
-   · 한 번 올리기 · 옮기기 · 지우기 = 커밋 하나 (Git Data API). 올리기에는 GitHub 연결(토큰)이 필요하고, 보기는 연결 없이도 된다.
+   · 사진은 **비공개 저장소**(kkang-private)의 photos/ 에 올린다 → 휴대폰에서 올리면 컴퓨터 등 다른 기기에서도 보고 내려받는다.
+     공개 앱 주소로는 열리지 않고, 열쇠(토큰)가 있는 기기에서만 보기 · 올리기 · 내려받기가 된다.
+   · 목록: photos/index.json  { folders: [...], items: [{ id, name, folder, file, thumb, w, h, size, added }] }
+   · 한 번 올리기 · 옮기기 · 지우기 = 커밋 하나 (Git Data API). 보기에도 열쇠가 필요하다. 한 번 본 사진은 기기 안(Cache Storage)에 두어 다음에 빨리 띄운다.
    · 기본은 긴 변 2560px 로 줄여 올린다(원본 크기 그대로도 고를 수 있음). 작은 그림(-t)을 따로 두어 목록을 빨리 띄운다.
-   · 관리자만 연다(게스트 모드에서는 잠김 안내). 불러오는 순서: folders.js → store.js → access.js → photos.js */
+   · 관리자만 연다(게스트 모드에서는 잠김 안내). 불러오는 순서: folders.js → store.js → access.js → files-core.js → photos.js */
 'use strict';
 (() => {
   const $ = id => document.getElementById(id), main = $('my');
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const p2 = n => String(n).padStart(2, '0');
-  const ROOT = 'kkang/', IX = 'photos/index.json', MAX = 2560, TH = 480;
+  const ROOT = '', IX = 'photos/index.json', MAX = 2560, TH = 480;
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC = {
     up: svg('<path d="M12 20V9m0 0-4 4m4-4 4 4M5 5h14"/>'), down: svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>'),
@@ -25,7 +26,7 @@
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-x]')) close(); });
 
   /* ── GitHub ── */
-  const cfg = () => TSStore.repo();
+  const cfg = () => KKFiles.cfg(); /* 비공개 저장소 kkang-private */
   const enc = p => p.split('/').map(encodeURIComponent).join('/');
   async function gh(path, opt, raw) {
     const c = cfg(); if (!c.token) throw Object.assign(new Error('GitHub 연결이 필요합니다'), { code: 'notoken' });
@@ -43,7 +44,7 @@
       let t = f.content ? utf8(f.content) : ''; if (!t) { const b = await gh(`/git/blobs/${f.sha}`); t = b ? utf8(b.content) : ''; }
       return fresh(JSON.parse(t || '{}'));
     }
-    const r = await fetch(IX + '?t=' + Date.now(), { cache: 'no-store' }); if (r.status === 404) return fresh(); if (!r.ok) throw new Error('사진 목록을 불러오지 못했습니다'); return fresh(await r.json());
+    return fresh();
   }
   /* 파일 올리기 · 지우기 + 목록 고치기를 커밋 하나로. 그사이 다른 기기가 먼저 올렸으면 새 목록에 다시 적용해 재시도 */
   async function commit(files, mut, message, step) {
@@ -63,18 +64,24 @@
   const local = new Map(); // 방금 올린 사진 (배포 전에도 바로 보이게)
   async function blobOf(path) {
     if (local.has(path)) return local.get(path).blob;
-    try { const r = await fetch(path, { cache: 'force-cache' }); if (r.ok) return await r.blob(); } catch (e) { }
-    if (cfg().token) { const b = await gh(`/contents/${enc(ROOT + path)}?ref=${encodeURIComponent(cfg().branch)}`, null, true); if (b) return b; }
+    const key = 'https://kkang-private.local/' + encodeURI(path); let cs = null;
+    try { cs = await caches.open('kkang-photos'); const hit = await cs.match(key); if (hit) return await hit.blob(); } catch (e) { }
+    if (cfg().token) { const b = await gh(`/contents/${enc(ROOT + path)}?ref=${encodeURIComponent(cfg().branch)}`, null, true); if (b) { try { if (cs) await cs.put(key, new Response(b)); } catch (e) { } return b; } }
     throw new Error('사진을 불러오지 못했습니다');
   }
+  /* 그림 띄우기: 비공개 저장소에서 열쇠로 받아 온다(한 번에 4장씩) */
+  const q = []; let qn = 0;
+  const pump = () => { while (qn < 4 && q.length) { const [im, p] = q.shift(); qn++; blobOf(p).then(b => { im.src = URL.createObjectURL(b); }).catch(() => { const t = im.closest('.ph-t, .ph-f'); if (t) t.classList.add('wait'); }).finally(() => { qn--; pump(); }); } };
   function imgFill(root) {
     (root || document).querySelectorAll('img[data-p]').forEach(im => {
       const p = im.dataset.p; im.removeAttribute('data-p');
       if (local.has(p)) { im.src = local.get(p).url; return; }
-      im.onerror = () => { im.onerror = null; if (!cfg().token) { im.closest('.ph-t, .ph-f') && im.closest('.ph-t, .ph-f').classList.add('wait'); return; } blobOf(p).then(b => { im.src = URL.createObjectURL(b); }).catch(() => im.closest('.ph-t, .ph-f') && im.closest('.ph-t, .ph-f').classList.add('wait')); };
-      im.src = p;
+      if (!cfg().token) { const t = im.closest('.ph-t, .ph-f'); if (t) t.classList.add('wait'); return; }
+      q.push([im, p]);
     });
+    pump();
   }
+
 
   /* ── 상태 ── */
   let ix = fresh(), cur = '', sel = null, busy = false;
@@ -97,14 +104,15 @@
     if (!f) {
       const fs = folders();
       h += `<h2 class="ph-h">폴더</h2><div class="ph-fs">${fs.map(n => { const a = inF(n); return `<button class="ph-f" data-f="${E(n)}"><span class="ph-cv">${a[0] ? `<img data-p="${E(a[0].thumb)}" alt="">` : IC.folder}</span><b>${E(n)}</b><small>${a.length ? `사진 ${a.length}장` : '비어 있음'}</small></button>`; }).join('')}<button class="ph-f new" id="phNewF"><span class="ph-cv">${IC.plus}</span><b>새 폴더</b><small>이름을 정해 만들기</small></button></div>`;
-      if (list.length) h += `<h2 class="ph-h">폴더 없는 사진</h2>`;
+      if (list.length) h += `<div class="ph-hrow"><h2 class="ph-h">폴더 없는 사진 ${list.length}장</h2><button class="my-btn sm pri" id="phMvAll">${IC.move}<span>모두 폴더로 옮기기</span></button></div>`;
     }
     h += list.length ? `<div class="ph-grid${sel ? ' sel' : ''}">${list.map(x => `<button class="ph-t${sel && sel.has(x.id) ? ' on' : ''}" data-id="${E(x.id)}" title="${E(x.name)}"><img data-p="${E(x.thumb)}" alt="${E(x.name)}" loading="lazy"><i class="ph-ck">${IC.check}</i></button>`).join('')}</div>`
       : f ? `<div class="my-empty ph-empty">${IC.photo}<p>이 폴더에 아직 사진이 없습니다.<br>위의 <b>[사진 올리기]</b> 를 눌러 휴대폰 사진을 올리면, 다른 기기에서도 여기서 보고 내려받을 수 있습니다.</p></div>` : '';
-    h += `<p class="my-priv">사진은 이 앱의 GitHub 저장소(공개)에 저장됩니다. 주소를 알면 누구나 볼 수 있으니 얼굴 · 개인정보 · 비공개 자료가 담긴 사진은 올리지 마세요.</p>`;
+    h += `<p class="my-priv">${IC.lock}<span>사진은 비공개 저장소 <b>${E(cfg().owner)}/${E(cfg().repo)}</b> 에 저장됩니다. 공개 앱 주소로는 열리지 않고, 열쇠(토큰)가 있는 기기에서만 보고 내려받을 수 있습니다.</span></p>`
     main.innerHTML = h; imgFill(main);
     main.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => go(b.dataset.f); });
     if ($('phNewF')) $('phNewF').onclick = newFolder;
+    if ($('phMvAll')) $('phMvAll').onclick = () => moveTo(inF(''));
     main.querySelectorAll('.ph-t').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (sel) { sel.has(id) ? sel.delete(id) : sel.add(id); b.classList.toggle('on'); tools(); } else view(list, list.findIndex(x => x.id === id)); }; });
   }
   function tools() {
@@ -125,7 +133,7 @@
   function needToken() {
     const s = sheet(`<h3>GitHub 연결(열쇠)이 필요합니다</h3><p>사진을 올리려면 이 기기에 열쇠(토큰)가 있어야 합니다. 보기 · 내려받기는 연결 없이도 됩니다. 아래 순서대로 하면 여기서 바로 연결됩니다.</p>${TSStore.tokenHelp()}<label class="my-f"><span>토큰 붙여 넣기</span><input type="text" id="phTk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label><div class="my-row end"><button class="my-btn" data-x>닫기</button><button class="my-btn pri" id="phTkOk">연결</button></div>`);
     TSStore.bindTokenHelp(s);
-    s.querySelector('#phTkOk').onclick = () => { const v = s.querySelector('#phTk').value.trim(); if (!v) return s.querySelector('#phTk').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); close(); toast('연결했습니다 — 이제 [사진 올리기] 를 누르세요'); tools(); };
+    s.querySelector('#phTkOk').onclick = () => { const v = s.querySelector('#phTk').value.trim(); if (!v) return s.querySelector('#phTk').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); close(); KKFiles.state(true).then(st => { if (st === 'ok') { toast('연결했습니다 — 이제 [사진 올리기] 를 누르세요'); tools(); } else lockView(st); }); };
   }
 
   function newFolder() {
@@ -134,13 +142,13 @@
       if (!cfg().token) { close(); return needToken(); } close(); await run(() => commit([], x => { if (!x.folders.includes(n)) x.folders.push(n); }, `KKANG 사진첩: 폴더 만들기 — ${n}`), '폴더를 만들었습니다'); go(n); };
     s.querySelector('#nfOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
   }
-  async function run(job, done) { if (busy) return toast('앞의 일을 하는 중입니다 — 잠시만요'); busy = true; document.body.classList.add('ph-busy'); try { ix = await job(); remember(); if (done) toast(done); } catch (e) { toast(e.code === 'notoken' ? 'GitHub 연결이 필요합니다' : e.message, true); } finally { busy = false; document.body.classList.remove('ph-busy'); } }
+  async function run(job, done) { if (busy) return toast('앞의 일을 하는 중입니다 — 잠시만요'); busy = true; document.body.classList.add('ph-busy'); try { ix = await job(); remember(); if (done) toast(done); } catch (e) { /* 실패는 눌러서 닫을 때까지 남겨 둔다 */ toast((e.code === 'notoken' ? 'GitHub 연결이 필요합니다' : e.message) + ' — 이 글을 누르면 닫힙니다', true, true); const t = $('myToast'); if (t) t.onclick = () => t.classList.remove('on'); if (e.status === 403 || e.status === 404) KKFiles.state(true).then(st => { if (st !== 'ok') lockView(st); }); } finally { busy = false; document.body.classList.remove('ph-busy'); } }
 
   /* ── 올리기 ── */
   function askUpload(fl) {
     if (!cfg().token) return needToken();
     const where = cur ? `「${E(cur)}」 폴더` : '사진첩(폴더 없음)', total = fl.reduce((a, f) => a + f.size, 0);
-    const s = sheet(`<h3>사진 ${fl.length}장 올리기</h3><p>${where}에 올립니다. (${kb(total)})</p><label class="ph-opt"><input type="checkbox" id="upOrig"> 원본 크기 그대로 올리기 <small>기본은 긴 변 ${MAX}px 로 줄여 올립니다 — 화면 · 인쇄에 충분하고 빨리 올라갑니다</small></label><p class="my-priv">공개 저장소에 저장됩니다. 주소를 알면 누구나 볼 수 있습니다 — 얼굴 · 개인정보가 담긴 사진은 올리지 마세요.</p><div class="my-row end"><button class="my-btn" data-x>취소</button><button class="my-btn pri" id="upOk">${IC.up}<span>올리기</span></button></div>`);
+    const s = sheet(`<h3>사진 ${fl.length}장 올리기</h3><p>${where}에 올립니다. (${kb(total)})</p><label class="ph-opt"><input type="checkbox" id="upOrig"> 원본 크기 그대로 올리기 <small>기본은 긴 변 ${MAX}px 로 줄여 올립니다 — 화면 · 인쇄에 충분하고 빨리 올라갑니다</small></label><p class="my-priv">${IC.lock}<span>비공개 저장소에 저장됩니다. 그래도 주민등록번호 등 민감한 개인정보가 찍힌 사진은 되도록 올리지 마세요.</span></p><div class="my-row end"><button class="my-btn" data-x>취소</button><button class="my-btn pri" id="upOk">${IC.up}<span>올리기</span></button></div>`);
     s.querySelector('#upOk').onclick = () => { const orig = s.querySelector('#upOrig').checked; close(); upload(fl, orig); };
   }
   async function decode(file) {
@@ -216,12 +224,24 @@
   pv.addEventListener('touchend', e => { if (tx0 == null) return; const d = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(d) < 50) return; if (d < 0 && vi < vl.length - 1) { vi++; paintView(); } else if (d > 0 && vi > 0) { vi--; paintView(); } });
   pv.addEventListener('click', e => { if (e.target === pv || e.target.classList.contains('ph-vi')) closeView(); });
 
+  /* 열쇠가 없거나 비공개 저장소를 못 열면: 그 자리에서 열쇠를 만들고 붙여 넣는 안내 */
+  function lockView(st) {
+    $('myTools').innerHTML = '';
+    main.innerHTML = `<div class="fl-warn">${IC.lock}<div><b>${st === 'notoken' ? '이 기기에 GitHub 연결(열쇠)이 없습니다' : st === 'offline' ? '인터넷에 연결되어 있지 않습니다' : st === 'badtoken' ? '열쇠(토큰)가 만료되었거나 틀렸습니다' : '지금 열쇠로는 비공개 저장소(' + E(cfg().repo) + ')를 열 수 없습니다'}</b>
+      <p>사진첩은 비공개라서 열쇠(토큰)를 넣은 기기에서만 보고 올릴 수 있습니다. 아래 순서대로 하면 이 화면에서 바로 연결됩니다.</p>${st === 'offline' ? '' : `${TSStore.tokenHelp()}<label class="my-f"><span>토큰 붙여 넣기</span><input type="text" id="phTk2" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label><div class="my-row end">${st === 'notoken' ? '' : '<button class="my-btn" id="phRe">다시 확인</button>'}<button class="my-btn pri" id="phTkOk2">연결</button></div>`}</div></div>`;
+    TSStore.bindTokenHelp(main);
+    const go = async () => { main.innerHTML = '<p class="my-empty">확인하는 중…</p>'; const s2 = await KKFiles.state(true); if (s2 !== 'ok') return lockView(s2); try { ix = await readIndex(); } catch (e) { toast(e.message, true, true); } toast('연결했습니다'); draw(); };
+    if ($('phRe')) $('phRe').onclick = go;
+    if ($('phTkOk2')) $('phTkOk2').onclick = () => { const v = $('phTk2').value.trim(); if (!v) return $('phTk2').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); go(); };
+  }
   /* ── 시작 ── */
   const A = typeof TSAccess !== 'undefined' ? TSAccess : null;
   (A ? A.ready.catch(() => { }) : Promise.resolve()).then(async () => {
     if (A && A.isSet && A.isGuest) { main.innerHTML = `<div class="my-locked">${IC.lock}<h2>관리자만 볼 수 있습니다</h2><p>사진첩은 게스트 모드에서는 열리지 않습니다.</p><a class="my-btn pri" href="./">처음 화면으로</a></div>`; return; }
-    cur = decodeURIComponent(location.hash.slice(1)); main.innerHTML = '<p class="my-empty">사진을 불러오는 중…</p>';
-    try { ix = await readIndex(); } catch (e) { toast(e.message, true); }
+    cur = decodeURIComponent(location.hash.slice(1)); main.innerHTML = '<p class="my-empty">비공개 저장소에서 사진을 불러오는 중…</p>';
+    const st = await KKFiles.state();
+    if (st !== 'ok') { lockView(st); return; }
+    try { ix = await readIndex(); } catch (e) { toast(e.message, true, true); }
     LOG('photo', '사진첩 ' + (cur ? '— ' + cur : '열기'), 'photos.html' + (cur ? '#' + encodeURIComponent(cur) : '')); draw();
   });
 })();

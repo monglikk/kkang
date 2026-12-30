@@ -81,6 +81,8 @@ const KKFiles = (() => {
     return commit([], ix => { const out = [], taken = []; ix.items.forEach(x => { if (!ids.has(x.id) || !shas[x.id]) return; const np = uniquePath(ix, dir, x.name, taken); taken.push(np); out.push({ path: x.path, del: 1 }, { path: np, sha: shas[x.id] }); x.path = np; x.folder = folder || ''; x.name = np.split('/').pop(); });
       if (folder && !ix.folders.includes(folder)) ix.folders.push(folder); return out; }, `KKANG 파일 보관함: ${items.length}개 옮기기 → ${folder || '폴더 없음'}`);
   }
+  /* 비공개 저장소의 JSON 파일 하나 읽기 (사진첩 목록 등) — 없거나 못 읽으면 null */
+  async function readJson(path) { try { const f = await gh(`/contents/${enc(path)}?ref=${encodeURIComponent(cfg().branch)}&t=${Date.now()}`); if (!f) return null; let t = f.content ? utf8(f.content) : ''; if (!t) { const b = await gh(`/git/blobs/${f.sha}`); t = b ? utf8(b.content) : ''; } return JSON.parse(t || 'null'); } catch (e) { return null; } }
   async function blob(x) { const b = await gh(`/contents/${enc(x.path)}?ref=${encodeURIComponent(cfg().branch)}`, null, true); if (!b) throw err('파일을 찾지 못했습니다'); return b; }
   async function download(x) {
     const b = await blob(x), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3);
@@ -89,5 +91,5 @@ const KKFiles = (() => {
   const inFolder = (ix, folder, deep) => (ix ? ix.items : []).filter(x => deep ? under(x.folder || '', folder) : (x.folder || '') === (folder || ''));
   const kind = ext => /^(hwp|hwpx|hwt)$/.test(ext) ? ['한글', 'hwp'] : ext === 'pdf' ? ['PDF', 'pdf'] : /^(xls|xlsx|csv|cell)$/.test(ext) ? ['엑셀', 'xls'] : /^(doc|docx|odt|rtf)$/.test(ext) ? ['워드', 'doc'] : /^(ppt|pptx|show|key)$/.test(ext) ? ['PPT', 'ppt'] : /^(jpe?g|png|gif|webp|heic|bmp)$/.test(ext) ? ['그림', 'img'] : /^(zip|7z|egg|alz|rar)$/.test(ext) ? ['압축', 'zip'] : /^(txt|md)$/.test(ext) ? ['글', 'txt'] : [ext ? ext.toUpperCase() : '파일', 'etf'];
   const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round((n || 0) / 1024)) + 'KB';
-  return { cfg, state, readIndex, cached, upload, remove, move, download, blob, inFolder, under, kind, size, MAXB, SEP };
+  return { cfg, state, readJson, readIndex, cached, upload, remove, move, download, blob, inFolder, under, kind, size, MAXB, SEP };
 })();

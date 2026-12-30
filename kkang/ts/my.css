@@ -137,3 +137,4 @@ body.fl-dragging::after { content: '여기에 놓으면 올라갑니다'; positi
 .my-top .my-prev { cursor: pointer; background: none; font: inherit; font-weight: 700; font-size: 14px; color: var(--tx); }
 .my-top .my-back + .my-back { margin-left: -4px; } .my-top .my-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 560px) { .my-top .my-back:not(.my-prev) span { display: none; } .my-top .my-back:not(.my-prev) { padding: 0 10px; } }
+.ph-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; } .ph-hrow .ph-h { margin: 0; } .ph-hrow + .ph-grid { margin-top: 12px; } .ph-hrow .my-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }

@@ -266,7 +266,7 @@ const KKAgent = (() => {
     await Promise.all(list.filter(x => !m.has(x.id)).map(async x => { try { const d = await TSStore.load(x.id); m.set(x.id, d && !d.locked ? flat(d.slides || [], []).join(' \n ').replace(/<[^>]+>/g, ' ') : ''); } catch (e) { m.set(x.id, ''); } }));
     BODY = m; bodyAt = Date.now(); return m;
   }
-  async function photoItems() { try { const r = await fetch('photos/index.json', { cache: 'no-store' }); if (r.ok) return (await r.json()).items || []; } catch (e) { } return []; }
+  async function photoItems() { if (typeof KKFiles === 'undefined' || (await KKFiles.state()) !== 'ok') return []; const j = await KKFiles.readJson('photos/index.json'); return (j && j.items) || []; }
   /* 낱말별로 맞는지 — 몇 개 맞았는지 · 어디서 맞았는지 */
   function score(ws, fields) {
     let got = 0, pts = 0, where = '', snip = '';

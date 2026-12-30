@@ -303,7 +303,7 @@
       CX = 50; CY = (top + rh / 2) / H * 100; RX = 46.5 * rw / W; RY = rh * 113 / 300 / H * 100 * 1.22; /* 단추는 점선보다 조금 바깥 타원 */ if (mainB) mainB.style.top = CY + '%'; };
     geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = 0, hover = false;
+    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = 0, hover = false, ptrAt = 0;
     const place = () => els.forEach((el, i) => {
       const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
       el.style.left = (CX + RX * Math.cos(th)) + '%'; el.style.top = (CY + RY * sn) + '%';
@@ -313,14 +313,14 @@
     const loop = () => { const d = target - ang; if (Math.abs(d) < 0.002) { ang = target; place(); raf = 0; return; } ang += d * (calm ? 1 : 0.14); place(); raf = requestAnimationFrame(loop); };
     const go = v => { target = v; if (!raf) raf = requestAnimationFrame(loop); };
     place();
-    const down = e => { if (e.button > 0) return; drag = { x: e.clientX, y: e.clientY, a: ang, w: stage.clientWidth * RX / 100, id: e.pointerId, on: false }; moved = false; };
+    const down = e => { if (e.button > 0) return; ptrAt = Date.now(); drag = { x: e.clientX, y: e.clientY, a: ang, w: stage.clientWidth * RX / 100, id: e.pointerId, on: false }; moved = false; };
     const move = e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) { } stage.classList.add('dragging'); }
+      if (!drag.on) { const th = e.pointerType === 'mouse' ? 8 : 16; /* 손가락은 조금 흔들려도 누름으로 */ if (Math.abs(dx) < th || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; moved = true; try { stage.setPointerCapture(e.pointerId); } catch (er) { } stage.classList.add('dragging'); }
       e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; } ang = drag.a + dx / drag.w / STEP; target = ang; place(); };
     const up = e => { if (!drag || e.pointerId !== drag.id) return; const was = drag.on, d = ang - drag.a; drag = null; stage.classList.remove('dragging'); if (was) { last = Date.now(); go(Math.abs(d) >= 0.15 && Math.abs(d) < 0.5 ? (d > 0 ? Math.ceil(ang) : Math.floor(ang)) : Math.round(ang)); } }; /* 조금만 밀어도 한 칸 넘어간다 */
     stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
     const clickGuard = e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }; stage.addEventListener('click', clickGuard, true);
-    els.forEach((el, i) => { el.onclick = () => nodes[i].go(); el.addEventListener('focus', () => { const want = i - (Math.abs(((i - Math.round(ang)) % N + N) % N) <= N / 2 ? 0 : 0); const k = Math.round(ang); let d = ((i - k) % N + N) % N; if (d > N / 2) d -= N; if (d !== 0 && d !== -1) { last = Date.now(); go(k + d); } }); });
+    els.forEach((el, i) => { el.onclick = () => nodes[i].go(); el.addEventListener('focus', () => { if (Date.now() - ptrAt < 800) return; /* 손가락 · 마우스로 누를 때는 돌리지 않는다(키보드 Tab 이동 때만) */ const want = i - (Math.abs(((i - Math.round(ang)) % N + N) % N) <= N / 2 ? 0 : 0); const k = Math.round(ang); let d = ((i - k) % N + N) % N; if (d > N / 2) d -= N; if (d !== 0 && d !== -1) { last = Date.now(); go(k + d); } }); });
     const key = e => { if (!box.isConnected || !document.getElementById('stNodes')) return; if (e.key === 'ArrowLeft') { last = Date.now(); go(Math.round(target) - 1); } else if (e.key === 'ArrowRight') { last = Date.now(); go(Math.round(target) + 1); } };
     document.addEventListener('keydown', key);
     /* 마우스 휠 · 노트북 터치패드로도 돌린다: 한 번 굴리면 한 칸 */
