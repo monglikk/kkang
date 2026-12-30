@@ -234,10 +234,10 @@
     const c = TSStore.repo();
     const sh = modal(`<h3>GitHub 연결</h3><p class="muted">편집한 교안은 GitHub 저장소 <b>${E(c.owner)}/${E(c.repo)}</b> 에 저장됩니다. ${c.token ? '이 기기는 <b>연결되어 있습니다</b>.' : '이 기기는 아직 연결되지 않았습니다.'}</p>
       <label class="f"><span>토큰 ${c.token ? '<small>바꿀 때만 입력</small>' : ''}</span><input id="tk" type="text" class="tk-mask" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label>
-      <p class="muted small">만드는 곳: github.com/settings/personal-access-tokens/new → 저장소 ${E(c.repo)} 선택 → Contents: Read and write. 토큰은 이 기기에만 보관됩니다.</p>
+      <p class="muted small">토큰은 이 기기에만 보관됩니다.</p>${c.token ? `<details class="tk-more"><summary>새 열쇠 만들기 (비공개 저장소 kkang-private 추가 등)</summary>${TSStore.tokenHelp()}</details>` : TSStore.tokenHelp()}
       <div class="row end">${c.token ? '<button class="btn ghost danger" id="mOut">연결 해제</button>' : ''}<button class="btn ghost" id="mClose">닫기</button><button class="btn pri" id="mOk">연결</button></div>`);
-    sh.querySelector('#mClose').onclick = close;
-    sh.querySelector('#mOk').onclick = () => { const v = sh.querySelector('#tk').value.trim(); if (v) TSStore.setToken(v); close(); mark(); };
+    sh.querySelector('#mClose').onclick = close; TSStore.bindTokenHelp(sh);
+    sh.querySelector('#mOk').onclick = () => { const v = sh.querySelector('#tk').value.trim(); if (v && !/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; if (v) TSStore.setToken(v); close(); mark(); if (v && typeof KKFiles !== 'undefined') KKFiles.state(true); };
     const o = sh.querySelector('#mOut'); if (o) o.onclick = () => { TSStore.setToken(''); close(); mark(); };
   };
   const mark = () => { const on = !!TSStore.repo().token; $('btGh').innerHTML = on ? '<span>저장소 </span>연결됨' : 'GitHub<span> 연결</span>'; $('btGh').classList.toggle('ok', on); };

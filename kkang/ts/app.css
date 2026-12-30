@@ -1166,3 +1166,13 @@ body.ag-on { overflow: hidden; }
 .start.fl-drag::after { content: '「' attr(data-drop-to) '」 파일 보관함에 올립니다'; position: fixed; inset: 12px; z-index: 60; display: grid; place-items: center; padding: 20px; text-align: center; border: 3px dashed #FF8A3D; border-radius: 22px; background: rgba(20, 10, 5, .7); color: #FFD2AA; font-size: clamp(20px, 2.6vw, 34px); font-weight: 800; pointer-events: none; }
 .fl-note { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 65; max-width: min(640px, calc(100vw - 24px)); padding: 14px 20px; border-radius: 14px; background: #1F1410; border: 1px solid rgba(255, 150, 70, .5); color: #F2F4F8; font-size: 16px; line-height: 1.5; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
 .fl-note[hidden] { display: none; } .fl-note a { color: #FFB27A; font-weight: 700; }
+/* 열쇠(토큰) 만들기 안내 */
+.tk-help { margin: 12px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 150, 70, .35); background: rgba(255, 140, 60, .06); font-size: 15px; line-height: 1.6; text-align: left; }
+.tk-h { margin: 0 0 10px; font-weight: 800; font-size: 16px; color: #FFC79A; }
+.tk-go { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .tk-go .btn { height: 44px; font-size: 15.5px; } .tk-go a.btn { text-decoration: none; }
+.tk-ol { margin: 6px 0; padding-left: 22px; } .tk-ol li { margin: 6px 0; } .tk-ol b { color: #FFE0C4; }
+.tk-note { margin: 8px 0 0; font-size: 13.5px; color: #B8AFA8; }
+.tk-more { margin: 10px 0; } .tk-more summary { cursor: pointer; color: #FFB27A; font-weight: 700; font-size: 14.5px; }
+.fl-tk { margin-top: 10px; } .fl-tk .my-f input { font-size: 16px; } .fl-or { margin: 10px 0 0; color: #B8AFA8; }
+body.my .tk-go .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; color: var(--tx); background: none; cursor: pointer; }
+body.my .tk-go .btn.pri { background: var(--or); border-color: var(--or); color: #1A0B02; }

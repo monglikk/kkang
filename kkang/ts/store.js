@@ -135,5 +135,33 @@ const TSStore = (() => {
   const filePut = (name, text, message) => put(ROOT + name, b64(text), message);
   /* 보기 전용(게스트)에서는 저장소에 쓰지 않는다 (화면에서 단추를 감추는 것과 따로, 한 번 더 막는다) */
   const guard = () => { if (typeof TSAccess !== 'undefined' && TSAccess.isGuest) throw err('보기 전용(게스트)이라 저장할 수 없습니다 — 관리자로 들어가 주세요', { code: 'guest' }); };
-  return { indexPatch, recrypt, filePut, fileId, list, load, open, repoDeck, draftGet, draftPut, draftDel, keepPut, keepList, keepDel, save, remote, history, version, repo, setToken, media, meta, same, diff, pending };
+  /* ── GitHub 열쇠(토큰) 만들기 안내 — 미리 채운 주소로 GitHub 만들기 화면을 연다(이름 · 설명 · 기간 · '내용 읽기와 쓰기' 권한).
+     저장소 고르기는 GitHub 가 미리 채우기를 지원하지 않아 직접 고른다. 크롬 한글 번역 화면 기준 낱말 + (영어) */
+  function tokenUrl() {
+    const c = repo(), d = new Date(), mob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    const name = `KKANG ${mob ? '휴대폰' : '컴퓨터'} ${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    const q = new URLSearchParams({ name, description: 'KKANG 앱 — 교안 · 사진 · 파일 저장용 (kkang, kkang-private)', expires_in: '366', contents: 'write' });
+    if (c.owner) q.set('target_name', c.owner);
+    return 'https://github.com/settings/personal-access-tokens/new?' + q.toString();
+  }
+  function tokenHelp() {
+    const c = repo(), E = s => String(s || '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    return `<div class="tk-help"><p class="tk-h">열쇠(토큰) 만드는 법 — 처음 한 번, 기기마다</p>
+      <div class="tk-go"><a class="btn pri" id="tkOpen" href="${E(tokenUrl())}" target="_blank" rel="noopener">① 열쇠 만들기 화면 열기</a><button type="button" class="btn ghost" id="tkCopy">주소 복사</button></div>
+      <ol class="tk-ol">
+        <li><b>크롬(인터넷)</b> 으로 열립니다. GitHub 앱이 열리면 앱은 닫고, [주소 복사] 를 눌러 <b>크롬 주소창에 붙여 넣으세요</b>. (GitHub 앱에서는 열쇠를 만들 수 없습니다) 로그인 화면이 나오면 로그인합니다.</li>
+        <li>이름 · 설명 · 기간(366일) · 권한은 <b>미리 채워져</b> 있습니다. 위에서부터 그대로 내려갑니다.</li>
+        <li><b>저장소 액세스</b>(Repository access) 에서 <b>저장소만 선택</b>(Only select repositories) 을 누릅니다.</li>
+        <li>바로 아래 <b>저장소 선택</b>(Select repositories) 을 누르고 <b>${E(c.repo || 'kkang')}</b> 와 <b>kkang-private</b> 를 <b>둘 다</b> 눌러 고릅니다.</li>
+        <li><b>권한</b>(Permissions) 에 <b>콘텐츠</b>(Contents) · <b>읽기 및 쓰기</b>(Read and write) 가 있는지 봅니다. (없으면 [권한 추가] 에서 콘텐츠를 고르고 읽기 및 쓰기로)</li>
+        <li>맨 아래 초록 단추 <b>토큰 생성</b>(Generate token) → 확인 창에서 다시 <b>토큰 생성</b>.</li>
+        <li><b>github_pat_</b> 로 시작하는 긴 글자 옆의 <b>복사</b> 단추를 누릅니다. (이 글자는 이때 한 번만 보입니다)</li>
+        <li>이 앱으로 돌아와 아래 <b>토큰</b> 칸에 붙여 넣고 <b>[연결]</b> 을 누릅니다.</li></ol>
+      <p class="tk-note">열쇠는 카톡 · 문자로 보내지 마세요. 기기마다 그 기기에서 만들어 넣는 것이 안전합니다.</p></div>`;
+  }
+  function bindTokenHelp(root) {
+    const b = root && root.querySelector('#tkCopy'); if (!b) return;
+    b.onclick = async () => { const u = tokenUrl(); try { await navigator.clipboard.writeText(u); b.textContent = '복사됨 ✓'; } catch (e) { prompt('아래 주소를 길게 눌러 복사하세요', u); } };
+  }
+  return { tokenUrl, tokenHelp, bindTokenHelp, indexPatch, recrypt, filePut, fileId, list, load, open, repoDeck, draftGet, draftPut, draftDel, keepPut, keepList, keepDel, save, remote, history, version, repo, setToken, media, meta, same, diff, pending };
 })();

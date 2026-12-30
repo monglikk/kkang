@@ -123,9 +123,11 @@
   $('phBack').addEventListener('click', e => { if (cur) { e.preventDefault(); go(''); } else { try { sessionStorage.setItem('kkang:started', 'dash'); } catch (x) { } } });
 
   function needToken() {
-    sheet(`<h3>GitHub 연결이 필요합니다</h3><p>사진을 올리려면 이 기기에 GitHub 연결(토큰)이 있어야 합니다. 보기 · 내려받기는 연결 없이도 됩니다.</p><ol class="ph-ol"><li>[첫 화면] 을 누릅니다.</li><li>원판에서 <b>설정</b> → <b>GitHub 연결</b> 을 누릅니다.</li><li>토큰을 넣고 저장한 뒤 다시 사진첩으로 옵니다.</li></ol><div class="my-row end"><button class="my-btn" data-x>닫기</button><a class="my-btn pri" href="./" id="phToHome">첫 화면으로</a></div>`);
-    $('phToHome').onclick = () => { try { sessionStorage.setItem('kkang:started', 'dash'); } catch (x) { } };
+    const s = sheet(`<h3>GitHub 연결(열쇠)이 필요합니다</h3><p>사진을 올리려면 이 기기에 열쇠(토큰)가 있어야 합니다. 보기 · 내려받기는 연결 없이도 됩니다. 아래 순서대로 하면 여기서 바로 연결됩니다.</p>${TSStore.tokenHelp()}<label class="my-f"><span>토큰 붙여 넣기</span><input type="text" id="phTk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label><div class="my-row end"><button class="my-btn" data-x>닫기</button><button class="my-btn pri" id="phTkOk">연결</button></div>`);
+    TSStore.bindTokenHelp(s);
+    s.querySelector('#phTkOk').onclick = () => { const v = s.querySelector('#phTk').value.trim(); if (!v) return s.querySelector('#phTk').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); close(); toast('연결했습니다 — 이제 [사진 올리기] 를 누르세요'); tools(); };
   }
+
   function newFolder() {
     const s = sheet(`<h3>새 폴더</h3><label class="my-f"><span>폴더 이름</span><input type="text" id="nfN" maxlength="30" placeholder="예: 2027 신임과정 사진"></label><div class="my-row end"><button class="my-btn" data-x>취소</button><button class="my-btn pri" id="nfOk">만들기</button></div>`);
     const inp = s.querySelector('#nfN'), ok = async () => { const n = inp.value.replace(/[\/\\#?]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!n) return inp.focus(); if (folders().includes(n)) { close(); return go(n); }

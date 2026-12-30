@@ -41,10 +41,10 @@
   const parentOf = f => { for (const s of SECS) if ((s.subs || []).some(x => F.folderOf(s, x) === f)) return s.n; const i = f.lastIndexOf(F.SEP); return i > 0 ? f.slice(0, i) : ''; };
 
   /* ── 그리기 ── */
+  const tkBox = () => `<div class="fl-tk">${TSStore.tokenHelp()}<label class="my-f"><span>토큰 붙여 넣기</span><input type="text" id="flTk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore></label><div class="my-row end"><button class="my-btn pri" id="flTkOk">연결</button></div></div>`;
   function guide() {
-    if (st === 'notoken') return `<div class="fl-warn">${IC.lock}<div><b>이 기기에 GitHub 연결(토큰)이 없습니다</b><p>파일 보관함은 비공개 저장소라서, 연결된 기기에서만 보고 올릴 수 있습니다.</p><ol class="ph-ol"><li>[첫 화면] → 원판의 <b>설정</b> → <b>GitHub 연결</b> 을 누릅니다.</li><li>토큰을 넣고 저장합니다. 토큰에는 <b>${E(K.cfg().repo)}</b> 저장소도 꼭 골라 주세요(아래 설명).</li></ol></div></div>`;
-    if (st === 'noaccess' || st === 'readonly' || st === 'badtoken') return `<div class="fl-warn">${IC.lock}<div><b>${st === 'badtoken' ? '토큰이 만료되었거나 틀렸습니다' : st === 'readonly' ? '토큰에 쓰기 권한이 없습니다' : `이 기기의 토큰이 비공개 저장소(${E(K.cfg().repo)})를 열 수 없습니다`}</b><p>지금 쓰는 토큰에 비공개 저장소를 추가해 주세요. (토큰을 새로 만들 필요는 없습니다)</p>
-      <ol class="ph-ol"><li>컴퓨터에서 <b>github.com/settings/personal-access-tokens</b> 를 엽니다.</li><li>앱에 넣은 토큰 이름을 누르고 오른쪽 위 <b>[Edit]</b> 를 누릅니다.</li><li><b>Repository access</b> 의 <b>Only select repositories</b> 에서 <b>${E(K.cfg().repo)}</b> 를 추가로 고릅니다.</li><li><b>Repository permissions → Contents</b> 가 <b>Read and write</b> 인지 확인하고 아래 <b>[Update]</b> 를 누릅니다.</li><li>이 화면으로 돌아와 <b>[다시 확인]</b> 을 누릅니다.</li></ol><button class="my-btn pri" id="flRe">다시 확인</button></div></div>`;
+    if (st === 'notoken') return `<div class="fl-warn">${IC.lock}<div><b>이 기기에 GitHub 연결(열쇠)이 없습니다</b><p>파일 보관함은 비공개라서, 열쇠(토큰)를 넣은 기기에서만 보고 올릴 수 있습니다. 아래 순서대로 하면 이 화면에서 바로 연결됩니다.</p>${tkBox()}</div></div>`;
+    if (st === 'noaccess' || st === 'readonly' || st === 'badtoken') return `<div class="fl-warn">${IC.lock}<div><b>${st === 'badtoken' ? '열쇠(토큰)가 만료되었거나 틀렸습니다' : st === 'readonly' ? '열쇠에 쓰기 권한이 없습니다' : `지금 열쇠로는 비공개 저장소(${E(K.cfg().repo)})를 열 수 없습니다`}</b><p>아래 순서대로 <b>새 열쇠</b>를 만들어 바꿔 넣으면 됩니다. (새 열쇠 하나로 교안 · 사진 · 파일이 모두 됩니다)</p>${tkBox()}<p class="fl-or">이미 넣었다면 → <button class="my-btn sm" id="flRe">다시 확인</button></p></div></div>`;
     if (st === 'offline') return `<div class="fl-warn">${IC.lock}<div><b>인터넷에 연결되어 있지 않습니다</b><p>연결된 뒤 다시 열어 주세요.</p></div></div>`;
     return '';
   }
@@ -62,6 +62,7 @@
     main.innerHTML = h;
     main.querySelectorAll('[data-go]').forEach(b => { b.onclick = e => { e.preventDefault(); go(b.dataset.go); }; }); $('myTitle').querySelectorAll('[data-go]').forEach(b => { b.onclick = e => { e.preventDefault(); go(b.dataset.go); }; });
     if ($('flRe')) $('flRe').onclick = () => start(true);
+    if ($('flTkOk')) { TSStore.bindTokenHelp(main); $('flTkOk').onclick = () => { const v = $('flTk').value.trim(); if (!v) return $('flTk').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); toast('연결했습니다 — 확인하는 중…'); start(true); }; }
     if ($('flNewF')) $('flNewF').onclick = newFolder;
     main.querySelectorAll('.fl-r').forEach(r => { const x = ix.items.find(y => y.id === r.dataset.id); if (!x) return;
       r.querySelector('[data-a=dl]').onclick = () => guard(() => K.download(x), '내려받는 중…', null, () => LOG('file', '파일 내려받기 — ' + x.name, 'files.html#' + encodeURIComponent(x.folder || '')));
