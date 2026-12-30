@@ -46,37 +46,28 @@
   const privacy = `<p class="my-priv">${IC.lock}<span>이 내용은 <b>이 기기에만</b> 저장됩니다(인터넷 저장소에 올라가지 않음). 다른 기기에서도 보려면 <b>백업 받기</b> → 그 기기에서 <b>불러오기</b>. 공용 컴퓨터에서는 쓰지 마세요.</span></p>`;
 
   /* ---------------- 스케줄 ---------------- */
-  let cur = new Date(); cur.setDate(1); let sel = ymd(new Date());
+  let sel = ymd(new Date()); { const h = /#d=(\d{4}-\d{2}-\d{2})/.exec(location.hash); if (h) sel = h[1]; }
+  const calSt = { sel }; let calUI = null;
   function drawSchedule() {
-    const list = load(), by = {}; list.forEach(x => (by[x.date] = by[x.date] || []).push(x));
-    Object.values(by).forEach(a => a.sort((p, q) => (p.start || '00:00').localeCompare(q.start || '00:00')));
-    const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = ymd(new Date());
-    let cells = ''; for (let i = 0; i < first; i++) cells += '<div class="cal-d off"></div>';
-    for (let d = 1; d <= days; d++) {
-      const k = `${y}-${p2(m + 1)}-${p2(d)}`, ev = by[k] || [], w = (first + d - 1) % 7;
-      cells += `<button class="cal-d${k === today ? ' today' : ''}${k === sel ? ' sel' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-d="${k}"><span class="n">${d}</span>${ev.slice(0, 2).map(x => `<i>${E(x.title)}</i>`).join('')}${ev.length > 2 ? `<em>+${ev.length - 2}</em>` : ''}${ev.length ? `<b class="dot">${ev.length}</b>` : ''}</button>`;
-    }
-    const sd = new Date(sel + 'T00:00'), dayEv = by[sel] || [];
+    if (!calUI || !main.querySelector('#kcBox')) {
+      main.innerHTML = `<div class="sch"><section class="cal" id="kcBox"></section><section class="day" id="dayBox"></section></div>`;
+      calUI = KKCal.mount($('kcBox'), { state: calSt, onSel: d => { sel = d; drawDay(); }, onChange: () => drawDay(), onOpen: x => evForm(x) });
+    } else { calSt.sel = sel; calSt.closed = false; const d = new Date(sel + 'T00:00'); calSt.cur = new Date(d.getFullYear(), d.getMonth(), 1); calUI.render(); }
+    drawDay();
+  }
+  function drawDay() {
+    const list = load(), today = ymd(new Date()), sd = new Date(sel + 'T00:00');
+    const dayEv = list.filter(x => x.date === sel).sort((p, q) => (p.start || '00:00').localeCompare(q.start || '00:00'));
     const up = list.filter(x => x.date >= today).sort((p, q) => (p.date + (p.start || '')).localeCompare(q.date + (q.start || ''))).slice(0, 8);
     const evRow = x => `<button class="ev" data-id="${E(x.id)}"><span class="ev-t">${x.start ? E(x.start) + (x.end ? '–' + E(x.end) : '') : '종일'}</span><span class="ev-b"><b>${E(x.title)}</b>${x.place ? `<small>${IC.place}${E(x.place)}</small>` : ''}${x.memo ? `<small class="memo">${E(x.memo)}</small>` : ''}</span></button>`;
-    main.innerHTML = `<div class="sch">
-      <section class="cal">
-        <div class="cal-h"><button class="my-ic" id="cPrev" aria-label="이전 달">${IC.left}</button><h2>${y}년 ${m + 1}월</h2><button class="my-ic" id="cNext" aria-label="다음 달">${IC.right}</button><button class="my-btn ghost sm" id="cToday">오늘</button></div>
-        <div class="cal-w">${DAY.map((d, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</span>`).join('')}</div>
-        <div class="cal-g">${cells}</div>
-      </section>
-      <section class="day">
-        <div class="day-h"><h2>${sd.getMonth() + 1}월 ${sd.getDate()}일 <small>${DAY[sd.getDay()]}요일</small></h2><button class="my-btn pri" id="evAdd">${IC.plus}<span>일정 넣기</span></button></div>
+    $('dayBox').innerHTML = `<div class="day-h"><h2>${sd.getMonth() + 1}월 ${sd.getDate()}일 <small>${DAY[sd.getDay()]}요일</small></h2><button class="my-btn pri" id="evAdd">${IC.plus}<span>자세히 넣기</span></button></div>
+        <p class="my-hint">달력에서 날짜를 누르면 그 자리에서 바로 적을 수 있습니다. 장소 · 메모까지 넣으려면 [자세히 넣기] 나 일정을 누르세요.</p>
         <div class="evs">${dayEv.length ? dayEv.map(evRow).join('') : '<p class="my-empty">이 날은 일정이 없습니다.</p>'}</div>
         <h3 class="up-h">다가오는 일정</h3>
         <div class="evs up">${up.length ? up.map(x => { const d = new Date(x.date + 'T00:00'); return `<div class="up-r"><span class="up-d">${d.getMonth() + 1}.${d.getDate()} (${DAY[d.getDay()]})</span>${evRow(x)}</div>`; }).join('') : '<p class="my-empty">앞으로 넣어 둔 일정이 없습니다.</p>'}</div>
-        ${privacy}
-      </section></div>`;
-    $('cPrev').onclick = () => { cur.setMonth(cur.getMonth() - 1); draw(); }; $('cNext').onclick = () => { cur.setMonth(cur.getMonth() + 1); draw(); };
-    $('cToday').onclick = () => { cur = new Date(); cur.setDate(1); sel = ymd(new Date()); draw(); };
-    main.querySelectorAll('.cal-d[data-d]').forEach(b => { b.onclick = () => { sel = b.dataset.d; draw(); if (matchMedia('(max-width: 860px)').matches) main.querySelector('.day').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; b.ondblclick = () => evForm({ date: b.dataset.d }); });
+        ${privacy}`;
     $('evAdd').onclick = () => evForm({ date: sel });
-    main.querySelectorAll('.ev[data-id]').forEach(b => { b.onclick = () => evForm(list.find(x => x.id === b.dataset.id)); });
+    $('dayBox').querySelectorAll('.ev[data-id]').forEach(b => { b.onclick = () => evForm(load().find(x => x.id === b.dataset.id)); });
   }
   function evForm(x) {
     const isNew = !x.id; x = Object.assign({ date: sel, start: '', end: '', title: '', place: '', memo: '' }, x);
@@ -94,7 +85,7 @@
       const t = s.querySelector('#fTitle').value.trim(), dt = s.querySelector('#fDate').value; if (!dt) return toast('날짜를 골라 주세요', true); if (!t) return toast('제목을 적어 주세요', true);
       const list = load(), it = { id: x.id || uid(), date: dt, start: s.querySelector('#fStart').value, end: s.querySelector('#fEnd').value, title: t, place: s.querySelector('#fPlace').value.trim(), memo: s.querySelector('#fMemo').value.trim(), updated: new Date().toISOString() };
       const i = list.findIndex(o => o.id === it.id); if (i >= 0) list[i] = it; else list.push(it);
-      if (save(list)) { sel = dt; const d = new Date(dt + 'T00:00'); cur = new Date(d.getFullYear(), d.getMonth(), 1); close(); draw(); toast('일정을 저장했습니다'); LOG('save', '일정 ' + (isNew ? '넣음' : '고침') + ' — ' + t, 'schedule.html'); }
+      if (save(list)) { sel = dt; close(); draw(); toast('일정을 저장했습니다'); LOG('save', '일정 ' + (isNew ? '넣음' : '고침') + ' — ' + t, 'schedule.html'); }
     };
     s.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') s.querySelector('#fOk').click(); }));
     const del = s.querySelector('#fDel'); if (del) del.onclick = () => confirmBox(`「${E(x.title)}」 일정을 지울까요?`, () => { save(load().filter(o => o.id !== x.id)); draw(); toast('지웠습니다'); });

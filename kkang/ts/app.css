@@ -1176,3 +1176,14 @@ body.ag-on { overflow: hidden; }
 .fl-tk { margin-top: 10px; } .fl-tk .my-f input { font-size: 16px; } .fl-or { margin: 10px 0 0; color: #B8AFA8; }
 body.my .tk-go .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; color: var(--tx); background: none; cursor: pointer; }
 body.my .tk-go .btn.pri { background: var(--or); border-color: var(--or); color: #1A0B02; }
+
+/* 대시보드: 오늘 일정 → 달력형 스케줄 */
+.start .bd-slot { display: contents; }
+.start .pp-t.bd.today { border-color: rgba(255, 138, 61, .55); background: linear-gradient(135deg, rgba(255, 138, 61, .16), rgba(255, 255, 255, .03)); }
+.start .pp-t.bd.today li { font-size: 18px; }
+.start .bd-date { margin-left: 8px; font-size: .78em; font-weight: 600; color: #FFD2AA; }
+.start .pp-t.bd-cal { display: block; cursor: default; text-align: left; }
+.start .bd-calh { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.start .bd-calh .pp-n { flex: 1; min-width: 0; }
+.start .bd-more { flex: none; color: #FFB27A; font-size: 15px; font-weight: 700; text-decoration: none; padding: 8px 4px; }
+.start .pp-t.bd.today, .start .pp-t.bd-cal { grid-column: 1 / -1; }

@@ -236,11 +236,12 @@
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
   /* 대시보드 — 오늘 일정 · 최근 메모 · 이어서 발표 · 폴더 현황 */
+  const bdCal = {}; /* 대시보드 달력이 보던 달 · 고른 날 (다시 열어도 유지) */
   function showBoard() {
     setView('board'); box.innerHTML = frame('대시보드', '오늘 한눈에', '첫 화면', false); $('ppBack').onclick = showDash;
     (async () => {
       const all = await listAll(), td = ymdS(new Date()), sch = (a => Array.isArray(a) ? a : [])(lsj('kkang:schedule', [])), nt = (a => Array.isArray(a) ? a : [])(lsj('kkang:notes', []));
-      const today = sch.filter(x => x.date === td).sort((a, b) => (a.start || '').localeCompare(b.start || '')), up = sch.filter(x => x.date > td).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 3);
+      const todayOf = sch => ({ today: sch.filter(x => x.date === td).sort((a, b) => (a.start || '').localeCompare(b.start || '')), up: sch.filter(x => x.date > td).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 3) });
       const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean).slice(0, 3);
       const notes = nt.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.updated || '').localeCompare(a.updated || '')).slice(0, 4);
       const li = (a, f, none) => a.length ? `<ul>${a.map(f).join('')}</ul>` : `<ul><li class="none">${none}</li></ul>`;
@@ -258,11 +259,18 @@
         ${prev ? `<ul class="bd-acts">${acts(prev, 8)}</ul>${prev.items.length > 8 ? `<p class="bd-sub">… 그 밖에 ${prev.items.length - 8}건</p>` : ''}` : '<ul><li class="none">폴더를 열거나 교안 · 일정 · 메모 · 사진을 다루면, 다음 접속 때 여기서 이어서 볼 수 있습니다</li></ul>'}
         ${now && now.items.length ? `<p class="bd-sub">이번 접속</p><ul class="bd-acts">${acts(now, 4)}</ul>` : ''}
         <p class="bd-note">이 기기에서 한 일만 남습니다${ses.length ? ' · <a href="#" id="bdClr">기록 지우기</a>' : ''}</p></div>`;
-      $('ppGrid').innerHTML = recent + card('sch', IC.cal, '오늘 일정', `${today.length}건`, li(today, ev, '오늘은 일정이 없습니다') + (up.length ? `<p class="bd-sub">다가오는 일정</p>` + li(up, x => `<li><b>${md(x.date)}</b> ${E(x.title)}</li>`, '') : ''), 'wide')
+      const WDn = ['일', '월', '화', '수', '목', '금', '토'], now0 = new Date();
+      const todayCard = () => { const { today, up } = todayOf((a => Array.isArray(a) ? a : [])(lsj('kkang:schedule', []))); return card('sch', IC.cal, `오늘 일정 <span class="bd-date">${now0.getMonth() + 1}월 ${now0.getDate()}일 (${WDn[now0.getDay()]})</span>`, `${today.length}건`, li(today, ev, '오늘은 일정이 없습니다 — 아래 달력에서 바로 적을 수 있습니다') + (up.length ? `<p class="bd-sub">다가오는 일정</p>` + li(up, x => `<li><b>${md(x.date)}</b> ${E(x.title)}</li>`, '') : ''), 'wide today'); };
+      /* 위에서부터: 오늘 일정 → 달력형 스케줄 → 방금 전 확인한 일 → … */
+      $('ppGrid').innerHTML = `<div class="bd-slot" id="bdToday">${todayCard()}</div>`
+        + `<div class="pp-t bd wide bd-cal"><div class="bd-calh"><span class="pp-ic">${IC.cal}</span><span class="pp-n"><b>스케줄</b><small>날짜를 누르면 그 자리에서 바로 적을 수 있습니다</small></span><a class="bd-more" href="schedule.html">스케줄 화면 ›</a></div><div id="bdCal"></div></div>`
+        + recent
         + card('play', IC.play, '이어서 발표', rec[0] ? E(rec[0].title) : '최근에 연 교안이 없습니다', li(rec, x => `<li>${E(x.title)}</li>`, '교안을 열면 여기에 나옵니다'))
         + card('notes', IC.note, '최근 메모', `업무수첩 ${nt.length}개`, li(notes, x => `<li>${x.pin ? '📌 ' : ''}${E(x.title || '(제목 없음)')}</li>`, '아직 메모가 없습니다'))
         + head('폴더 현황') + SECS.filter(s => !s.kind || s.kind === 'edu' || s.kind === 'me').map(s => `<button class="pp-t mini" data-s="${E(s.n)}"><span class="pp-ic">${IC[s.ic]}</span><span class="pp-n"><b>${E(s.n)}</b><small>자료 ${cnt[s.n] || 0}개</small></span></button>`).join('');
       after();
+      const bindToday = () => { const b = $('bdToday').querySelector('[data-b]'); if (b) b.onclick = () => { location.href = 'schedule.html'; }; };
+      if (typeof KKCal !== 'undefined') KKCal.mount($('bdCal'), { state: bdCal, onChange: () => { $('bdToday').innerHTML = todayCard(); bindToday(); } });
       $('ppGrid').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => showSec(SECS.find(s => s.n === b.dataset.s)); });
       const B = { sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, play: () => { if (rec[0]) { done(); location.href = 'play.html?deck=' + encodeURIComponent(rec[0].id); } else showSec(EDU); } };
       $('ppGrid').querySelectorAll('[data-b]').forEach(b => { b.onclick = B[b.dataset.b]; });
