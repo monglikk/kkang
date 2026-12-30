@@ -1038,3 +1038,74 @@ body.ag-on .st-agent { opacity: 0; pointer-events: none; }
 }
 .st-agent { animation: none; } .st-agent .ag-btn { animation: stUp .7s .35s cubic-bezier(.2, .7, .2, 1) both; }
 @media (max-aspect-ratio: 1/1) { .st-hello { z-index: 3; } .st-side { pointer-events: none; } .st-side > * { pointer-events: auto; } }
+/* ── 에이전트 v3: 전체 화면 대화 무대 ── */
+.ag-full { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #F2F4F8; background: radial-gradient(ellipse at 50% 38%, #3A1A0A 0%, #160A05 46%, #050302 100%); animation: agFull .45s cubic-bezier(.2, .8, .2, 1); overflow: hidden; }
+.ag-full[hidden] { display: none; }
+@keyframes agFull { from { opacity: 0; transform: scale(1.04); } }
+body.ag-on { overflow: hidden; }
+.ag-bg, .ag-bg i { position: absolute; inset: 0; pointer-events: none; }
+.ag-grid { top: 55% !important; background: repeating-linear-gradient(90deg, rgba(255, 140, 60, .13) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(255, 140, 60, .13) 0 1px, transparent 1px 64px); transform: perspective(500px) rotateX(62deg); transform-origin: 50% 0; mask-image: linear-gradient(180deg, #000, transparent 75%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); animation: agGrid 8s linear infinite; }
+@keyframes agGrid { to { background-position: 0 64px, 0 64px; } }
+.ag-glow { background: radial-gradient(circle at 50% 42%, rgba(255, 120, 30, .28), transparent 42%); animation: agBreath 4s ease-in-out infinite; }
+.ag-dust { background-image: radial-gradient(1.5px 1.5px at 20% 30%, #FFB27A, transparent), radial-gradient(1.5px 1.5px at 75% 22%, #FFB27A, transparent), radial-gradient(1px 1px at 60% 70%, #FFD9A8, transparent), radial-gradient(1px 1px at 35% 80%, #FFD9A8, transparent), radial-gradient(1.5px 1.5px at 88% 60%, #FFB27A, transparent), radial-gradient(1px 1px at 10% 65%, #FFD9A8, transparent); opacity: .7; animation: agDust 12s linear infinite; }
+@keyframes agDust { from { transform: translateY(0); } to { transform: translateY(-40px); } }
+.ag-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left)); }
+.ag-top .ag-who b { font-size: clamp(18px, 1.6vw, 24px); }
+.ag-scene { position: relative; z-index: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 22px); padding: 0 16px; }
+.ag-figwrap { position: relative; height: min(40dvh, 400px); aspect-ratio: 160 / 205; display: grid; place-items: end center; }
+.ag-full .ag-fig { position: relative; inset: auto; width: 100%; height: 100%; z-index: 1; animation: rbIn .7s .1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ag-pad { position: absolute; left: -18%; right: -18%; bottom: -4%; height: 16%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 150, 60, .55), rgba(255, 110, 30, .12) 55%, transparent 72%); box-shadow: 0 0 0 2px rgba(255, 170, 90, .35) inset; animation: agPad 2.6s ease-in-out infinite; }
+.ag-pad::after { content: ''; position: absolute; inset: 18% 22%; border-radius: 50%; border: 1.5px dashed rgba(255, 190, 120, .55); animation: agSpin 10s linear infinite; }
+@keyframes agPad { 50% { opacity: .7; transform: scaleX(.94); } }
+.ag-talk { width: min(92vw, 760px); display: grid; gap: 8px; }
+.ag-you { justify-self: end; max-width: 85%; padding: 8px 14px; border-radius: 16px 16px 4px 16px; background: rgba(255, 122, 47, .9); color: #1A0B04; font-weight: 700; font-size: clamp(14px, 1.3vw, 18px); }
+.ag-you small { margin-right: 8px; font-size: .78em; opacity: .7; } .ag-you.in { animation: agUp .3s ease-out; }
+.ag-say { position: relative; max-height: 30dvh; overflow-y: auto; padding: clamp(14px, 1.6vw, 22px) clamp(16px, 2vw, 26px); border-radius: 22px; background: linear-gradient(160deg, rgba(60, 32, 18, .82), rgba(22, 12, 7, .88)); border: 1px solid rgba(255, 160, 90, .45); box-shadow: 0 0 30px rgba(255, 110, 30, .18), inset 0 0 24px rgba(255, 120, 40, .08); backdrop-filter: blur(6px); font-size: clamp(16px, 1.7vw, 23px); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.ag-say b { color: #FFC79A; } .ag-say small { color: #B8AFA8; font-size: .8em; }
+.ag-say.in { animation: agReveal .7s ease-out both; }
+@keyframes agReveal { from { clip-path: inset(0 0 100% 0); opacity: .3; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes agUp { from { opacity: 0; transform: translateY(8px); } }
+.ag-say .ag-ul { font-size: .9em; } .ag-say .ag-acts { margin-top: 12px; } .ag-say .ag-act { height: clamp(38px, 3.4vw, 48px); font-size: clamp(14px, 1.2vw, 17px); padding: 0 18px; }
+.ag-bottom { position: relative; z-index: 2; display: grid; gap: 10px; justify-items: center; padding: 8px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(180deg, transparent, rgba(5, 3, 2, .8) 40%); }
+.ag-full .ag-chips { flex-wrap: wrap; justify-content: center; padding: 0; overflow: visible; max-width: 900px; }
+.ag-full .ag-chip { height: 36px; font-size: 14.5px; background: rgba(20, 10, 6, .6); }
+.ag-full .ag-in { width: min(100%, 760px); padding: 0; border: 0; gap: 10px; align-items: center; }
+.ag-full .ag-in input { height: 54px; border-radius: 27px; padding: 0 20px; font-size: 16.5px; background: rgba(0, 0, 0, .5); border-color: rgba(255, 160, 90, .4); }
+.ag-full .ag-ib.send { width: 54px; height: 54px; border-radius: 50%; }
+.ag-mic { flex: none; height: 54px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px 0 16px; border-radius: 27px; border: 0; background: linear-gradient(135deg, #FF9A4D, #FF5A1F); color: #1A0B04; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 0 22px rgba(255, 100, 30, .45); }
+.ag-mic[hidden] { display: none; } .ag-mic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ag-mic.on { animation: agPulse2 1.1s ease-in-out infinite; background: #FF3B1F; color: #fff; } .ag-mic.on span::after { content: ' 중…'; }
+.ag-hist { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); display: grid; grid-template-rows: auto minmax(0, 1fr); background: rgba(14, 8, 5, .97); border-left: 1px solid rgba(255, 140, 60, .3); box-shadow: -20px 0 60px rgba(0, 0, 0, .6); animation: agSlide .25s ease-out; }
+.ag-hist[hidden] { display: none; } .ag-hist header { display: flex; align-items: center; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 14px 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, .08); } .ag-hist header b { font-size: 17px; }
+@keyframes agSlide { from { transform: translateX(40px); opacity: 0; } }
+/* 가로 화면: 왼쪽 로봇 · 오른쪽 말풍선 */
+@media (min-aspect-ratio: 1/1) {
+  .ag-scene { flex-direction: row; gap: clamp(20px, 4vw, 70px); }
+  .ag-figwrap { height: min(62dvh, 560px); }
+  .ag-talk { width: min(48vw, 680px); }
+  .ag-say { max-height: 52dvh; border-top-left-radius: 6px; }
+  .ag-say::before { content: ''; position: absolute; left: -9px; top: 26px; width: 16px; height: 16px; background: inherit; border-left: 1px solid rgba(255, 160, 90, .45); border-bottom: 1px solid rgba(255, 160, 90, .45); transform: rotate(45deg); }
+  .ag-glow { background: radial-gradient(circle at 30% 45%, rgba(255, 120, 30, .3), transparent 40%); }
+}
+/* 세로 화면: 말풍선 꼬리는 위(로봇 쪽) */
+@media (max-aspect-ratio: 1/1) { .ag-say { border-top-left-radius: 22px; } }
+/* 낮은 화면(휴대폰 가로) */
+@media (max-height: 520px) { .ag-top { padding-top: 8px; padding-bottom: 4px; } .ag-figwrap { height: 62dvh; } .ag-say { max-height: 50dvh; font-size: 15px; } .ag-full .ag-chips { display: none; } .ag-full .ag-in input, .ag-mic, .ag-full .ag-ib.send { height: 44px; } .ag-full .ag-ib.send { width: 44px; } }
+@media (max-width: 560px) { .ag-mic span { display: none; } .ag-mic { width: 54px; padding: 0; justify-content: center; } .ag-full .ag-chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; scrollbar-width: none; } }
+.ag-full { grid-template-columns: minmax(0, 1fr); } .ag-full > *, .ag-bottom > * { min-width: 0; max-width: 100%; }
+/* 큰 화면에서는 무대 전체를 화면 크기에 맞춰 키운다 */
+.ag-top .ag-who b { font-size: clamp(18px, 2.4vmin, 36px); } .ag-top .ag-who span { font-size: clamp(13.5px, 1.6vmin, 24px); }
+.ag-full .ag-ib { width: clamp(42px, 4.6vmin, 68px); height: clamp(42px, 4.6vmin, 68px); } .ag-full .ag-ib svg { width: 52%; height: 52%; }
+.ag-full .ag-live { width: clamp(10px, 1.1vmin, 16px); height: clamp(10px, 1.1vmin, 16px); }
+.ag-figwrap { height: min(40dvh, 62vmin); }
+.ag-talk { width: min(92vw, 760px, 70vmin + 200px); }
+.ag-say { font-size: clamp(16px, 2.4vmin, 32px); } .ag-you { font-size: clamp(14px, 1.9vmin, 26px); }
+.ag-say .ag-act { height: clamp(38px, 4.6vmin, 64px); font-size: clamp(14px, 1.8vmin, 24px); }
+.ag-full .ag-chip { height: clamp(36px, 4.2vmin, 60px); font-size: clamp(14px, 1.8vmin, 24px); padding: 0 clamp(13px, 1.6vmin, 24px); border-radius: 999px; }
+.ag-full .ag-in { width: min(100%, 760px, 70vmin + 260px); }
+.ag-full .ag-in input { height: clamp(54px, 6vmin, 86px); border-radius: 999px; font-size: clamp(16.5px, 2.1vmin, 28px); }
+.ag-mic { height: clamp(54px, 6vmin, 86px); font-size: clamp(16px, 2vmin, 26px); border-radius: 999px; } .ag-mic svg { width: clamp(24px, 2.6vmin, 36px); height: clamp(24px, 2.6vmin, 36px); }
+.ag-full .ag-ib.send { width: clamp(54px, 6vmin, 86px); height: clamp(54px, 6vmin, 86px); }
+@media (min-aspect-ratio: 1/1) { .ag-figwrap { height: min(62dvh, 900px); } .ag-talk { width: min(48vw, 900px); } .ag-say { max-height: 54dvh; } }
+@media (max-width: 560px) { .ag-mic { width: 54px; } }
+@media (max-height: 520px) { .ag-figwrap { height: 62dvh; } .ag-say { font-size: 15px; } .ag-full .ag-in input, .ag-mic, .ag-full .ag-ib.send { height: 44px; } .ag-full .ag-ib.send { width: 44px; } .ag-full .ag-ib { width: 40px; height: 40px; } }

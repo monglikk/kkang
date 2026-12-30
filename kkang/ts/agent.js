@@ -11,6 +11,7 @@ const KKAgent = (() => {
   const arr = k => { const v = lsj(k, []); return Array.isArray(v) ? v : []; };
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC = { mic: svg('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'), send: svg('<path d="M4 12 20 4l-6 16-2.5-6.5Z"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    hist: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v4.5l3 1.8"/>'),
     vol: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'), mute: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>') };
   const NAME = '깡이';
   let api = {}, panel = null, log = null, speak = lsj('kkang:agent:voice', true) !== false, rec = null, listening = false;
@@ -78,35 +79,46 @@ const KKAgent = (() => {
 
   /* ── 대화창 ── */
   function open() {
-    if (panel) { panel.hidden = false; fig.hidden = false; document.body.classList.add('ag-on'); fig.classList.remove('bye'); setTimeout(wave, 250); focusIn(); return; }
-    panel = document.createElement('section'); panel.className = 'ag-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
-    panel.innerHTML = `<header class="ag-head"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
-        <button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
-      <div class="ag-log" id="agLog" aria-live="polite"></div>
-      <div class="ag-chips" id="agChips"></div>
-      <form class="ag-in" id="agForm"><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="예) 응급처치 교안 찾아줘 · 오늘 일정 · 사진 올리기"><button type="button" class="ag-ib mic" id="agMic" title="말로 묻기" hidden>${IC.mic}</button><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form>`;
+    if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); setTimeout(wave, 300); focusIn(); return; }
+    panel = document.createElement('section'); panel.className = 'ag-full'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
+    panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i></div>
+      <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
+        <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
+      <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
+        <div class="ag-talk"><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
+      <div class="ag-bottom"><div class="ag-chips" id="agChips"></div>
+        <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
+      <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
-    const fw = document.createElement('div'); fw.innerHTML = robot(); fig = fw.firstChild; document.body.appendChild(fig);
+    const fw = document.createElement('div'); fw.innerHTML = robot(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
-    setTimeout(wave, 350);
+    setTimeout(wave, 500);
     panel.querySelector('#agX').onclick = close;
+    const hb = panel.querySelector('#agHistBox'); panel.querySelector('#agHist').onclick = () => { hb.hidden = !hb.hidden; log.scrollTop = log.scrollHeight; }; panel.querySelector('#agHistX').onclick = () => { hb.hidden = true; };
     panel.querySelector('#agVoice').onclick = e => { speak = !speak; try { localStorage.setItem('kkang:agent:voice', JSON.stringify(speak)); } catch (x) { } e.currentTarget.innerHTML = speak ? IC.vol : IC.mute; if (!speak && window.speechSynthesis) speechSynthesis.cancel(); };
     panel.querySelector('#agForm').onsubmit = e => { e.preventDefault(); const q = panel.querySelector('#agQ'); const t = q.value.trim(); if (!t) return; q.value = ''; ask(t); };
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel && !panel.hidden) close(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !panel || panel.hidden) return; if (!hb.hidden) hb.hidden = true; else close(); });
     setupMic();
     const h = new Date().getHours(), hi = h < 6 ? '늦은 시간까지 수고 많으십니다' : h < 12 ? '좋은 아침입니다' : h < 18 ? '안녕하세요' : '오늘 하루도 수고 많으셨습니다';
-    say(`${hi}. 저는 KKANG 에이전트 <b>${NAME}</b>입니다.<br>이 앱의 기능 · 교안 · 일정 · 메모 · 사진을 찾아서 열어 드려요. 아래 단추를 누르거나 편하게 물어보세요.`, chipsHome(), `${hi}. 저는 KKANG 에이전트 ${NAME}입니다. 무엇을 도와 드릴까요?`);
+    say(`${hi}. 저는 KKANG 에이전트 <b>${NAME}</b>예요.<br>이 앱의 기능 · 교안 · 일정 · 메모 · 사진을 찾아서 열어 드려요. 아래 단추를 누르거나 편하게 말씀해 주세요.`, chipsHome(), `${hi}. 저는 KKANG 에이전트 ${NAME}예요. 무엇을 도와 드릴까요?`);
     focusIn();
   }
-  function close() { if (!panel) return; panel.hidden = true; fig.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
+  function close() { if (!panel) return; panel.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
   const focusIn = () => { if (matchMedia('(pointer: fine)').matches) setTimeout(() => panel.querySelector('#agQ').focus(), 80); };
-  function bubble(html, me) { const d = document.createElement('div'); d.className = 'ag-m ' + (me ? 'me' : 'ai'); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  /* 기록에 한 줄 + (내 말이면) 무대 위에 '나:' 로 보여 줌 */
+  function bubble(html, me) {
+    const d = document.createElement('div'); d.className = 'ag-m ' + (me ? 'me' : 'ai'); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight;
+    if (me) { const y = panel.querySelector('#agYou'); y.hidden = false; y.innerHTML = `<small>나</small>${html}`; y.classList.remove('in'); void y.offsetWidth; y.classList.add('in'); }
+    return d;
+  }
   function chips(list) { const c = panel.querySelector('#agChips'); c.innerHTML = (list || []).map((x, i) => `<button class="ag-chip" data-i="${i}">${E(x.t)}</button>`).join(''); c.querySelectorAll('.ag-chip').forEach(b => { b.onclick = () => { const x = list[+b.dataset.i]; if (x.q) ask(x.q); else if (x.go) run(x); }; }); }
+  const bind = (el, acts) => el.querySelectorAll('[data-act]').forEach(b => { const x = (acts || [])[+b.dataset.act]; if (x) b.onclick = () => run(x); });
   function say(html, ch, voice) {
-    const face2 = fig; face2.classList.add('think');
-    const d = bubble('<span class="ag-dots"><i></i><i></i><i></i></span>');
-    setTimeout(() => { face2.classList.remove('think'); d.innerHTML = html; d.querySelectorAll('[data-act]').forEach(b => { const x = (d._acts || [])[+b.dataset.act]; if (x) b.onclick = () => run(x); }); log.scrollTop = log.scrollHeight; chips(ch); talk(voice || d.textContent); }, 420);
+    const st = panel.querySelector('#agSay'); fig.classList.add('think'); st.classList.remove('in'); st.innerHTML = '<span class="ag-dots"><i></i><i></i><i></i></span>';
+    const d = document.createElement('div'); d.className = 'ag-m ai';
+    setTimeout(() => { fig.classList.remove('think'); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; bind(d, d._acts);
+      st.innerHTML = html; bind(st, d._acts); st.scrollTop = 0; void st.offsetWidth; st.classList.add('in'); chips(ch); talk(voice || st.textContent); }, 520);
     return d;
   }
   /* 대답 + 누를 수 있는 단추 */
