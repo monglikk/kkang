@@ -168,10 +168,14 @@
     try { const ix = KKFiles.cached() || await KKFiles.readIndex(); const n = KKFiles.inFolder(ix, folder, true).length; if (el.isConnected) el.textContent = n ? `파일 ${n}개 · 비공개` : '비어 있음 · 끌어다 놓아 올리기';
       /* 세부 폴더 화면: 들어 있는 파일을 바로 보여 준다(더 깊은 폴더의 파일은 폴더 이름과 함께) */
       const pf = $('ppFiles');
-      if (pf && pf.isConnected) { const base = pf.dataset.f, fl = KKFiles.inFolder(ix, base, true).sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'ko') || a.name.localeCompare(b.name, 'ko'));
+      if (pf && pf.isConnected) { const base = pf.dataset.f; let fl = KKFiles.inFolder(ix, base, true).sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'ko') || a.name.localeCompare(b.name, 'ko'));
         if (fl.length) { const nd = $('ppNoDeck'); if (nd) nd.remove();
-          pf.innerHTML = `<h2 class="pc-h">파일 ${fl.length}개 <small>비공개 · 누르면 앱에서 바로 보기</small></h2><div class="pp-fl">${fl.map(x => { const k = KKFiles.kind(x.ext), rest = (x.folder || '') === base ? '' : (x.folder || '').slice(base.length + KKFiles.SEP.length).split(KKFiles.SEP).join(' › ');
-            return `<a class="pp-fi" data-fid="${E(x.id)}" href="files.html#${encodeURIComponent(x.folder || '')}"><span class="pp-fk ${k[1]}">${E(k[0])}</span><span class="pp-fn"><b>${E(x.name)}</b><small>${rest ? `📁 ${E(rest)} · ` : ''}${KKFiles.size(x.size)}</small></span></a>`; }).join('')}</div>`;
+          /* 파일이 많으면(30개 넘게) 이 폴더 바로 안의 파일만 늘어놓고, 더 깊은 폴더는 폴더 칸으로 묶는다 */
+          let groups = ''; const SEPF = KKFiles.SEP;
+          if (fl.length > 30) { const g = new Map(); fl.forEach(x => { const f = x.folder || ''; if (f === base) return; const k = f.slice(base.length + SEPF.length).split(SEPF)[0]; g.set(k, (g.get(k) || 0) + 1); });
+            if (g.size) { groups = `<div class="pp-fl">${[...g].map(([k, n]) => `<a class="pp-fi grp" href="files.html#${encodeURIComponent(base + SEPF + k)}"><span class="pp-fk fold">폴더</span><span class="pp-fn"><b>${E(k)}</b><small>파일 ${n}개</small></span></a>`).join('')}</div>`; fl = fl.filter(x => (x.folder || '') === base); } }
+          pf.innerHTML = `<h2 class="pc-h">파일 ${KKFiles.inFolder(ix, base, true).length}개 <small>비공개 · 누르면 앱에서 바로 보기</small></h2>${groups}${fl.length ? `<div class="pp-fl">${fl.map(x => { const k = KKFiles.kind(x.ext), rest = (x.folder || '') === base ? '' : (x.folder || '').slice(base.length + KKFiles.SEP.length).split(KKFiles.SEP).join(' › ');
+            return `<a class="pp-fi" data-fid="${E(x.id)}" href="files.html#${encodeURIComponent(x.folder || '')}"><span class="pp-fk ${k[1]}">${E(k[0])}</span><span class="pp-fn"><b>${E(x.name)}</b><small>${rest ? `📁 ${E(rest)} · ` : ''}${KKFiles.size(x.size)}</small></span></a>`; }).join('')}</div>` : ''}`;
           pf.querySelectorAll('[data-fid]').forEach(a => { const it = fl.find(z => z.id === a.dataset.fid); if (!it || typeof KKView === 'undefined' || !KKView.can(it)) return; a.onclick = e => { e.preventDefault(); if (typeof KKLOG !== 'undefined') KKLOG.add('file', '파일 보기 — ' + it.name, 'files.html#' + encodeURIComponent(it.folder || '')); KKView.open(it); }; }); } }
       /* 세부 폴더 칸에도 파일 수 · 파일 이름 */
       document.querySelectorAll('.pp-t[data-full]').forEach(t => { const fl = KKFiles.inFolder(ix, t.dataset.full, true); if (!fl.length) return; const dn = +t.dataset.dn || 0, sm = t.querySelector('.pp-n small'); t.classList.remove('empty');

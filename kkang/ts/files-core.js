@@ -72,7 +72,7 @@ const KKFiles = (() => {
   }
   async function remove(items) {
     const ids = new Set(items.map(x => x.id));
-    return commit([], ix => { const gone = ix.items.filter(x => ids.has(x.id)); ix.items = ix.items.filter(x => !ids.has(x.id)); return gone.map(x => ({ path: x.path, del: 1 })); }, `KKANG 파일 보관함: ${items.length}개 지우기`);
+    return commit([], ix => { const gone = ix.items.filter(x => ids.has(x.id)); ix.items = ix.items.filter(x => !ids.has(x.id)); return gone.flatMap(x => [{ path: x.path, del: 1 }].concat(x.thumb ? [{ path: x.thumb, del: 1 }] : [])); }, `KKANG 파일 보관함: ${items.length}개 지우기`);
   }
   async function move(items, folder) {
     const ids = new Set(items.map(x => x.id)), dir = dirOf(folder);

@@ -48,6 +48,13 @@
     if (st === 'offline') return `<div class="fl-warn">${IC.lock}<div><b>인터넷에 연결되어 있지 않습니다</b><p>연결된 뒤 다시 열어 주세요.</p></div></div>`;
     return '';
   }
+  /* 작은 그림(미리 보기): 화면에 가까워질 때 비공개 저장소에서 받아 기기에 담아 둔다 */
+  let thIO = null; const thQ = []; let thN = 0;
+  const thPump = () => { while (thN < 4 && thQ.length) { const im = thQ.shift(), p = im.dataset.th; thN++;
+    (async () => { const key = 'https://kkang-private.local/' + encodeURI(p); let cs = null; try { cs = await caches.open('kkang-files-th'); const hit = await cs.match(key); if (hit) return hit.blob(); } catch (e) { }
+      const b = await K.blob({ path: p }); try { if (cs) await cs.put(key, new Response(b)); } catch (e) { } return b; })()
+      .then(b => { im.src = URL.createObjectURL(b); }).catch(() => { }).finally(() => { thN--; thPump(); }); } };
+  function thumbs() { if (thIO) thIO.disconnect(); thIO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; thIO.unobserve(en.target); thQ.push(en.target); thPump(); }), { rootMargin: '600px 0px' }); main.querySelectorAll('img[data-th]').forEach(im => thIO.observe(im)); }
   function draw() {
     const f = cur, kids = children(f), files = K.inFolder(ix, f).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
     $('myTitle').innerHTML = f ? `<a href="#" data-go="">파일 보관함</a> ${parentOf(f) ? `<small>› <a href="#" data-go="${E(parentOf(f))}">${E(nameOf(parentOf(f)))}</a></small> ` : ''}<small>› ${E(nameOf(f).split(' › ').pop())}</small>` : '파일 보관함 <small class="fl-lock">' + IC.lock + ' 비공개</small>';
@@ -64,13 +71,14 @@
     if ($('flRe')) $('flRe').onclick = () => start(true);
     if ($('flTkOk')) { TSStore.bindTokenHelp(main); $('flTkOk').onclick = () => { const v = $('flTk').value.trim(); if (!v) return $('flTk').focus(); if (!/^(github_pat_|ghp_)/.test(v) && !confirm('github_pat_ 로 시작하지 않습니다. 그래도 넣을까요?')) return; TSStore.setToken(v); toast('연결했습니다 — 확인하는 중…'); start(true); }; }
     if ($('flNewF')) $('flNewF').onclick = newFolder;
+    thumbs();
     main.querySelectorAll('.fl-r').forEach(r => { const x = ix.items.find(y => y.id === r.dataset.id); if (!x) return;
       r.querySelector('[data-a=dl]').onclick = () => guard(() => K.download(x), '내려받는 중…', null, () => LOG('file', '파일 내려받기 — ' + x.name, 'files.html#' + encodeURIComponent(x.folder || '')));
-      const v = r.querySelector('[data-a=view]'); if (v) v.onclick = () => view(x); const v2 = r.querySelector('[data-a=view2]'); if (v2) { v2.onclick = () => view(x); v2.onkeydown = e => { if (e.key === 'Enter') view(x); }; }
+      const v = r.querySelector('[data-a=view]'); if (v) v.onclick = () => view(x); const v3 = r.querySelector('[data-a=view3]'); if (v3) v3.onclick = () => view(x); const v2 = r.querySelector('[data-a=view2]'); if (v2) { v2.onclick = () => view(x); v2.onkeydown = e => { if (e.key === 'Enter') view(x); }; }
       r.querySelector('[data-a=mv]').onclick = () => moveTo([x]); r.querySelector('[data-a=rm]').onclick = () => remove([x]); });
   }
   const canView = x => typeof KKView !== 'undefined' ? KKView.can(x) : /^(pdf|jpe?g|png|gif|webp|txt|md)$/.test(x.ext || '');
-  const row = x => { const [kn, kc] = K.kind(x.ext); return `<div class="fl-r" data-id="${E(x.id)}"><span class="fl-k ${kc}">${E(kn)}</span><span class="fl-n"${canView(x) ? ' data-a="view2" role="button" tabindex="0" title="앱에서 열어 보기"' : ''}><b title="${E(x.name)}">${E(x.name)}</b><small>${K.size(x.size)} · ${day(x.added)}</small></span><span class="fl-a">${canView(x) ? `<button class="my-btn sm ghost" data-a="view" title="열어 보기">${IC.eye}<span>보기</span></button>` : ''}<button class="my-btn sm pri" data-a="dl" title="내려받기">${IC.down}<span>받기</span></button><button class="my-btn sm ghost" data-a="mv" title="다른 폴더로 옮기기">${IC.move}</button><button class="my-btn sm ghost danger" data-a="rm" title="지우기">${IC.trash}</button></span></div>`; };
+  const row = x => { const [kn, kc] = K.kind(x.ext); return `<div class="fl-r" data-id="${E(x.id)}">${x.thumb ? `<span class="fl-th"${canView(x) ? ' data-a="view3"' : ''}><img alt="" data-th="${E(x.thumb)}"></span>` : `<span class="fl-k ${kc}">${E(kn)}</span>`}<span class="fl-n"${canView(x) ? ' data-a="view2" role="button" tabindex="0" title="앱에서 열어 보기"' : ''}><b title="${E(x.name)}">${E(x.name)}</b><small>${K.size(x.size)} · ${day(x.added)}</small></span><span class="fl-a">${canView(x) ? `<button class="my-btn sm ghost" data-a="view" title="열어 보기">${IC.eye}<span>보기</span></button>` : ''}<button class="my-btn sm pri" data-a="dl" title="내려받기">${IC.down}<span>받기</span></button><button class="my-btn sm ghost" data-a="mv" title="다른 폴더로 옮기기">${IC.move}</button><button class="my-btn sm ghost danger" data-a="rm" title="지우기">${IC.trash}</button></span></div>`; };
   function tools() {
     const t = $('myTools'); t.innerHTML = st === 'ok' ? `<label class="my-btn pri" id="flUpBtn">${IC.up}<span>파일 올리기</span><input type="file" id="flFile" multiple hidden></label>` : '';
     if ($('flFile')) $('flFile').onchange = e => { const fl = [...e.target.files]; e.target.value = ''; if (fl.length) askUpload(fl, cur); };
