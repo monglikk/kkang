@@ -1198,3 +1198,19 @@ body.my .tk-go .btn.pri { background: var(--or); border-color: var(--or); color:
 .start .pp-fk.pdf { background: rgba(255, 90, 90, .2); color: #FFB0B0; } .start .pp-fk.xls { background: rgba(80, 200, 120, .2); color: #A8EBC0; } .start .pp-fk.ppt { background: rgba(255, 150, 60, .22); color: #FFC799; }
 .start .pp-fn { display: grid; gap: 3px; min-width: 0; } .start .pp-fn b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .start .pp-fn small { font-size: 13px; color: #A8AFBD; }
 .start .pp-fk.fold { background: rgba(255, 184, 107, .2); color: #FFD2AA; } .start .pp-files .pp-fl + .pp-fl { margin-top: 10px; }
+/* 에이전트 전체 화면 — 휴대폰 깜빡임 막기
+   · 에이전트가 열려 있는 동안 뒤의 첫 화면은 그리지 않고 움직임도 멈춘다(그래픽 메모리 아끼기)
+   · 휴대폰(손가락 화면 · 좁은 화면)에서는 매 장면 다시 그려야 하는 그림자 · 빛 필터를 끄고, 움직이지 않는 빛으로 대신한다 */
+body.ag-on > :not(.ag-full):not(.toast):not(.modal):not(#myToast) { visibility: hidden !important; }
+body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * { animation-play-state: paused !important; }
+.ag-full { isolation: isolate; } .ag-full .ag-bg { contain: strict; pointer-events: none; }
+.ag-full .ag-logo img { will-change: transform; }
+@media (pointer: coarse), (max-width: 900px) {
+  .ag-full .ag-bg .ag-logo img { filter: none !important; opacity: .5; }
+  .ag-full .ag-fig svg, .ag-full .ag-fig.speak svg { filter: none !important; }
+  .ag-full .ag-figwrap::before { content: ''; position: absolute; z-index: 0; left: 50%; top: 45%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 120, 30, .3), rgba(255, 120, 30, .08) 62%, transparent); pointer-events: none; }
+  .ag-full .ag-glow, .ag-full .ag-dust { animation: none !important; }
+  .ag-full .ag-grid { -webkit-mask-image: none !important; mask-image: none !important; opacity: .5; }
+  .ag-full .ag-say { box-shadow: none; }
+  .ag-full * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
