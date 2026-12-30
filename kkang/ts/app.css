@@ -1228,25 +1228,37 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
   .st-agent.wide .ag-face { width: 78px; } .st-agent.wide .ag-btn { gap: 2px; padding: 2px; } .st-agent.wide .ag-btn small { display: none; }
 }
 
-/* 에이전트 본체 v3 — 소방 캐릭터 홀로그램 + 돌아가는 AI 원형 표시 (움직임은 transform · opacity 만: 휴대폰에서 가볍다) */
-.ag-chr { overflow: visible; }
-.ag-chr .ch-hud { position: absolute; z-index: 0; left: 50%; top: 40%; width: 128%; aspect-ratio: 1; height: auto; transform: translate(-50%, -50%); overflow: visible; fill: none; filter: none !important; animation: none !important; pointer-events: none; }
-.ag-chr .ch-hud g { transform-origin: 100px 100px; transform-box: view-box; }
-.ag-chr .ch-hud .h1 { stroke: rgba(255, 140, 50, .45); stroke-width: 1; animation: chSpin 60s linear infinite; }
-.ag-chr .ch-hud .h2 { stroke: rgba(255, 170, 100, .35); stroke-width: 1.4; animation: chSpin 30s linear infinite reverse; }
-.ag-chr .ch-hud .h3 { stroke: rgba(90, 220, 255, .8); stroke-width: 2.2; stroke-linecap: round; animation: chSpin 14s linear infinite; }
-.ag-chr .ch-hud .h4 { stroke: rgba(90, 220, 255, .5); stroke-width: 1.6; stroke-linecap: round; animation: chSpin 9s linear infinite reverse; }
-@keyframes chSpin { to { transform: rotate(360deg); } }
-.ag-chr .ch-body { position: absolute; z-index: 1; inset: 0; animation: chFloat 3.6s ease-in-out infinite; }
-.ag-chr .ch-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .28s ease; filter: none !important; }
-.ag-chr .ch-img.on { opacity: 1; }
-@keyframes chFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6%); } }
-.ag-chr[data-pose="jump"] .ch-body, .ag-chr[data-pose="hello"] .ch-body, .ag-chr[data-pose="fight"] .ch-body { animation: chHop .55s ease-in-out 2; }
-@keyframes chHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
-.ag-chr.think .ch-hud .h3, .ag-chr.think .ch-hud .h4 { animation-duration: 2.4s; }
-.ag-chr.speak .ch-hud .h3 { animation-duration: 6s; }
-/* 위에서 아래로 지나가는 스캔 빛 한 줄 */
-.ag-chr .ch-scan { position: absolute; z-index: 2; left: 12%; right: 12%; top: 0; height: 18%; background: linear-gradient(180deg, transparent, rgba(255, 190, 120, .16), transparent); pointer-events: none; animation: chScan 4.8s linear infinite; }
-@keyframes chScan { 0% { transform: translateY(-20%); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(480%); opacity: 0; } }
-.ag-chr .ag-spark { z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .ag-chr .ch-hud g, .ag-chr .ch-body, .ag-chr .ch-scan { animation: none !important; } }
+/* 에이전트 본체 v4 — 사이버 AI 코어 (transform · opacity 만 움직인다) */
+.ag-core { display: grid; place-items: center; }
+.ag-core svg { width: 112%; height: auto; aspect-ratio: 1; overflow: visible; fill: none; }
+.ag-core g { transform-box: view-box; transform-origin: 150px 150px; }
+.ag-core .ac-r1 { stroke: rgba(92, 225, 255, .5); stroke-width: 1; animation: acSpin 80s linear infinite; }
+.ag-core .ac-r2 { stroke: #5CE1FF; stroke-width: 4; stroke-opacity: .8; animation: acSpin 26s linear infinite reverse; }
+.ag-core .ac-txt { fill: rgba(150, 235, 255, .75); font: 700 8.5px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2.6px; animation: acSpin 50s linear infinite; }
+.ag-core .ac-r3 { stroke: rgba(255, 150, 70, .7); stroke-width: 1.4; animation: acSpin 34s linear infinite; } .ag-core .ac-r3 circle[r="3"], .ag-core .ac-r3 circle[r="1.6"] { fill: #FFB070; stroke: none; }
+.ag-core .ac-r4 { stroke: #5CE1FF; stroke-width: 2.6; stroke-linecap: round; animation: acSpin 12s linear infinite; }
+.ag-core .ac-r5 { stroke: #FF9A4A; stroke-width: 2; stroke-linecap: round; animation: acSpin 8s linear infinite reverse; }
+.ag-core .ac-bars { stroke: #8FEBFF; stroke-width: 2.2; stroke-linecap: round; opacity: .55; }
+.ag-core .ac-bars line { transform-box: fill-box; transform-origin: 50% 50%; }
+.ag-core .ac-glow { animation: acBreath 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ag-core .ac-hex { stroke: rgba(255, 255, 255, .75); stroke-width: 1.4; animation: acSpin 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ag-core .ac-fire { fill: #FF7A2A; stroke: #FFD9A8; stroke-width: 1.4; opacity: .95; }
+.ag-core .ac-ping { stroke: #5CE1FF; stroke-width: 2; opacity: 0; }
+.ag-core .ac-scan { fill: rgba(140, 235, 255, .5); opacity: 0; transform-box: view-box; }
+@keyframes acSpin { to { transform: rotate(360deg); } }
+@keyframes acBreath { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+@keyframes acBar { 0%, 100% { transform: scaleY(.5); opacity: .5; } 50% { transform: scaleY(1.9); opacity: 1; } }
+@keyframes acPing { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes acScan { 0% { transform: translateY(-110px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateY(110px); opacity: 0; } }
+/* 생각할 때: 고리가 빨라지고 스캔 빛이 오르내린다 */
+.ag-core.think .ac-r2 { animation-duration: 3s; } .ag-core.think .ac-r4 { animation-duration: 1.6s; } .ag-core.think .ac-r5 { animation-duration: 1.2s; } .ag-core.think .ac-txt { animation-duration: 8s; }
+.ag-core.think .ac-scan { animation: acScan 1.2s ease-in-out infinite alternate; }
+/* 말할 때: 핵 둘레 음성 막대가 움직인다 */
+.ag-core.speak .ac-bars { opacity: 1; } .ag-core.speak .ac-bars line { animation: acBar .5s ease-in-out infinite; animation-delay: var(--d); }
+.ag-core.speak .ac-glow { animation-duration: .9s; }
+/* 인사 · 가끔 하는 몸짓: 빛 파동이 퍼진다 */
+.ag-core.wave .ac-ping, .ag-core[class*="emo-"] .ac-ping { animation: acPing 1.1s ease-out 2; }
+.ag-core.emo-spin .ac-r2, .ag-core.emo-spin .ac-r4 { animation-duration: 1.4s; }
+.ag-full .ag-core svg { filter: none; }
+@media (hover: hover) and (min-width: 901px) { .ag-full .ag-core svg { filter: drop-shadow(0 0 8px rgba(92, 225, 255, .55)); } }
+@media (prefers-reduced-motion: reduce) { .ag-core g, .ag-core .ac-glow, .ag-core .ac-hex { animation: none !important; } }

@@ -66,36 +66,34 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
-  /* ── 본체 v3: 소방 캐릭터(웅이 · 영이 · 일구) 홀로그램 — 질문마다 번갈아 나오고, 상황마다 동작 그림이 바뀐다 ──
-     그림: agent/<캐릭터>-<동작>.webp (홀로그램 빛 · 줄을 미리 구워 둠 → 휴대폰에서 필터 없이 가볍다) */
-  const CHR = ['ung', 'yeong', 'ilgu'], CHR_NM = { ung: '웅이', yeong: '영이', ilgu: '일구' };
-  let chrI = (() => { try { return (+(localStorage.getItem('kkang:agent:chr') || 0) + 1) % 3; } catch (e) { return 0; } })(), chrCur = '', thinkN = 0;
-  const hud = () => { let t = ''; for (let k = 0; k < 60; k++) { const a = k * 6 * Math.PI / 180, r1 = k % 5 ? 92 : 87; t += `<line x1="${(100 + 96 * Math.cos(a)).toFixed(1)}" y1="${(100 + 96 * Math.sin(a)).toFixed(1)}" x2="${(100 + r1 * Math.cos(a)).toFixed(1)}" y2="${(100 + r1 * Math.sin(a)).toFixed(1)}"/>`; }
-    return `<svg class="ch-hud" viewBox="0 0 200 200" aria-hidden="true"><g class="h1"><circle cx="100" cy="100" r="96"/>${t}</g><g class="h2"><circle cx="100" cy="100" r="80" stroke-dasharray="2 6"/></g><g class="h3"><path d="M100 0a100 100 0 0 1 86.6 50"/><path d="M13.4 150A100 100 0 0 1 0 100"/></g><g class="h4"><path d="M100 22a78 78 0 0 1 67.5 39"/></g></svg>`; };
-  const chrHTML = () => `<div class="ag-fig ag-chr" aria-hidden="true">${hud()}<div class="ch-body"><img class="ch-img" alt=""><img class="ch-img" alt=""></div><i class="ch-scan"></i><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
-  function chrPose() {
-    const c = fig.className;
-    if (/\bthink\b/.test(c)) return thinkN % 2 ? 'look' : 'think';
-    if (/\bspeak\b/.test(c)) return 'talk';
-    if (/\bwave\b/.test(c)) return 'hello';
-    const m = c.match(/\bemo-(\w+)/); if (m) return { spin: 'dance', jump: 'jump', cheer: 'fight', peek: 'look' }[m[1]] || 'idle';
-    return 'idle';
+  /* ── 본체 v4: 사이버 AI 코어 — 홀로그램 빛 고리가 겹친 구체. 가운데 에너지 핵(불꽃 = 소방), 바깥은 눈금 · 데이터 고리 · 글자 고리.
+     상태는 .ag-fig 의 class(think · speak · wave · emo-*)로만 바뀐다. 움직임은 transform · opacity 만 써서 휴대폰에서도 가볍다 */
+  function coreHTML() {
+    const C = 150, P = (r, a) => [(C + r * Math.cos(a)).toFixed(1), (C + r * Math.sin(a)).toFixed(1)];
+    let ticks = '', bars = '', dots = '';
+    for (let n = 0; n < 90; n++) { const a = n * 4 * Math.PI / 180, [x1, y1] = P(141, a), [x2, y2] = P(n % 5 ? 136 : 130, a); ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    for (let n = 0; n < 36; n++) { const a = n * 10 * Math.PI / 180, [x1, y1] = P(62, a), [x2, y2] = P(72, a), dg = n * 10 + 90; bars += `<line style="--d:${(n % 6) * .09}s" transform-origin="${x1} ${y1}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    for (let n = 0; n < 12; n++) { const [x, y] = P(104, n * 30 * Math.PI / 180); dots += `<circle cx="${x}" cy="${y}" r="${n % 3 ? 1.6 : 3}"/>`; }
+    return `<div class="ag-fig ag-core" aria-hidden="true"><svg viewBox="0 0 300 300">
+      <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#BDF4FF"/><stop offset=".6" stop-color="#3FC8F0" stop-opacity=".55"/><stop offset="1" stop-color="#3FC8F0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="acH" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#3FC8F0" stop-opacity="0"/><stop offset=".8" stop-color="#3FC8F0" stop-opacity=".16"/><stop offset="1" stop-color="#3FC8F0" stop-opacity="0"/></radialGradient>
+        <path id="acT" d="M150 150m-121 0a121 121 0 1 1 242 0a121 121 0 1 1 -242 0"/></defs>
+      <circle class="ac-haze" cx="150" cy="150" r="150" fill="url(#acH)"/>
+      <g class="ac-r1">${ticks}<circle cx="150" cy="150" r="143"/></g>
+      <g class="ac-r2"><circle cx="150" cy="150" r="126" pathLength="100" stroke-dasharray="18 3 6 3 30 4 2 4 8 22"/></g>
+      <g class="ac-txt"><text><textPath href="#acT">KKANG · 119 AI CORE · ONLINE · FIRE SAFETY · KKANG · 119 AI CORE · ONLINE · FIRE SAFETY ·</textPath></text></g>
+      <g class="ac-r3"><circle cx="150" cy="150" r="104" stroke-dasharray="1 5"/>${dots}</g>
+      <g class="ac-r4"><path d="M150 62a88 88 0 0 1 76.2 44"/><path d="M226.2 194a88 88 0 0 1 -76.2 44"/><path d="M73.8 194a88 88 0 0 1 0 -88"/></g>
+      <g class="ac-r5"><path d="M150 72a78 78 0 0 1 55.2 22.8"/><path d="M94.8 205.2A78 78 0 0 1 72 150"/></g>
+      <g class="ac-bars">${bars}</g>
+      <g class="ac-core"><circle class="ac-glow" cx="150" cy="150" r="58" fill="url(#acG)"/>
+        <polygon class="ac-hex" points="150,112 183,131 183,169 150,188 117,169 117,131"/>
+        <path class="ac-fire" d="M150 122c10 12 18 22 18 34a18 18 0 0 1-36 0c0-7 3-12 7-16 0 6 3 9 6 10-1-10 0-18 5-28Z"/></g>
+      <g class="ac-ping"><circle cx="150" cy="150" r="70"/></g>
+      <rect class="ac-scan" x="20" y="148" width="260" height="4" rx="2"/>
+    </svg><span class="rb-say" id="agBubble"></span></div>`;
   }
-  function chrShow(p) {
-    const src = `agent/${CHR[chrI]}-${p}.webp`; if (src === chrCur) return; chrCur = src;
-    const [a, b] = fig.querySelectorAll('.ch-img'), on = a.classList.contains('on') ? a : b, off = on === a ? b : a;
-    off.onload = () => { if (chrCur !== src) return; off.classList.add('on'); on.classList.remove('on'); fig.dataset.pose = p; };
-    off.src = src;
-  }
-  function chrNext() { chrI = (chrI + 1) % CHR.length; try { localStorage.setItem('kkang:agent:chr', chrI); } catch (e) { } chrPreload(); }
-  function chrPreload() { ['idle', 'hello', 'talk', 'think', 'look'].forEach(p => { const i = new Image(); i.src = `agent/${CHR[chrI]}-${p}.webp`; }); }
-  function chrMount() {
-    try { localStorage.setItem('kkang:agent:chr', chrI); } catch (e) { }
-    chrPreload(); fig.dataset.who = CHR_NM[CHR[chrI]];
-    let wasThink = false;
-    new MutationObserver(() => { const t = /\bthink\b/.test(fig.className); if (t && !wasThink) { thinkN++; chrNext(); fig.dataset.who = CHR_NM[CHR[chrI]]; } wasThink = t; chrShow(chrPose()); }).observe(fig, { attributes: true, attributeFilter: ['class'] });
-    chrShow('idle');
-  }
+
   const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
   function wave() { pose('wave', 2600); }
   /* 가만히 있을 때 가끔 하는 몸짓 — 한 바퀴 돌기 · 점프 · 만세 · 두리번 */
@@ -129,7 +127,7 @@ const KKAgent = (() => {
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
       <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
-    const fw = document.createElement('div'); fw.innerHTML = chrHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig); chrMount();
+    const fw = document.createElement('div'); fw.innerHTML = coreHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
