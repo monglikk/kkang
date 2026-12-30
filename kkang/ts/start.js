@@ -170,8 +170,9 @@
       const pf = $('ppFiles');
       if (pf && pf.isConnected) { const base = pf.dataset.f, fl = KKFiles.inFolder(ix, base, true).sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'ko') || a.name.localeCompare(b.name, 'ko'));
         if (fl.length) { const nd = $('ppNoDeck'); if (nd) nd.remove();
-          pf.innerHTML = `<h2 class="pc-h">파일 ${fl.length}개 <small>비공개 · 누르면 파일 보관함에서 열기</small></h2><div class="pp-fl">${fl.map(x => { const k = KKFiles.kind(x.ext), rest = (x.folder || '') === base ? '' : (x.folder || '').slice(base.length + KKFiles.SEP.length).split(KKFiles.SEP).join(' › ');
-            return `<a class="pp-fi" href="files.html#${encodeURIComponent(x.folder || '')}"><span class="pp-fk ${k[1]}">${E(k[0])}</span><span class="pp-fn"><b>${E(x.name)}</b><small>${rest ? `📁 ${E(rest)} · ` : ''}${KKFiles.size(x.size)}</small></span></a>`; }).join('')}</div>`; } }
+          pf.innerHTML = `<h2 class="pc-h">파일 ${fl.length}개 <small>비공개 · 누르면 앱에서 바로 보기</small></h2><div class="pp-fl">${fl.map(x => { const k = KKFiles.kind(x.ext), rest = (x.folder || '') === base ? '' : (x.folder || '').slice(base.length + KKFiles.SEP.length).split(KKFiles.SEP).join(' › ');
+            return `<a class="pp-fi" data-fid="${E(x.id)}" href="files.html#${encodeURIComponent(x.folder || '')}"><span class="pp-fk ${k[1]}">${E(k[0])}</span><span class="pp-fn"><b>${E(x.name)}</b><small>${rest ? `📁 ${E(rest)} · ` : ''}${KKFiles.size(x.size)}</small></span></a>`; }).join('')}</div>`;
+          pf.querySelectorAll('[data-fid]').forEach(a => { const it = fl.find(z => z.id === a.dataset.fid); if (!it || typeof KKView === 'undefined' || !KKView.can(it)) return; a.onclick = e => { e.preventDefault(); if (typeof KKLOG !== 'undefined') KKLOG.add('file', '파일 보기 — ' + it.name, 'files.html#' + encodeURIComponent(it.folder || '')); KKView.open(it); }; }); } }
       /* 세부 폴더 칸에도 파일 수 · 파일 이름 */
       document.querySelectorAll('.pp-t[data-full]').forEach(t => { const fl = KKFiles.inFolder(ix, t.dataset.full, true); if (!fl.length) return; const dn = +t.dataset.dn || 0, sm = t.querySelector('.pp-n small'); t.classList.remove('empty');
         if (sm) sm.textContent = (dn ? `교안 ${dn}개 · ` : '') + `파일 ${fl.length}개`;

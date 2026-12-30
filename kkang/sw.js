@@ -1,9 +1,9 @@
 /* TAESTEP 서비스 워커 — 인터넷이 될 때는 늘 최신 화면, 끊겼을 때만 받아 둔 사본으로 연다 (교안·그림·GitHub 요청은 건드리지 않음) */
-const CACHE = 'taestep-v124';
+const CACHE = 'taestep-v125';
 const safe = p => { try { return decodeURIComponent(p); } catch (e) { return p; } };
 const DCACHE = 'tsdata-v1'; // 교안 · 그림 보관 (앱 판이 바뀌어도 지우지 않는다)
 const DATA = /\/kkang\/(decks\/[^/]+\.json|media\/.+\.(json|png|jpe?g|webp|gif|svg))$|\/assets\/.+\.(png|jpe?g|webp|gif|svg)$/i;
-const CORE = ['./', 'index.html', 'studio.html', 'play.html', 'device.html', 'ts/device.js', 'ts/engine.css', 'ts/app.css', 'ts/fonts.css', 'ts/icons.js', 'ts/engine.js', 'ts/store.js', 'ts/access.js', 'ts/start.js', 'ts/folders.js', 'ts/log.js', 'ts/agent.js', 'media/agent-emblem.webp', 'schedule.html', 'notes.html', 'photos.html', 'perf.html', 'assets.html', 'ts/photos.js', 'files.html', 'ts/files.js', 'ts/files-core.js', 'ts/cal.js', 'ts/cal.css', 'ts/my.js', 'ts/my.css', 'ts/edit.js', 'ts/export.js', 'ts/outline.js', 'ts/check.js', 'ts/pptx.js', 'ts/home.js', 'ts/studio.js', 'ts/play.js', 'icon.svg', 'manifest.webmanifest', 'ts/fonts-serif.css', 'ts/vendor/katex/katex.min.css'];
+const CORE = ['./', 'index.html', 'studio.html', 'play.html', 'device.html', 'ts/device.js', 'ts/engine.css', 'ts/app.css', 'ts/fonts.css', 'ts/icons.js', 'ts/engine.js', 'ts/store.js', 'ts/access.js', 'ts/start.js', 'ts/folders.js', 'ts/log.js', 'ts/agent.js', 'media/agent-emblem.webp', 'schedule.html', 'notes.html', 'photos.html', 'perf.html', 'assets.html', 'ts/photos.js', 'files.html', 'ts/files.js', 'ts/files-core.js', 'ts/viewer.js', 'ts/viewer.css', 'ts/cal.js', 'ts/cal.css', 'ts/my.js', 'ts/my.css', 'ts/edit.js', 'ts/export.js', 'ts/outline.js', 'ts/check.js', 'ts/pptx.js', 'ts/home.js', 'ts/studio.js', 'ts/play.js', 'icon.svg', 'manifest.webmanifest', 'ts/fonts-serif.css', 'ts/vendor/katex/katex.min.css'];
 /* 명조 글꼴 조각(3MB 남짓)은 설치를 막지 않고 뒤에서 받아 둔다 */
 const extras = () => fetch('ts/fonts/serif700/index.json').then(r => r.ok ? r.json() : []).then(l => caches.open(CACHE).then(c => l.reduce((p, u) => p.then(() => c.match(u)).then(m => m || fetch(u).then(r => r.ok ? c.put(u, r) : null)).catch(() => null), Promise.resolve()))).catch(() => null);
 self.addEventListener('activate', e => { e.waitUntil(extras()); });
@@ -26,6 +26,7 @@ function bigVideo(req, m) {
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  if (e.request.method === 'GET' && u.origin === location.origin && /\/vendor\/[^/]+-\d[^/]*\//.test(u.pathname)) { e.respondWith(caches.open('kkang-vendor').then(k => k.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok && r.status === 200) k.put(e.request, r.clone()).catch(() => { }); return r; })))); return; }
   const big = e.request.method === 'GET' && u.origin === location.origin && BIG.exec(decodeURIComponent(u.pathname)); if (big) { e.respondWith(bigVideo(e.request, big)); return; }
   /* 교안 · 그림: 인터넷이 되면 늘 새것을 받고(브라우저가 붙들고 있는 사본을 쓰지 않고 서버에 물어본다) 받아 둔다. 끊겼을 때만 받아 둔 것으로 (인터넷 없이 발표) — 영상은 담지 않는다 */
   if (e.request.method === 'GET' && u.origin === location.origin && !e.request.headers.get('range') && DATA.test(safe(u.pathname))) { const key = u.origin + u.pathname;

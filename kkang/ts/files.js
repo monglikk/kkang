@@ -66,11 +66,11 @@
     if ($('flNewF')) $('flNewF').onclick = newFolder;
     main.querySelectorAll('.fl-r').forEach(r => { const x = ix.items.find(y => y.id === r.dataset.id); if (!x) return;
       r.querySelector('[data-a=dl]').onclick = () => guard(() => K.download(x), '내려받는 중…', null, () => LOG('file', '파일 내려받기 — ' + x.name, 'files.html#' + encodeURIComponent(x.folder || '')));
-      const v = r.querySelector('[data-a=view]'); if (v) v.onclick = () => view(x);
+      const v = r.querySelector('[data-a=view]'); if (v) v.onclick = () => view(x); const v2 = r.querySelector('[data-a=view2]'); if (v2) { v2.onclick = () => view(x); v2.onkeydown = e => { if (e.key === 'Enter') view(x); }; }
       r.querySelector('[data-a=mv]').onclick = () => moveTo([x]); r.querySelector('[data-a=rm]').onclick = () => remove([x]); });
   }
-  const canView = x => /^(pdf|jpe?g|png|gif|webp|txt|md)$/.test(x.ext || '');
-  const row = x => { const [kn, kc] = K.kind(x.ext); return `<div class="fl-r" data-id="${E(x.id)}"><span class="fl-k ${kc}">${E(kn)}</span><span class="fl-n"><b title="${E(x.name)}">${E(x.name)}</b><small>${K.size(x.size)} · ${day(x.added)}</small></span><span class="fl-a">${canView(x) ? `<button class="my-btn sm ghost" data-a="view" title="열어 보기">${IC.eye}<span>보기</span></button>` : ''}<button class="my-btn sm pri" data-a="dl" title="내려받기">${IC.down}<span>받기</span></button><button class="my-btn sm ghost" data-a="mv" title="다른 폴더로 옮기기">${IC.move}</button><button class="my-btn sm ghost danger" data-a="rm" title="지우기">${IC.trash}</button></span></div>`; };
+  const canView = x => typeof KKView !== 'undefined' ? KKView.can(x) : /^(pdf|jpe?g|png|gif|webp|txt|md)$/.test(x.ext || '');
+  const row = x => { const [kn, kc] = K.kind(x.ext); return `<div class="fl-r" data-id="${E(x.id)}"><span class="fl-k ${kc}">${E(kn)}</span><span class="fl-n"${canView(x) ? ' data-a="view2" role="button" tabindex="0" title="앱에서 열어 보기"' : ''}><b title="${E(x.name)}">${E(x.name)}</b><small>${K.size(x.size)} · ${day(x.added)}</small></span><span class="fl-a">${canView(x) ? `<button class="my-btn sm ghost" data-a="view" title="열어 보기">${IC.eye}<span>보기</span></button>` : ''}<button class="my-btn sm pri" data-a="dl" title="내려받기">${IC.down}<span>받기</span></button><button class="my-btn sm ghost" data-a="mv" title="다른 폴더로 옮기기">${IC.move}</button><button class="my-btn sm ghost danger" data-a="rm" title="지우기">${IC.trash}</button></span></div>`; };
   function tools() {
     const t = $('myTools'); t.innerHTML = st === 'ok' ? `<label class="my-btn pri" id="flUpBtn">${IC.up}<span>파일 올리기</span><input type="file" id="flFile" multiple hidden></label>` : '';
     if ($('flFile')) $('flFile').onchange = e => { const fl = [...e.target.files]; e.target.value = ''; if (fl.length) askUpload(fl, cur); };
@@ -107,6 +107,7 @@
       guard(async () => { ix.folders.push(full); go(full); }, '', '폴더를 만들었습니다 — 파일을 올리면 저장됩니다'); };
   }
   async function view(x) {
+    if (typeof KKView !== 'undefined') { LOG('file', '파일 보기 — ' + x.name, 'files.html#' + encodeURIComponent(x.folder || '')); return KKView.open(x); }
     const w = window.open('', '_blank'); if (w) w.document.title = x.name;
     try { const b = await K.blob(x), type = x.ext === 'pdf' ? 'application/pdf' : /^(txt|md)$/.test(x.ext) ? 'text/plain;charset=utf-8' : b.type || 'image/' + x.ext; const u = URL.createObjectURL(new Blob([b], { type })); if (w) w.location.href = u; else location.href = u; }
     catch (e) { if (w) w.close(); toast(e.message, true); }

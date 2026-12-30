@@ -1,0 +1,27 @@
+/* KKANG 문서 보기(viewer.js) */
+html.kv-on, html.kv-on body { overflow: hidden; }
+.kv { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: #1B1C20; color: #F2F4F8; font-family: inherit; }
+.kv-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #0B0706; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.kv-t { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv-pg { flex: none; font-size: 14px; color: #FFD2AA; font-weight: 700; padding: 0 4px; }
+.kv-b { flex: none; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: inherit; cursor: pointer; }
+.kv-b svg, .kv-go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#kvX { background: #FF8A3D; border-color: #FF8A3D; color: #1A0B02; }
+.kv-body { --kvz: 1; min-width: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 16px 12px max(24px, env(safe-area-inset-bottom)); }
+.kv-pages { display: grid; justify-items: center; gap: 16px; }
+.kv-page { position: relative; width: calc(min(100%, 920px) * var(--kvz)); min-height: 200px; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, .45); border-radius: 2px; overflow: hidden; }
+.kv-body.zoomed .kv-pages { justify-items: start; } .kv-body.zoomed .kv-page { width: calc(920px * var(--kvz)); max-width: none; }
+.kv-page.ok { aspect-ratio: auto; min-height: 0; }
+.kv .kv-page > svg, .kv .kv-page > canvas { display: block; width: 100% !important; height: auto !important; max-width: none; }
+.kv-pn { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .45); padding: 2px 8px; border-radius: 10px; pointer-events: none; }
+.kv-page:not(.ok)::before { content: ''; position: absolute; left: 50%; top: 40%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; border: 3px solid #ddd; border-top-color: #FF8A3D; animation: kvSpin 1s linear infinite; }
+.kv-perr { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #a33; font-size: 15px; }
+.kv-wait { display: grid; justify-items: center; gap: 16px; padding: 18vh 20px; text-align: center; font-size: 17px; color: #FFD2AA; }
+.kv-wait i { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .15); border-top-color: #FF8A3D; animation: kvSpin 1s linear infinite; }
+@keyframes kvSpin { to { transform: rotate(360deg); } }
+.kv-err { max-width: 520px; margin: 14vh auto; padding: 24px; border-radius: 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); text-align: center; }
+.kv-err b { font-size: 19px; } .kv-err p { color: #A8AFBD; font-size: 14px; overflow-wrap: anywhere; }
+.kv-go { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: #FF8A3D; color: #1A0B02; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.kv-img { display: grid; place-items: center; min-height: 100%; } .kv-img img { max-width: calc(100% * var(--kvz)); height: auto; }
+.kv-txt { max-width: 920px; margin: 0 auto; padding: 20px; background: #fff; color: #111; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.7; border-radius: 4px; }
+@media (max-width: 560px) { .kv-b { width: 38px; height: 38px; } .kv-t { font-size: 14px; } .kv-body { padding: 10px 6px 20px; } .kv-pages { gap: 10px; } }
