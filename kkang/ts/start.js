@@ -166,6 +166,12 @@
     if (typeof KKFiles === 'undefined') return; const el = document.querySelector('.fl-tile small'); if (!el) return;
     const st = await KKFiles.state(); if (st === 'notoken') { el.textContent = 'GitHub 연결 후 사용 · 비공개'; return; } if (st !== 'ok') { el.textContent = '토큰에 비공개 저장소 추가 필요'; return; }
     try { const ix = KKFiles.cached() || await KKFiles.readIndex(); const n = KKFiles.inFolder(ix, folder, true).length; if (el.isConnected) el.textContent = n ? `파일 ${n}개 · 비공개` : '비어 있음 · 끌어다 놓아 올리기';
+      /* 세부 폴더 화면: 들어 있는 파일을 바로 보여 준다(더 깊은 폴더의 파일은 폴더 이름과 함께) */
+      const pf = $('ppFiles');
+      if (pf && pf.isConnected) { const base = pf.dataset.f, fl = KKFiles.inFolder(ix, base, true).sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'ko') || a.name.localeCompare(b.name, 'ko'));
+        if (fl.length) { const nd = $('ppNoDeck'); if (nd) nd.remove();
+          pf.innerHTML = `<h2 class="pc-h">파일 ${fl.length}개 <small>비공개 · 누르면 파일 보관함에서 열기</small></h2><div class="pp-fl">${fl.map(x => { const k = KKFiles.kind(x.ext), rest = (x.folder || '') === base ? '' : (x.folder || '').slice(base.length + KKFiles.SEP.length).split(KKFiles.SEP).join(' › ');
+            return `<a class="pp-fi" href="files.html#${encodeURIComponent(x.folder || '')}"><span class="pp-fk ${k[1]}">${E(k[0])}</span><span class="pp-fn"><b>${E(x.name)}</b><small>${rest ? `📁 ${E(rest)} · ` : ''}${KKFiles.size(x.size)}</small></span></a>`; }).join('')}</div>`; } }
       /* 세부 폴더 칸에도 파일 수 · 파일 이름 */
       document.querySelectorAll('.pp-t[data-full]').forEach(t => { const fl = KKFiles.inFolder(ix, t.dataset.full, true); if (!fl.length) return; const dn = +t.dataset.dn || 0, sm = t.querySelector('.pp-n small'); t.classList.remove('empty');
         if (sm) sm.textContent = (dn ? `교안 ${dn}개 · ` : '') + `파일 ${fl.length}개`;
@@ -212,7 +218,7 @@
       const all = await listAll(); let html = '';
       if (sub) {
         const list = all.filter(x => (x.folder || '') === full || F.under(x.folder, full) && x.folder !== full).sort(newest);
-        html = filesTile(full) + (list.length ? head('교안') + list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : `<p class="pp-wait">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`);
+        html = filesTile(full) + `<div class="pp-files" id="ppFiles" data-f="${E(full)}"></div>` + (list.length ? head('교안') + list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : `<p class="pp-wait" id="ppNoDeck">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`);
       } else {
         /* 바로가기 */
         let tools = '';
