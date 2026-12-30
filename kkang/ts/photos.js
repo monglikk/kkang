@@ -104,7 +104,7 @@
     if (!f) {
       const fs = folders();
       h += `<h2 class="ph-h">폴더</h2><div class="ph-fs">${fs.map(n => { const a = inF(n); return `<button class="ph-f" data-f="${E(n)}"><span class="ph-cv">${a[0] ? `<img data-p="${E(a[0].thumb)}" alt="">` : IC.folder}</span><b>${E(n)}</b><small>${a.length ? `사진 ${a.length}장` : '비어 있음'}</small></button>`; }).join('')}<button class="ph-f new" id="phNewF"><span class="ph-cv">${IC.plus}</span><b>새 폴더</b><small>이름을 정해 만들기</small></button></div>`;
-      if (list.length) h += `<div class="ph-hrow"><h2 class="ph-h">폴더 없는 사진 ${list.length}장</h2><button class="my-btn sm pri" id="phMvAll">${IC.move}<span>모두 폴더로 옮기기</span></button></div>`;
+      if (list.length) h += `<div class="ph-hrow"><h2 class="ph-h">폴더 없는 사진 ${list.length}장</h2><span class="ph-hb" id="phHb"></span></div>${sel ? '<p class="ph-tip">옮길 사진을 하나씩 눌러 고르세요 (✓ 표시). 다 고르면 위의 [고른 ○장 옮기기] 를 누릅니다.</p>' : ''}`;
     }
     h += list.length ? `<div class="ph-grid${sel ? ' sel' : ''}">${list.map(x => `<button class="ph-t${sel && sel.has(x.id) ? ' on' : ''}" data-id="${E(x.id)}" title="${E(x.name)}"><img data-p="${E(x.thumb)}" alt="${E(x.name)}" loading="lazy"><i class="ph-ck">${IC.check}</i></button>`).join('')}</div>`
       : f ? `<div class="my-empty ph-empty">${IC.photo}<p>이 폴더에 아직 사진이 없습니다.<br>위의 <b>[사진 올리기]</b> 를 눌러 휴대폰 사진을 올리면, 다른 기기에서도 여기서 보고 내려받을 수 있습니다.</p></div>` : '';
@@ -112,8 +112,15 @@
     main.innerHTML = h; imgFill(main);
     main.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => go(b.dataset.f); });
     if ($('phNewF')) $('phNewF').onclick = newFolder;
-    if ($('phMvAll')) $('phMvAll').onclick = () => moveTo(inF(''));
-    main.querySelectorAll('.ph-t').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (sel) { sel.has(id) ? sel.delete(id) : sel.add(id); b.classList.toggle('on'); tools(); } else view(list, list.findIndex(x => x.id === id)); }; });
+    hb();
+    main.querySelectorAll('.ph-t').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (sel) { sel.has(id) ? sel.delete(id) : sel.add(id); b.classList.toggle('on'); tools(); hb(); } else view(list, list.findIndex(x => x.id === id)); }; });
+  }
+  /* '폴더 없는 사진' 줄의 단추: 평소엔 [골라서 폴더로 옮기기], 고르는 중엔 [고른 N장 옮기기] */
+  function hb() {
+    const el = $('phHb'); if (!el) return;
+    if (!sel) { el.innerHTML = `<button class="my-btn sm pri" id="phPick">${IC.check}<span>골라서 폴더로 옮기기</span></button>`; $('phPick').onclick = () => { sel = new Set(); draw(); }; return; }
+    const n = sel.size; el.innerHTML = `<button class="my-btn sm ghost" id="phPickX">취소</button><button class="my-btn sm pri" id="phPickGo"${n ? '' : ' disabled'}>${IC.move}<span>${n ? `고른 ${n}장 옮기기` : '사진을 눌러 고르세요'}</span></button>`;
+    $('phPickX').onclick = () => { sel = null; draw(); }; $('phPickGo').onclick = () => moveTo(ix.items.filter(x => sel.has(x.id)));
   }
   function tools() {
     const t = $('myTools');

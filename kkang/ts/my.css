@@ -138,3 +138,6 @@ body.fl-dragging::after { content: '여기에 놓으면 올라갑니다'; positi
 .my-top .my-back + .my-back { margin-left: -4px; } .my-top .my-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 560px) { .my-top .my-back:not(.my-prev) span { display: none; } .my-top .my-back:not(.my-prev) { padding: 0 10px; } }
 .ph-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; } .ph-hrow .ph-h { margin: 0; } .ph-hrow + .ph-grid { margin-top: 12px; } .ph-hrow .my-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.ph-tip { margin: 8px 0 0; font-size: 15px; color: #FFD2AA; } .ph-hb { display: inline-flex; gap: 6px; }
+/* 고르는 중: 휴대폰에서는 제목을 감춰 단추줄이 넘치지 않게 */
+@media (max-width: 560px) { .my-top:has(.ph-n) h1 { display: none; } .my-top:has(.ph-n) .my-tools { flex: 1; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; } .my-top:has(.ph-n) .my-tools .my-btn span { display: none; } .my-top:has(.ph-n) .my-tools .my-btn { padding: 0 10px; } }
