@@ -1262,3 +1262,34 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full .ag-core svg { filter: none; }
 @media (hover: hover) and (min-width: 901px) { .ag-full .ag-core svg { filter: drop-shadow(0 0 8px rgba(92, 225, 255, .55)); } }
 @media (prefers-reduced-motion: reduce) { .ag-core g, .ag-core .ac-glow, .ag-core .ac-hex { animation: none !important; } }
+/* 에이전트 본체 v5 — 사이버 AI 사람 (v4 고리 · 핵 모양을 그대로 쓰고, 사람 몸 · 머리를 더한다) */
+.ag-hum svg { width: 118%; aspect-ratio: 300 / 384; }
+.ag-hum .ac-txt { font-size: 9px; }
+.ag-hum .ah-out { stroke: #7FE7FF; stroke-width: 1.6; stroke-opacity: .9; }
+.ag-hum .ah-mesh { stroke: rgba(127, 231, 255, .32); stroke-width: 1; }
+.ag-hum .ah-strip { stroke: rgba(230, 255, 120, .6); stroke-width: 3; stroke-linecap: round; }
+.ag-hum .ah-helm { stroke: #FF9A4A; stroke-width: 2; fill: rgba(255, 140, 60, .14); }
+.ag-hum .ah-helm2 { stroke: rgba(255, 170, 100, .55); stroke-width: 1.2; } .ag-hum .ah-brim { stroke: #FFB070; stroke-width: 2.4; stroke-linecap: round; }
+.ag-hum .ah-visor { stroke: rgba(201, 246, 255, .7); stroke-width: 1; animation: ahVisor 3.2s ease-in-out infinite; }
+.ag-hum .ah-eye { fill: #FFFFFF; transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
+.ag-hum .ah-mouth rect { fill: #BDF4FF; opacity: .45; transform-box: fill-box; transform-origin: center; }
+.ag-hum .ah-fig { animation: ahFloat 4.2s ease-in-out infinite; }
+.ag-hum .ah-head { transition: transform .5s ease; transform-origin: 150px 182px; }
+.ag-hum .ah-scan { fill: rgba(170, 240, 255, .55); animation: ahScan 5.5s linear infinite; }
+.ag-hum .ah-halo .ac-r1, .ag-hum .ah-halo .ac-r2, .ag-hum .ah-halo .ac-r4, .ag-hum .ah-halo .ac-txt { transform-origin: 150px 112px; }
+.ag-hum .ac-core .ac-hex { transform-origin: center; }
+@keyframes ahFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ahBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
+@keyframes ahVisor { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@keyframes ahScan { 0% { transform: translateY(20px); opacity: 0; } 8% { opacity: 1; } 85% { opacity: .8; } 100% { transform: translateY(370px); opacity: 0; } }
+@keyframes ahTalk { 0%, 100% { transform: scaleY(1); opacity: .6; } 50% { transform: scaleY(3.2); opacity: 1; } }
+@keyframes ahNod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
+.ag-hum.think .ah-head { transform: rotate(-6deg); } .ag-hum.think .ah-eyes { animation: ahLook 1.1s ease-in-out infinite; }
+@keyframes ahLook { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+.ag-hum.speak .ah-mouth rect { animation: ahTalk .42s ease-in-out infinite; animation-delay: var(--d); }
+.ag-hum.speak .ah-head { animation: ahNod 1.6s ease-in-out infinite; }
+.ag-hum.wave .ah-head, .ag-hum.emo-peek .ah-head { animation: ahNod .9s ease-in-out 2; }
+.ag-hum.emo-jump .ah-fig, .ag-hum.emo-cheer .ah-fig { animation: ahHop .55s ease-in-out 2; }
+@keyframes ahHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.ag-fig.ag-hum.emo-spin svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ag-hum .ah-fig, .ag-hum .ah-scan, .ag-hum .ah-eye, .ag-hum .ah-visor { animation: none !important; } }
