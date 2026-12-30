@@ -66,6 +66,36 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
+  /* ── 본체 v3: 소방 캐릭터(웅이 · 영이 · 일구) 홀로그램 — 질문마다 번갈아 나오고, 상황마다 동작 그림이 바뀐다 ──
+     그림: agent/<캐릭터>-<동작>.webp (홀로그램 빛 · 줄을 미리 구워 둠 → 휴대폰에서 필터 없이 가볍다) */
+  const CHR = ['ung', 'yeong', 'ilgu'], CHR_NM = { ung: '웅이', yeong: '영이', ilgu: '일구' };
+  let chrI = (() => { try { return (+(localStorage.getItem('kkang:agent:chr') || 0) + 1) % 3; } catch (e) { return 0; } })(), chrCur = '', thinkN = 0;
+  const hud = () => { let t = ''; for (let k = 0; k < 60; k++) { const a = k * 6 * Math.PI / 180, r1 = k % 5 ? 92 : 87; t += `<line x1="${(100 + 96 * Math.cos(a)).toFixed(1)}" y1="${(100 + 96 * Math.sin(a)).toFixed(1)}" x2="${(100 + r1 * Math.cos(a)).toFixed(1)}" y2="${(100 + r1 * Math.sin(a)).toFixed(1)}"/>`; }
+    return `<svg class="ch-hud" viewBox="0 0 200 200" aria-hidden="true"><g class="h1"><circle cx="100" cy="100" r="96"/>${t}</g><g class="h2"><circle cx="100" cy="100" r="80" stroke-dasharray="2 6"/></g><g class="h3"><path d="M100 0a100 100 0 0 1 86.6 50"/><path d="M13.4 150A100 100 0 0 1 0 100"/></g><g class="h4"><path d="M100 22a78 78 0 0 1 67.5 39"/></g></svg>`; };
+  const chrHTML = () => `<div class="ag-fig ag-chr" aria-hidden="true">${hud()}<div class="ch-body"><img class="ch-img" alt=""><img class="ch-img" alt=""></div><i class="ch-scan"></i><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
+  function chrPose() {
+    const c = fig.className;
+    if (/\bthink\b/.test(c)) return thinkN % 2 ? 'look' : 'think';
+    if (/\bspeak\b/.test(c)) return 'talk';
+    if (/\bwave\b/.test(c)) return 'hello';
+    const m = c.match(/\bemo-(\w+)/); if (m) return { spin: 'dance', jump: 'jump', cheer: 'fight', peek: 'look' }[m[1]] || 'idle';
+    return 'idle';
+  }
+  function chrShow(p) {
+    const src = `agent/${CHR[chrI]}-${p}.webp`; if (src === chrCur) return; chrCur = src;
+    const [a, b] = fig.querySelectorAll('.ch-img'), on = a.classList.contains('on') ? a : b, off = on === a ? b : a;
+    off.onload = () => { if (chrCur !== src) return; off.classList.add('on'); on.classList.remove('on'); fig.dataset.pose = p; };
+    off.src = src;
+  }
+  function chrNext() { chrI = (chrI + 1) % CHR.length; try { localStorage.setItem('kkang:agent:chr', chrI); } catch (e) { } chrPreload(); }
+  function chrPreload() { ['idle', 'hello', 'talk', 'think', 'look'].forEach(p => { const i = new Image(); i.src = `agent/${CHR[chrI]}-${p}.webp`; }); }
+  function chrMount() {
+    try { localStorage.setItem('kkang:agent:chr', chrI); } catch (e) { }
+    chrPreload(); fig.dataset.who = CHR_NM[CHR[chrI]];
+    let wasThink = false;
+    new MutationObserver(() => { const t = /\bthink\b/.test(fig.className); if (t && !wasThink) { thinkN++; chrNext(); fig.dataset.who = CHR_NM[CHR[chrI]]; } wasThink = t; chrShow(chrPose()); }).observe(fig, { attributes: true, attributeFilter: ['class'] });
+    chrShow('idle');
+  }
   const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
   function wave() { pose('wave', 2600); }
   /* 가만히 있을 때 가끔 하는 몸짓 — 한 바퀴 돌기 · 점프 · 만세 · 두리번 */
@@ -99,7 +129,7 @@ const KKAgent = (() => {
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
       <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
-    const fw = document.createElement('div'); fw.innerHTML = robot(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
+    const fw = document.createElement('div'); fw.innerHTML = chrHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig); chrMount();
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
