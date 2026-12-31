@@ -591,6 +591,11 @@ export function start(fig, ready, opt = {}) {
   const wrap = fig.closest('.ag-figwrap') || fig;
   const D = 9, ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), hit = new T.Vector3();
   let SW = 1, SH = 1, sc = 1;
+  const METT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 16; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,140,60,0)'); g.addColorStop(.5, 'rgba(255,180,110,.35)'); g.addColorStop(.9, 'rgba(255,235,200,.9)'); g.addColorStop(1, 'rgba(255,255,255,1)');
+    const v = x.createLinearGradient(0, 0, 0, 16); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(.5, '#fff'); v.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 16); x.globalCompositeOperation = 'destination-in'; x.fillStyle = v; x.fillRect(0, 0, 256, 16); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const met = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: METT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); met.visible = false; S.add(met);
+  const metHead = spr(GLOW, 1, 1); metHead.material.color = new T.Color(0xffe2b8); metHead.visible = false; S.add(metHead);
+  let metAt = 1.5, metN = 0, metT0 = -9, metDur = 1.6, metA = new T.Vector3(), metB = new T.Vector3();
   const toWorld = (px, py, z = 0) => { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; return ray.ray.intersectPlane(plane, hit) ? hit.clone() : new T.Vector3(); };
   let push = 0;
   function pushTalk(hr) {
@@ -884,6 +889,14 @@ export function start(fig, ready, opt = {}) {
     stars[0].material.opacity = .75 + .2 * Math.sin(t * 1.7); stars[1].material.opacity = .5 + .4 * Math.sin(t * 2.9 + 1);
     if (t > shootAt + 1.4) { shootAt = t + 4 + Math.random() * 6; shootDir = Math.random() < .5 ? -1 : 1; shoot.userData.y = 8 + Math.random() * 8; }
     { const q = (t - shootAt) / 1.2; if (q >= 0 && q <= 1) { shoot.position.set(shootDir * (-18 + q * 36), shoot.userData.y - q * 5, -20); shoot.material.rotation = shootDir > 0 ? -.14 : Math.PI + .14; shoot.material.opacity = Math.sin(q * Math.PI); } else shoot.material.opacity = 0; }
+    { // 큰 유성: 3초마다 뒷배경을 가로질러, 왼쪽 위 → 오른쪽 아래 / 오른쪽 위 → 왼쪽 아래를 번갈아 (각도는 매번 다르게)
+      if (t > metAt) { const R = (a, b) => a + Math.random() * (b - a), [h0, h1] = metN++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)], at = h => { const a = h / 12 * Math.PI * 2; return [SW * (.5 + .62 * Math.sin(a)), SH * (.5 - .62 * Math.cos(a))]; };
+        metA = toWorld(...at(h0), -11); metB = toWorld(...at(h1), -11); metT0 = t; metDur = 1.4 + Math.random() * .7; metAt = t + 3; }
+      const u = (t - metT0) / metDur;
+      if (u >= 0 && u <= 1) { const e = u * u * (3 - 2 * u), hd = metA.clone().lerp(metB, e), dir = metB.clone().sub(metA), Lt = dir.length() * .4, op = Math.min(1, u / .12, (1 - u) / .25); dir.normalize();
+        met.position.copy(hd).addScaledVector(dir, -Lt / 2); met.rotation.z = Math.atan2(dir.y, dir.x); met.scale.set(Lt, Lt * .07, 1); met.material.opacity = op; met.visible = true;
+        metHead.position.copy(hd); metHead.material.opacity = op; metHead.scale.setScalar(Lt * .16); metHead.visible = true; }
+      else met.visible = metHead.visible = false; }
   }
   let raf = 0, shown = 0;
   function frame() {
