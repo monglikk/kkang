@@ -25,7 +25,8 @@ export function start(fig, ready) {
   S.add(new T.HemisphereLight(0xbfd8ff, 0x0a1a3a, .5));
   const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(1, 4, 5); S.add(key);
   const back = new T.PointLight(0x3fa8ff, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
-  const under = new T.PointLight(0x8fe1ff, 6, 3, 2); under.position.set(0, .35, .4); S.add(under);
+  const PZ = 1.25, UPV = new T.Vector3(0, 1, 0);
+  const under = new T.PointLight(0x8fe1ff, 6, 3, 2); under.position.set(0, .35, PZ + .4); S.add(under);
 
   /* ── 도우미 ── */
   const ADD = (c, op = 1) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false });
@@ -50,14 +51,14 @@ export function start(fig, ready) {
   const gridM = new T.LineDashedMaterial({ color: 0x4f94ff, dashSize: .035, gapSize: .085, transparent: true, opacity: .17, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -80; i <= 80; i++) gp.push(i * .55, .002, -40, i * .55, .002, 34); for (let i = -80; i <= 68; i++) gp.push(-44, .002, i * .5, 44, .002, i * .5);
   const grid = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM); grid.computeLineDistances(); S.add(grid);
-  const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.y = .004; S.add(fpool);
+  const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.set(0, .004, PZ * .6); S.add(fpool);
   // 받침: 빛나는 동심원 · 도는 점선 고리 · 퍼지는 물결
-  const pad = G(0, .01, 0); S.add(pad);
+  const pad = G(0, .01, PZ); S.add(pad);
   [[.55, .012], [.85, .016], [1.2, .01]].forEach(([r, t]) => glowRing(r, t, 0x4fb4ff, pad, [Math.PI / 2, 0, 0]));
   const dashRing = (r, n, w, col, op) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.RingGeometry(r - w, r + w, 8, 1, i * Math.PI * 2 / n, Math.PI * 2 / n * .55), ADD(col, op)); m.rotation.x = -Math.PI / 2; g.add(m); } pad.add(g); return g; };
   const dr1 = dashRing(1.02, 24, .018, 0xbdf4ff, .8), dr2 = dashRing(.7, 12, .03, 0x6fc6ff, .6), dr3 = dashRing(1.42, 60, .008, 0x8fe1ff, .55);
-  const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0x8fe1ff, .6)); m.rotation.x = -Math.PI / 2; m.position.y = .012; S.add(m); return m; });
-  const flare = new T.Mesh(new T.CircleGeometry(.7, 48), new T.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); flare.rotation.x = -Math.PI / 2; flare.position.y = .016; S.add(flare);
+  const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0x8fe1ff, .6)); m.rotation.x = -Math.PI / 2; m.position.set(0, .012, PZ); S.add(m); return m; });
+  const flare = new T.Mesh(new T.CircleGeometry(.7, 48), new T.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); flare.rotation.x = -Math.PI / 2; flare.position.set(0, .016, PZ); S.add(flare);
 
   /* ── 레이저 빛기둥(로봇 아래 → 바닥) ── */
   const beamTex = tex(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(140,220,255,0)'); g.addColorStop(.35, 'rgba(140,220,255,.5)'); g.addColorStop(1, 'rgba(180,240,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
@@ -85,6 +86,8 @@ export function start(fig, ready) {
   const ICON = {
     robot: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="9.5" ry="7.5" fill="#EEF4FA"/><circle cx="24" cy="38" r="2.4" fill="none" stroke="#6FD3FF" stroke-width="1.6"/><rect x="8" y="6" width="32" height="25" rx="12" fill="#EEF4FA"/><rect x="5.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="38.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="12.5" y="11" width="23" height="15" rx="6.5" fill="#05080F"/><rect x="17" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/><rect x="26.8" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/></svg>',
     heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
+    helibot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5h32" stroke="#3A4556" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5v4" stroke="#3A4556" stroke-width="2.4"/><rect x="15" y="8" width="18" height="13" rx="5.5" fill="#EEF4FA"/><rect x="15" y="8" width="18" height="4" rx="2" fill="#D8242C"/><rect x="18" y="12.5" width="12" height="6" rx="2.5" fill="#05080F"/><rect x="20.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><rect x="25.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><ellipse cx="24" cy="30" rx="10" ry="9" fill="#D8242C"/><path d="M15 32c3 4 15 4 18 0" stroke="#fff" stroke-width="2.4" fill="none"/><ellipse cx="24" cy="27" rx="4.5" ry="3.4" fill="#05080F"/><path d="M14 27l-4 7M34 27l4 7" stroke="#D8242C" stroke-width="3.4" stroke-linecap="round"/><path d="M19 38v5M29 38v5M15 44h8M25 44h8" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><path d="M34 22l8-6" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    truckbot: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="3" width="16" height="12" rx="4.5" fill="#D8242C"/><rect x="14" y="12" width="20" height="2.4" rx="1.2" fill="#B81E25"/><rect x="18.5" y="8" width="11" height="5" rx="2" fill="#05080F"/><rect x="20.6" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="25.4" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="21" y="1.5" width="3" height="2" rx=".8" fill="#FF4A3D"/><rect x="24" y="1.5" width="3" height="2" rx=".8" fill="#4A8BFF"/><rect x="13" y="16" width="22" height="15" rx="3" fill="#D8242C"/><rect x="16.5" y="18" width="15" height="4.5" rx="1.5" fill="#05080F"/><rect x="19" y="25" width="10" height="3.6" rx="1" fill="#C9D6E3"/><rect x="14.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><rect x="30.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><circle cx="10" cy="19" r="4.2" fill="#121519"/><circle cx="10" cy="19" r="2" fill="#C9D6E3"/><circle cx="38" cy="19" r="4.2" fill="#121519"/><circle cx="38" cy="19" r="2" fill="#C9D6E3"/><rect x="7.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="35.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="16" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="25.5" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="15" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/><rect x="24.5" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/></svg>',
     truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
   };
   const nodes = [];
@@ -105,10 +108,10 @@ export function start(fig, ready) {
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
   const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
-  const FK = ['robot', 'heli', 'truck'];
-  const flowN = FK.map((k, i) => node(k, [-.66 + i * .66, 3.86, .1], .22, i === 0));
+  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot'];
+  const flowN = FK.map((k, i) => node(k, [-1.32 + i * .66, 3.86, .1], .22, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry(1.32, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 3.86, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry(2.64, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 3.86, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -233,8 +236,58 @@ export function start(fig, ready) {
   }
   const sirR = spr(REDG, .34, 1), sirB = spr(BLUEG, .34, 1); sirR.position.set(.52, .39, .13); sirB.position.set(.52, .39, -.13); truck.add(sirR, sirB);
   for (const sz of [-1, 1]) { const hl = spr(GLOW, .2, .9); hl.position.set(.85, -.06, sz * .2); truck.add(hl); }
-  const FORMS = { robot: robotG, heli: heliG, truck: truckG };
-  heliG.scale.setScalar(0); truckG.scale.setScalar(0); heliG.visible = truckG.visible = false;
+  const faceEyesZ = (g, x, y, z, gap) => { for (const sx of [-1, 1]) { const e = new T.Mesh(new T.CapsuleGeometry(.032, .045, 6, 12), eyeM); e.position.set(x + sx * gap, y, z); e.scale.z = .4; g.add(e); eyes.push(e); const gl = spr(GLOW, .22, .85); gl.position.set(x + sx * gap, y, z + .02); g.add(gl); } };
+  const wheelX = (g, x, y, z, r, w) => { const q = G(x, y, z); const ti = new T.Mesh(new T.CylinderGeometry(r, r, w, 24), tireM); ti.rotation.z = Math.PI / 2; q.add(ti); const hb = new T.Mesh(new T.CylinderGeometry(r * .55, r * .55, w + .006, 16), silver); hb.rotation.z = Math.PI / 2; q.add(hb); g.add(q); return q; };
+  const yellow = new T.MeshBasicMaterial({ color: 0xffd25a, toneMapped: false });
+  // 소방차 로봇: 빨간 몸 · 헬멧 · 앞 유리 가슴 · 어깨와 무릎에 바퀴 · 등에 사다리
+  const tbG = G(); bot.add(tbG); const tb = G(); tbG.add(tb);
+  const tbArms = [], tbLegs = [], tbWheels = [];
+  { const chest = new T.Mesh(new RoundedBoxGeometry(.66, .5, .42, 3, .07), red); chest.position.y = .08; tb.add(chest);
+    const win = new T.Mesh(new RoundedBoxGeometry(.46, .14, .05, 2, .02), visor); win.position.set(0, .24, .21); tb.add(win);
+    const grill = new T.Mesh(new RoundedBoxGeometry(.28, .11, .04, 2, .015), silver); grill.position.set(0, -.04, .215); tb.add(grill);
+    for (const sx of [-1, 1]) { const hl = new T.Mesh(new RoundedBoxGeometry(.09, .06, .03, 2, .01), yellow); hl.position.set(sx * .24, -.04, .22); tb.add(hl); const g = spr(GLOW, .16, .8); g.position.set(sx * .24, -.04, .25); tb.add(g); }
+    decal(tb, .2, .1, 0, .1, .216);
+    const belt = new T.Mesh(new RoundedBoxGeometry(.5, .1, .36, 2, .03), dark); belt.position.y = -.22; tb.add(belt);
+    const hd = G(0, .5, 0); tb.add(hd);
+    const helm = new T.Mesh(new RoundedBoxGeometry(.42, .34, .38, 3, .12), red); hd.add(helm);
+    const brim = new T.Mesh(new RoundedBoxGeometry(.5, .04, .46, 2, .015), red); brim.position.set(0, -.1, .02); hd.add(brim);
+    const face = new T.Mesh(new RoundedBoxGeometry(.3, .15, .04, 2, .02), visor); face.position.set(0, -.02, .19); hd.add(face);
+    faceEyesZ(hd, 0, -.02, .215, .065);
+    const sb = new T.Mesh(new RoundedBoxGeometry(.18, .05, .08, 2, .015), dark); sb.position.y = .2; hd.add(sb);
+    for (const sx of [-1, 1]) { tbWheels.push(wheelX(tb, sx * .43, .26, 0, .13, .1));
+      const arm = G(sx * .43, .16, 0); tb.add(arm); const a = new T.Mesh(new RoundedBoxGeometry(.15, .4, .17, 2, .04), red); a.position.y = -.24; arm.add(a); const h = new T.Mesh(new RoundedBoxGeometry(.13, .1, .14, 2, .03), silver); h.position.y = -.48; arm.add(h); arm.rotation.z = sx * .08; tbArms.push(arm);
+      const leg = G(sx * .15, -.32, 0); tb.add(leg); const l = new T.Mesh(new RoundedBoxGeometry(.2, .32, .24, 2, .04), red); l.position.y = -.17; leg.add(l); const f = new T.Mesh(new RoundedBoxGeometry(.24, .08, .3, 2, .02), silver); f.position.set(0, -.36, .03); leg.add(f); tbWheels.push(wheelX(leg, sx * .125, -.18, 0, .08, .06)); tbLegs.push(leg);
+      const rl = new T.Mesh(new T.BoxGeometry(.03, .62, .03), silver); rl.position.set(sx * .1, .14, -.23); tb.add(rl); }
+    for (let i = 0; i < 6; i++) { const rg = new T.Mesh(new T.BoxGeometry(.2, .022, .022), silver); rg.position.set(0, -.12 + i * .1, -.23); tb.add(rg); }
+  }
+  const tbR = spr(REDG, .2, 1), tbB = spr(BLUEG, .2, 1); tbR.position.set(-.06, .74, 0); tbB.position.set(.06, .74, 0); tb.add(tbR, tbB);
+  // 소방헬기 로봇: 빨강 · 흰 둥근 몸 · 가슴 조종석 · 머리 위 날개 · 등 뒤 꼬리 날개 · 다리는 스키드
+  const hbG = G(); bot.add(hbG); const hbt = G(); hbG.add(hbt);
+  const hbArms = [];
+  { const tor = new T.Mesh(new T.SphereGeometry(.32, 40, 28), red); tor.scale.set(1, 1.05, .85); tor.position.y = .02; hbt.add(tor);
+    const bel = new T.Mesh(new T.SphereGeometry(.3, 40, 28), shell); bel.scale.set(.9, .55, .8); bel.position.set(0, -.12, .04); hbt.add(bel);
+    const dome = new T.Mesh(new T.SphereGeometry(.15, 32, 20), visor); dome.scale.set(1, .8, .5); dome.position.set(0, .1, .25); hbt.add(dome);
+    decal(hbt, .2, .1, 0, -.13, .265);
+    const hd = G(0, .5, 0); hbt.add(hd);
+    const sk = new T.Mesh(new RoundedBoxGeometry(.4, .3, .33, 4, .13), shell); hd.add(sk);
+    const cap = new T.Mesh(new RoundedBoxGeometry(.42, .1, .35, 3, .05), red); cap.position.y = .12; hd.add(cap);
+    const vz = new T.Mesh(new RoundedBoxGeometry(.3, .14, .05, 2, .03), visor); vz.position.set(0, -.01, .16); hd.add(vz);
+    faceEyesZ(hd, 0, -.01, .19, .065);
+    const ms = new T.Mesh(new T.CylinderGeometry(.025, .035, .12, 12), dark); ms.position.y = .22; hd.add(ms);
+    const boom = new T.Mesh(new T.CylinderGeometry(.03, .06, .52, 16), red); boom.rotation.x = -1.1; boom.position.set(0, .06, -.32); hbt.add(boom);
+    const fin = new T.Mesh(new RoundedBoxGeometry(.03, .2, .14, 2, .01), red); fin.position.set(0, .22, -.56); hbt.add(fin);
+    for (const sx of [-1, 1]) { const arm = G(sx * .36, .12, 0); hbt.add(arm); const a = new T.Mesh(new T.CapsuleGeometry(.07, .22, 6, 14), red); a.position.y = -.17; arm.add(a); const h = new T.Mesh(new T.SphereGeometry(.075, 20, 14), shell); h.position.y = -.35; arm.add(h); arm.rotation.z = sx * .2; hbArms.push(arm);
+      const st = new T.Mesh(new T.CylinderGeometry(.028, .028, .3, 10), silver); st.position.set(sx * .14, -.42, 0); hbt.add(st);
+      const sk2 = new T.Mesh(new T.CapsuleGeometry(.03, .38, 4, 10), silver); sk2.rotation.x = Math.PI / 2; sk2.position.set(sx * .16, -.6, .04); hbt.add(sk2); }
+  }
+  const hbRotor = G(0, .79, 0); hbt.add(hbRotor);
+  for (let i = 0; i < 4; i++) { const b = G(); b.rotation.y = i * Math.PI / 2; const m = new T.Mesh(new RoundedBoxGeometry(.58, .014, .06, 2, .006), dark); m.position.x = .29; b.add(m); hbRotor.add(b); }
+  { const d = new T.Mesh(new T.CircleGeometry(.6, 40), ADD(0xdff0ff, .07)); d.rotation.x = -Math.PI / 2; hbRotor.add(d); }
+  const hbTail = G(.03, .24, -.6); hbt.add(hbTail);
+  for (let i = 0; i < 2; i++) { const m = new T.Mesh(new T.BoxGeometry(.012, .22, .025), dark); m.rotation.x = i * Math.PI / 2; hbTail.add(m); }
+  const hbBeacon = spr(REDG, .2, 1); hbBeacon.position.set(0, .33, -.58); hbt.add(hbBeacon);
+  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG };
+  [heliG, truckG, hbG, tbG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
@@ -286,16 +339,19 @@ export function start(fig, ready) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36 * .83 / .95, floorY = () => base.position.y + TH * sc * K;
-  const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + .35 * sc);
+  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72 };
+  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot';
+  const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
+  const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
-  let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
+  let walkPh = 0, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
   /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
-  const truckFits = (v) => { const u = sc * K, lo = yLow() + .02; for (const dx of [-1, 1]) for (const dz of [-.4, .4]) for (const dy of [-TH, .5]) { const q = new T.Vector3(v.x + dx * .95 * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
-  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (truckFits(v)) return v; } return park(); };
+  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78] };
+  const truckFits = (v, f = form) => { const u = sc * K, lo = yLow() + .02, [hx, hz, y0, y1] = DIM[f] || DIM.truck; for (const dx of [-1, 1]) for (const dz of [-hz, hz]) for (const dy of [y0, y1]) { const q = new T.Vector3(v.x + dx * hx * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
+  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (.5 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (truckFits(v)) return v; } return park(); };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
   const burst = spr(GLOW, 1, 0); S.add(burst);
@@ -307,32 +363,34 @@ export function start(fig, ready) {
   function fly(t, dt, busy) {
     if (!lock && busy && (mode === 'fly' || mode === 'drive')) { mode = 'back'; wps = []; }
     if (!lock && mode === 'home' && !busy && t > until) { const f = Math.random() < .5 ? 'heli' : 'truck'; setForm(f, t); mode = f === 'heli' ? 'fly' : 'drive'; wps = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, f === 'heli' ? pick : pickFloor); until = t + (f === 'heli' ? 3 : 5); }
-    if (lock) { if (!wps.length) { wps = [lock === 'heli' ? pick() : pickFloor()]; until = t + (lock === 'heli' ? 3 : 5); } }
+    if (lock) { if (!wps.length) { wps = [AIR(lock) ? pick() : pickFloor()]; until = t + (AIR(lock) ? 3 : 5); } }
     let tgt = home();
     if (mode === 'fly' || mode === 'drive') {
       tgt = wps[0] || tgt;
-      if (wps.length && (pos.distanceTo(tgt) < .35 * sc || t > until)) { wps.shift(); until = t + (mode === 'drive' ? 5 : 3); if (!wps.length && !lock) mode = 'back'; }
+      if (GROUND(form)) { tgt = tgt.clone(); tgt.y = floorY(); }
+      if (wps.length && (pos.distanceTo(tgt) < .35 * sc || t > until)) { wps.shift(); until = t + (mode === 'drive' ? 5 : 3); if (!wps.length && !lock) mode = 'back';
+        else if (!lock && Math.random() < .45) { const sw = { heli: 'helibot', helibot: 'heli', truck: 'truckbot', truckbot: 'truck' }[form]; if (sw) { setForm(sw, t); until = t + 4; } } }
     }
     if (mode === 'back') {
-      tgt = form === 'truck' ? park() : home();
+      tgt = GROUND(form) ? park() : home();
       if (pos.distanceTo(tgt) < .12 * sc) { if (form !== 'robot') setForm('robot', t); if (form === 'robot' && pos.distanceTo(home()) < .1 * sc) { mode = 'home'; until = t + 5 + Math.random() * 4; } }
     }
-    const car = form === 'truck';
+    const car = GROUND(form), walker = form === 'truckbot';
     const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = (car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (walker ? 1.7 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
     if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
     if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
     const hv = Math.hypot(vel.x, vel.z), sp = vel.length() / mx, fast = mode !== 'home' ? Math.min(1, sp * 2) : 0;
     // 몸 방향
     let rx = 0, rz = 0;
-    if (form === 'robot') { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
+    if (form === 'robot' || form === 'helibot' || walker) { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
     else {
       if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
       else if (form === 'heli' && !wps.length) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
       if (form === 'heli') { rz = -Math.min(.4, hv / mx * .6) + .04 * Math.sin(t * 2); rx = .05 * Math.sin(t * 1.3); }
-      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .83 * sc * K); }); }
+      if (form === 'truck') { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .83 * sc * K); }); }
     }
     bot.rotation.set(rx, heading, rz);
     // 변신(줄었다 커지며 빙글, 빛 터짐)
@@ -349,13 +407,18 @@ export function start(fig, ready) {
     thr.material.opacity = (.25 + fast * .7) * robotG.scale.x;
     if (heliG.visible) { rotor.rotation.y += dt * 26; tailR.rotation.z += dt * 40; hBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; }
     if (truckG.visible) { const on = Math.sin(t * 12) > 0; sirR.material.opacity = on ? 1 : .08; sirB.material.opacity = on ? .08 : 1; }
+    if (tbG.visible) { const on = Math.sin(t * 12) > 0; tbR.material.opacity = on ? 1 : .08; tbB.material.opacity = on ? .08 : 1;
+      const wv = Math.min(1, hv / mx * 2.5); walkPh += hv * dt / (.2 * sc * K); const sw = Math.sin(walkPh) * .55 * wv;
+      tbLegs[0].rotation.x = sw; tbLegs[1].rotation.x = -sw; tbArms[0].rotation.x = -sw * .8; tbArms[1].rotation.x = sw * .8; tb.position.y = Math.abs(Math.sin(walkPh)) * .035 * wv;
+      if (wv < .1) { tbArms[0].rotation.z = -.08 - .1 * Math.sin(t * 2); tbArms[1].rotation.z = .08 + .1 * Math.sin(t * 2); } }
+    if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
   /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
   const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
   const mark = () => bar.querySelectorAll('.ag-form').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (lock || 'robot'))));
-  function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; setForm(k, t); mode = k === 'heli' ? 'fly' : 'drive'; wps = []; } mark(); }
-  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['truck', '소방차', '소방차 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; wps = []; } mark(); }
+  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
   function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
@@ -364,7 +427,7 @@ export function start(fig, ready) {
   const scr = new T.Vector3();
   const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc * K, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) return fig.click();
     if (!lock || e.target.closest('.ag-forms')) return; const px = e.clientX - hr.left, py = e.clientY - hr.top;
-    if (lock === 'heli') { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
+    if (AIR(lock)) { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
     else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; if (!truckFits(v)) { for (let k = 1; k <= 12; k++) { const w = v.clone().lerp(park(), k / 12); if (truckFits(w)) { wps = [w]; break; } } } else wps = [v]; }
     until = performance.now() / 1000 + 6; };
   cv.parentElement.addEventListener('pointerdown', onTap);
@@ -416,8 +479,8 @@ export function start(fig, ready) {
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const top = Math.max(.1, clock[2].position.y - .21); const on = .5 + .5 * near; beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
-    motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
+    const top = Math.max(.1, clock[2].position.y - .21); const on = .5 + .5 * near; beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; const bA = new T.Vector3(0, top, clock[2].position.z), bB = new T.Vector3(0, .01, PZ), bd = bA.clone().sub(bB), bl = bd.length(); bd.normalize(); [beam, core, coreW].forEach(o => { o.position.copy(bB).addScaledVector(bd, bl / 2); o.quaternion.setFromUnitVectors(UPV, bd); o.scale.y = bl; });
+    motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.copy(bB).addScaledVector(bd, q * bl).add(new T.Vector3(Math.cos(u.a + t) * u.r * (1 - q), 0, Math.sin(u.a + t) * u.r * (1 - q))); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
     { const ci = Math.floor(t / 3) % 4; clock.forEach((n, i) => n.userData.set(i === ci)); }
