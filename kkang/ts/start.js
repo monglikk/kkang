@@ -105,11 +105,11 @@
     clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
     let n = 0;
-    const fall = () => { if (document.hidden || !bg.isConnected) return; const [from, to] = n++ % 2 ? [10, 4] : [1, 8];
+    const fall = () => { if (document.hidden || !bg.isConnected) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
       const [x0, y0] = at(from), [x1, y1] = at(to), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, big = Math.min(innerWidth, innerHeight);
       const m = document.createElement('i'); m.className = 'st-meteor'; m.style.width = Math.round(big * .45 + 120) + 'px'; bg.appendChild(m);
       const tf = (x, y) => `translate(${x}px, ${y}px) rotate(${ang}deg) translateX(-100%)`;
-      const an = m.animate([{ transform: tf(x0, y0), opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 }, { transform: tf(x1, y1), opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.35,.1,.6,1)' });
+      const an = m.animate([{ transform: tf(x0, y0), opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 }, { transform: tf(x1, y1), opacity: 0 }], { duration: 1400 + Math.random() * 700, easing: 'cubic-bezier(.35,.1,.6,1)' });
       an.onfinish = () => m.remove(); };
     fall(); metT = setInterval(fall, 3000);
   }
