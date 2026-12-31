@@ -1783,3 +1783,8 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 /* 변신 단추 6개: 모든 화면에서 고른 단추 이름만(나머지는 마우스를 올리면) */
 .ag-full.has3d .ag-form span { display: none; }
 .ag-full.has3d .ag-form[aria-pressed="true"] span, .ag-full.has3d .ag-form:hover span, .ag-full.has3d .ag-form:focus-visible span { display: block; }
+/* 합체 단추: 전부 나왔을 때만 켜짐 */
+.ag-full.has3d .ag-form:disabled { opacity: .35; filter: grayscale(.8); cursor: not-allowed; }
+.ag-full.has3d .ag-form.ag-ready { animation: agReady 1s ease-in-out infinite; }
+.ag-full.has3d .ag-form.ag-ready span { display: block; }
+@keyframes agReady { 50% { box-shadow: 0 0 0 4px rgba(255,177,61,.55), 0 0 22px rgba(255,177,61,.8); } }

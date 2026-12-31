@@ -88,6 +88,7 @@ export function start(fig, ready) {
     heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
     helibot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5h32" stroke="#3A4556" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5v4" stroke="#3A4556" stroke-width="2.4"/><rect x="15" y="8" width="18" height="13" rx="5.5" fill="#EEF4FA"/><rect x="15" y="8" width="18" height="4" rx="2" fill="#D8242C"/><rect x="18" y="12.5" width="12" height="6" rx="2.5" fill="#05080F"/><rect x="20.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><rect x="25.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><ellipse cx="24" cy="30" rx="10" ry="9" fill="#D8242C"/><path d="M15 32c3 4 15 4 18 0" stroke="#fff" stroke-width="2.4" fill="none"/><ellipse cx="24" cy="27" rx="4.5" ry="3.4" fill="#05080F"/><path d="M14 27l-4 7M34 27l4 7" stroke="#D8242C" stroke-width="3.4" stroke-linecap="round"/><path d="M19 38v5M29 38v5M15 44h8M25 44h8" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><path d="M34 22l8-6" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/></svg>',
     truckbot: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="3" width="16" height="12" rx="4.5" fill="#D8242C"/><rect x="14" y="12" width="20" height="2.4" rx="1.2" fill="#B81E25"/><rect x="18.5" y="8" width="11" height="5" rx="2" fill="#05080F"/><rect x="20.6" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="25.4" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="21" y="1.5" width="3" height="2" rx=".8" fill="#FF4A3D"/><rect x="24" y="1.5" width="3" height="2" rx=".8" fill="#4A8BFF"/><rect x="13" y="16" width="22" height="15" rx="3" fill="#D8242C"/><rect x="16.5" y="18" width="15" height="4.5" rx="1.5" fill="#05080F"/><rect x="19" y="25" width="10" height="3.6" rx="1" fill="#C9D6E3"/><rect x="14.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><rect x="30.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><circle cx="10" cy="19" r="4.2" fill="#121519"/><circle cx="10" cy="19" r="2" fill="#C9D6E3"/><circle cx="38" cy="19" r="4.2" fill="#121519"/><circle cx="38" cy="19" r="2" fill="#C9D6E3"/><rect x="7.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="35.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="16" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="25.5" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="15" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/><rect x="24.5" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/></svg>',
+    merge: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 10l7 6M44 10l-7 6M4 38l7-6M44 38l-7 6" stroke="#FFD25A" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="12" width="22" height="20" rx="2" fill="#C8262C"/><rect x="12" y="10" width="24" height="3" rx="1" fill="#EEF4FA"/><rect x="28" y="4" width="6" height="7" rx="1" fill="#C8262C"/><rect x="17" y="14" width="14" height="4" rx="1" fill="#EEF4FA"/><text x="24" y="17.4" font-size="4" font-weight="700" text-anchor="middle" fill="#D8242C" font-family="sans-serif">119</text><rect x="16" y="19.5" width="16" height="3.4" rx="1.4" fill="#05080F"/><rect x="19" y="20.3" width="2" height="1.8" rx=".9" fill="#9FF4FF"/><rect x="27" y="20.3" width="2" height="1.8" rx=".9" fill="#9FF4FF"/><rect x="15" y="24.5" width="5" height="7" fill="#C9D6E3"/><rect x="21.5" y="24.5" width="5" height="7" fill="#C9D6E3"/><rect x="28" y="24.5" width="5" height="7" fill="#C9D6E3"/><path d="M13 14l-4 8M35 14l4 8" stroke="#C8262C" stroke-width="3.2" stroke-linecap="round"/><rect x="16" y="32" width="5" height="9" rx="1.4" fill="#C9D6E3"/><rect x="27" y="32" width="5" height="9" rx="1.4" fill="#C9D6E3"/><rect x="14.5" y="41" width="8" height="3" rx="1" fill="#3A4556"/><rect x="25.5" y="41" width="8" height="3" rx="1" fill="#3A4556"/></svg>',
     all: '<svg viewBox="0 0 48 48" aria-hidden="true"><g opacity=".55"><circle cx="10" cy="17" r="6" fill="#EEF4FA"/><rect x="6.6" y="15" width="6.8" height="3.6" rx="1.8" fill="#05080F"/><circle cx="38" cy="17" r="6" fill="#EEF4FA"/><rect x="34.6" y="15" width="6.8" height="3.6" rx="1.8" fill="#05080F"/></g><g opacity=".8"><circle cx="15" cy="32" r="6.5" fill="#D8242C"/><rect x="11.4" y="30" width="7.2" height="3.6" rx="1.8" fill="#05080F"/><circle cx="33" cy="32" r="6.5" fill="#D8242C"/><rect x="29.4" y="30" width="7.2" height="3.6" rx="1.8" fill="#05080F"/></g><circle cx="24" cy="21" r="9" fill="#F4F8FC"/><rect x="18" y="17.5" width="12" height="6.4" rx="3.2" fill="#05080F"/><rect x="20.4" y="19" width="2.4" height="3.4" rx="1.2" fill="#9FF4FF"/><rect x="25.2" y="19" width="2.4" height="3.4" rx="1.2" fill="#9FF4FF"/><path d="M24 31v12M19 39l5 4 5-4" stroke="#FFB13D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M6 6l3 3M42 6l-3 3M24 3v4" stroke="#FFD25A" stroke-width="2.2" stroke-linecap="round"/></svg>',
     dog: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 12l2-7 3 6M34 12l3-6 2 7" fill="#D8242C" stroke="#D8242C" stroke-width="1.4" stroke-linejoin="round"/><rect x="28" y="11" width="11" height="8" rx="3.4" fill="#D8242C"/><rect x="36" y="14" width="9" height="5" rx="2.2" fill="#D8242C"/><rect x="37" y="17" width="7" height="2.4" rx="1.1" fill="#2B313C"/><rect x="31" y="13" width="3.2" height="1.8" rx=".9" fill="#9FF4FF"/><path d="M29 18l-5 6" stroke="#D8242C" stroke-width="5" stroke-linecap="round"/><rect x="8" y="21" width="22" height="9" rx="4.5" fill="#D8242C"/><rect x="12" y="26.5" width="13" height="3.5" rx="1.7" fill="#2B313C"/><rect x="12" y="19" width="9" height="2.6" rx="1.1" fill="#C9D6E3"/><path d="M9 24.5h20" stroke="#FFD25A" stroke-width=".9"/><path d="M8 23l-4-5" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/><path d="M12 29l-2 7 2 6M17 29l1 7-1 6M24 29l-1 7 1 6M28 29l2 7-1 6" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M11 36.5l2.4 0M18 36.5h1M23 36.5h1M30 36.5h1" stroke="#2B313C" stroke-width="2.6" stroke-linecap="round"/></svg>',
     truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
@@ -110,10 +111,10 @@ export function start(fig, ready) {
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
   const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
-  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all'];
-  const flowN = FK.map((k, i) => node(k, [-1.98 + i * .66, 4.22, .1], .22, i === 0));
+  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
+  const flowN = FK.map((k, i) => node(k, [-2.31 + i * .66, 4.22, .1], .22, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry(3.96, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry(4.62, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -317,11 +318,32 @@ export function start(fig, ready) {
     const tail = new T.Mesh(new T.CapsuleGeometry(.03, .12, 4, 10), dogM); tail.position.set(-.55, .24, 0); tail.rotation.z = .9; dg.add(tail); dgTail = tail;
   }
   const dgR = spr(REDG, .18, 1), dgB = spr(BLUEG, .18, 1); dgR.position.set(-.08, .38, .05); dgB.position.set(.04, .38, -.05); dg.add(dgR, dgB);
-  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG };
+  const stG = G(); bot.add(stG); const st = G(); stG.add(st); const stLegs = [], stArms = [];
+  { const brick = new T.MeshPhysicalMaterial({ color: 0xc8262c, metalness: .2, roughness: .45, clearcoat: .7 });
+    const body = new T.Mesh(new RoundedBoxGeometry(1.3, 1.15, .8, 3, .06), brick); body.position.y = .08; st.add(body);
+    const trim = new T.Mesh(new RoundedBoxGeometry(1.42, .1, .9, 2, .03), shell); trim.position.y = .7; st.add(trim);
+    const roof = new T.Mesh(new RoundedBoxGeometry(1.24, .1, .74, 2, .03), dark); roof.position.y = .8; st.add(roof);
+    const sign = new T.Mesh(new RoundedBoxGeometry(.62, .2, .03, 2, .02), shell); sign.position.set(0, .54, .41); st.add(sign); decal(st, .42, .17, 0, .54, .43);
+    const hd = G(0, .29, .41); hd.scale.setScalar(1.8); st.add(hd);
+    const vz = new T.Mesh(new RoundedBoxGeometry(.46, .11, .03, 2, .02), visor); hd.add(vz); faceEyesZ(hd, 0, 0, .02, .1);
+    for (const x of [-.42, 0, .42]) { const dr = new T.Mesh(new RoundedBoxGeometry(.34, .44, .03, 2, .015), silver); dr.position.set(x, -.24, .41); st.add(dr);
+      for (let k = 0; k < 5; k++) { const ln = new T.Mesh(new T.BoxGeometry(.3, .012, .01), dark); ln.position.set(x, -.42 + k * .085, .43); st.add(ln); }
+      const lt = spr(GLOW, .14, .7); lt.position.set(x, .02, .44); st.add(lt); }
+    const tw = new T.Mesh(new RoundedBoxGeometry(.3, .62, .3, 2, .04), brick); tw.position.set(-.42, 1.13, -.12); st.add(tw);
+    const twc = new T.Mesh(new T.ConeGeometry(.25, .2, 4), dark); twc.rotation.y = Math.PI / 4; twc.position.set(-.42, 1.54, -.12); st.add(twc);
+    const twW = new T.Mesh(new RoundedBoxGeometry(.16, .1, .02, 2, .01), visor); twW.position.set(-.42, 1.22, .035); st.add(twW);
+    for (const sx of [-1, 1]) {
+      const arm = G(sx * .74, .45, 0); st.add(arm); const a = new T.Mesh(new RoundedBoxGeometry(.2, .55, .22, 2, .05), brick); a.position.y = -.3; arm.add(a);
+      const h = new T.Mesh(new RoundedBoxGeometry(.18, .14, .2, 2, .04), silver); h.position.y = -.64; arm.add(h); arm.rotation.z = sx * .12; stArms.push(arm);
+      const leg = G(sx * .32, -.5, 0); st.add(leg); const l = new T.Mesh(new RoundedBoxGeometry(.28, .42, .3, 2, .05), silver); l.position.y = -.22; leg.add(l);
+      const f = new T.Mesh(new RoundedBoxGeometry(.36, .1, .42, 2, .03), dark); f.position.set(0, -.47, .05); leg.add(f); stLegs.push(leg); }
+  }
+  const stR = spr(REDG, .3, 1), stB = spr(BLUEG, .3, 1); stR.position.set(.2, .92, .1); stB.position.set(.45, .92, .1); st.add(stR, stB);
+  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG, station: stG };
   rotor.name = hbRotor.name = 'spinY'; tailR.name = 'spinZ'; hbTail.name = 'spinX'; wheels.forEach(w => { w.name = 'wheel'; });
   dgLegs.forEach(l => { l.hip.name = 'hip'; l.hip.userData.ph = l.ph; l.kn.name = 'knee'; l.kn.userData.ph = l.ph; });
   tbLegs.forEach((l, i) => { l.name = 'tleg'; l.userData.s = i ? -1 : 1; }); tbArms.forEach((l, i) => { l.name = 'tarm'; l.userData.s = i ? 1 : -1; });
-  [heliG, truckG, hbG, tbG, dgG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
+  [heliG, truckG, hbG, tbG, dgG, stG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
@@ -384,21 +406,24 @@ export function start(fig, ready) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72, dog: .6 };
-  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog';
+  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
+  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog' || f === 'station';
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
-  let lockAt = 0, walkPh = 0, dogPh = 0, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
+  let lockAt = 0, walkPh = 0, dogPh = 0, stPh = 0, mergeTo = false, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
   /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
-  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75] };
+  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75], station: [.8, .45, -1.02, 1.6] };
   const truckFits = (v, f = form) => { const u = sc * K, lo = yLow() + .02, [hx, hz, y0, y1] = DIM[f] || DIM.truck; for (const dx of [-1, 1]) for (const dz of [-hz, hz]) for (const dy of [y0, y1]) { const q = new T.Vector3(v.x + dx * hx * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
-  const pickFloor = (f = form, from = pos) => { let side = from.x > base.position.x ? -1 : 1; if (Math.random() < .2) side = -side;
-    for (let i = 0; i < 60; i++) { if (i === 40) side = -side; const z = base.position.z + (.2 + Math.random() * 3.2) * sc, half = (D - z) * vtan() * cam.aspect * .92, sh = 1 - (i % 40) / 48;
-      const v = new T.Vector3(side * (.3 + Math.random() * .7) * half * sh, floorY(f), z); if (truckFits(v, f)) return v; }
+  const pickFloor = (f = form, from = pos) => { let side = from.x > base.position.x + PX * sc ? -1 : 1; if (Math.random() < .25) side = -side;
+    const pl = new T.Plane(new T.Vector3(0, 1, 0), -floorY(f)), hz = new T.Vector3(0, floorY(f), base.position.z - 2.5 * sc).project(cam), yTop = Math.max(.35, (1 - hz.y) / 2), yBot = (1 - yLow()) / 2;
+    for (let i = 0; i < 70; i++) { if (i === 45) side = -side; const sh = 1 - (i % 45) / 60;
+      const px = .5 + side * (.04 + Math.random() * .46) * sh, py = yTop + Math.random() * Math.max(.02, yBot - yTop);
+      ndc.set(px * 2 - 1, 1 - py * 2); ray.setFromCamera(ndc, cam); const v = ray.ray.intersectPlane(pl, new T.Vector3());
+      if (v && v.z < D - 2.5 && truckFits(v, f)) return v; }
     const v = park(); v.y = floorY(f); return v; };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
@@ -412,7 +437,7 @@ export function start(fig, ready) {
     if (!lock && busy && (mode === 'fly' || mode === 'drive')) { mode = 'back'; wps = []; }
     if (lock === 'all' && t - lockAt > 10) lockAt = t - 9.9;
     if (!lock && mode === 'home' && !busy && t > until) { const f = ['heli', 'helibot', 'truck', 'truckbot', 'dog'][Math.floor(Math.random() * 5)]; setForm(f, t); mode = AIR(f) ? 'fly' : 'drive'; wps = []; { let q = pos.clone(); for (let n = 3 + Math.floor(Math.random() * 3); n > 0; n--) { q = AIR(f) ? pick() : pickFloor(f, q); wps.push(q); } } until = t + (AIR(f) ? 3 : 5); }
-    if (lock && t - lockAt > 10) { lock = null; mark(); wps = []; mode = 'back'; until = t + 2; }
+    if (lock && t - lockAt > (lock === 'station' ? 15 : 10)) { lock = null; mark(); wps = []; mode = 'back'; until = t + 2; }
     if (lock && lock !== 'robot' && lock !== 'all') { if (!wps.length) { wps = [AIR(lock) ? pick() : pickFloor(lock, pos)]; until = t + (AIR(lock) ? 3 : 5); } }
     let tgt = home();
     if (mode === 'fly' || mode === 'drive') {
@@ -425,10 +450,10 @@ export function start(fig, ready) {
       tgt = GROUND(form) ? park() : home();
       if (pos.distanceTo(tgt) < .12 * sc) { if (form !== 'robot') setForm('robot', t); if (form === 'robot' && pos.distanceTo(home()) < .1 * sc) { mode = 'home'; until = t + 3 + Math.random() * 3; } }
     }
-    const car = GROUND(form), walker = form === 'truckbot';
+    const car = GROUND(form), walker = form === 'truckbot' || form === 'station';
     const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = (walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (form === 'station' ? 1.3 : walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
     if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
     if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
@@ -465,20 +490,42 @@ export function start(fig, ready) {
       dgLegs.forEach(l => { const a = Math.sin(dogPh + l.ph); l.hip.rotation.z = a * .55 * wv; l.kn.rotation.z = Math.max(0, -Math.cos(dogPh + l.ph)) * .7 * wv; });
       dg.position.y = Math.abs(Math.sin(dogPh)) * .025 * wv; dgHead.rotation.z = .06 * Math.sin(t * 1.5) - .05 * wv; dgTail.rotation.z = .9 + .25 * Math.sin(t * (wv > .1 ? 14 : 5));
       const on = Math.sin(t * 12) > 0; dgR.material.opacity = on ? 1 : .08; dgB.material.opacity = on ? .08 : 1; }
+    if (stG.visible) { const wv = Math.min(1, hv / mx * 2.5); stPh += hv * dt / (.26 * sc * K); const sw = Math.sin(stPh) * .45 * wv;
+      stLegs[0].rotation.x = sw; stLegs[1].rotation.x = -sw; stArms[0].rotation.x = -sw * .9; stArms[1].rotation.x = sw * .9; st.position.y = Math.abs(Math.sin(stPh)) * .05 * wv; st.rotation.z = .03 * Math.sin(stPh) * wv;
+      if (wv < .1) { stArms[0].rotation.z = -.12 - .15 * Math.sin(t * 1.6); stArms[1].rotation.z = .12 + .15 * Math.sin(t * 1.6); }
+      const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
-  let clones = [], cloneEnd = -1;
+  let clones = [], cloneEnd = -1, allT0 = -99, revealAt = -99, splitDone = true;
+  const orb = G(); S.add(orb);
+  const orbCore = spr(GLOW, 1, 0), orbHalo = spr(GLOW, 2.4, 0); orb.add(orbHalo, orbCore);
+  const orbBall = new T.Mesh(new T.SphereGeometry(.5, 32, 24), ADD(0xbfeeff, 0)); orb.add(orbBall);
+  const orbSp = Array.from({ length: 22 }, (_, i) => { const m = spr(GLOW, .16, 0); m.userData = { a: Math.random() * 6.28, b: Math.random() * 6.28, s: 1.5 + Math.random() * 2.5, r: .5 + Math.random() * .7 }; orb.add(m); return m; });
+  function orbShow(t, v, pull) { orb.position.copy(bot.position); orb.scale.setScalar(sc * K * .9); orb.visible = v > .002;
+    if (!orb.visible) return; const tw = .85 + .15 * Math.sin(t * 23);
+    orbCore.material.opacity = v * tw; orbCore.scale.setScalar(.6 + .5 * v); orbHalo.material.opacity = .55 * v; orbHalo.scale.setScalar(1.6 + .9 * v + .15 * Math.sin(t * 7));
+    orbBall.material.opacity = .32 * v; orbBall.scale.setScalar(.5 + .55 * v);
+    orbSp.forEach((m, i) => { const u = m.userData, a = u.a + t * u.s, r = u.r * (.35 + .65 * pull); m.position.set(Math.cos(a) * Math.cos(u.b + t) * r, Math.sin(u.b + t * .7) * r * .8, Math.sin(a) * Math.cos(u.b + t) * r); m.material.opacity = v * (Math.sin(t * 13 + i) > 0 ? 1 : .35); m.scale.setScalar(.1 + .1 * Math.abs(Math.sin(t * 9 + i))); }); }
   function spawnClones(t) {
     clones.forEach(c => S.remove(c.g)); clones = [];
-    cloneEnd = t + 10; burstAt = t; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.8 + Math.random()));
+    allT0 = t; splitDone = false; revealAt = -99; cloneEnd = t + 1 + 10; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.8 + Math.random()));
     ['heli', 'helibot', 'truck', 'truckbot', 'dog'].forEach((f, i) => {
       const g = G(); const m = FORMS[f].clone(true); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); g.add(m); S.add(g);
       const parts = { spinY: [], spinZ: [], spinX: [], wheel: [], hip: [], knee: [], tleg: [], tarm: [] }; m.traverse(o => { if (parts[o.name]) parts[o.name].push(o); });
       const p = bot.position.clone(), a = (i / 5) * Math.PI * 2, v = new T.Vector3(Math.cos(a), .6 + .5 * Math.sin(a), .3).multiplyScalar(3 * sc);
-      clones.push({ f, g, m, parts, pos: p, vel: v, born: t + i * .08, wps: [], until: 0, hd: 0, ph: 0 }); });
+      clones.push({ f, g, m, parts, pos: p, vel: v, born: t + 1 + i * .05, wps: [], until: 0, hd: 0, ph: 0 }); });
   }
+  const v0 = new T.Vector3();
   function runClones(t, dt) {
+    // 구슬 · 기본 깡이 크기
+    let rv = 1, ov = 0, pull = 1;
+    if (clones.length) { const g = t - allT0;
+      if (g < 1) { rv = 1 - sstep(Math.min(1, g / .8)); ov = sstep(Math.min(1, g / .7)); pull = 1 - g; }
+      else if (g < 1.7) { if (!splitDone) { splitDone = true; burstAt = t; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(1 + Math.random())); } ov = 1 - (g - 1) / .7; rv = sstep((g - 1) / .7); }
+      if (t > cloneEnd) { const q = Math.min(1, (t - cloneEnd) / .9); rv = Math.min(rv, 1 - sstep(q)); ov = Math.max(ov, sstep(q)); pull = 1 - q * .7; } }
+    else if (t - revealAt < .9) { const q = (t - revealAt) / .9; ov = 1 - q; rv = sstep(q); pull = .3 + q; }
+    bot.scale.setScalar(sc * K * Math.max(.0001, rv)); bot.visible = rv > .002; orbShow(t, ov, pull);
     if (!clones.length) return;
     const hm = bot.position, back = t > cloneEnd;
     for (const c of clones) {
@@ -486,15 +533,17 @@ export function start(fig, ready) {
       if (age < 0) { c.g.visible = false; continue; } c.g.visible = true;
       let tgt;
       if (back) tgt = hm.clone();
-      else { if (!c.wps.length || c.pos.distanceTo(c.wps[0]) < .35 * sc || t > c.until) { c.wps = [air ? pick() : pickFloor(c.f, c.pos)]; c.until = t + (air ? 2.6 : 4); } tgt = c.wps[0]; }
+      else { if (!c.wps.length || c.pos.distanceTo(c.wps[0]) < .35 * sc || t > c.until) { { let best = null, bd = -1; for (let n = 0; n < (air ? 4 : 8); n++) { const v = air ? pick() : pickFloor(c.f, n % 2 ? c.pos : v0.set(-c.pos.x, 0, 0)); let md = 1e9; for (const o of clones) if (o !== c && AIR(o.f) === air) { md = Math.min(md, v.distanceTo(o.pos), o.wps[0] ? v.distanceTo(o.wps[0]) : 1e9); } if (md > bd) { bd = md; best = v; } } c.wps = [best]; } c.until = t + (air ? 2.6 : 4); } tgt = c.wps[0]; }
       const k = air ? 2.6 : 2.2, dmp = air ? 2.2 : 2.6, mx = (air ? 4.5 : c.f === 'truckbot' ? 1.9 : 2.6) * sc;
       c.vel.addScaledVector(tgt.clone().sub(c.pos), (back ? 4 : k) * dt).multiplyScalar(Math.max(0, 1 - dmp * dt)); if (c.vel.length() > mx * (back ? 1.6 : 1)) c.vel.setLength(mx * (back ? 1.6 : 1));
+      if (!back && age > .4) for (const o of clones) { if (o === c || AIR(o.f) !== air || t < o.born) continue; const dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, dy = air ? c.pos.y - o.pos.y : 0, d = Math.hypot(dx, dy, dz), md = (air ? 1.5 : 2.1) * u;
+        if (d < md && d > 1e-4) { const f = (md - d) / md * 9 * sc * dt; c.vel.x += dx / d * f; c.vel.z += dz / d * f; if (air) c.vel.y += dy / d * f; if (d < md * .7) { c.pos.x += dx / d * (md * .7 - d) * .5; c.pos.z += dz / d * (md * .7 - d) * .5; } } }
       c.pos.addScaledVector(c.vel, dt);
       if (!air && !back && age > .5) { c.pos.y = L(c.pos.y, floorY(c.f), 1 - Math.exp(-dt * 6)); c.vel.y *= .9; }
       const hv = Math.hypot(c.vel.x, c.vel.z), wv = Math.min(1, hv / mx * 2.5);
       if (c.f === 'helibot' || c.f === 'truckbot') c.hd += wrapA(Math.atan2(c.vel.x, Math.max(.2, c.vel.z + .6 * c.vel.length())) * .9 - c.hd) * (1 - Math.exp(-dt * 4));
       else if (hv > .12 * mx) c.hd += wrapA(Math.atan2(-c.vel.z, c.vel.x) - c.hd) * (1 - Math.exp(-dt * 4));
-      const grow = sstep(Math.min(1, age / .6)), shrink = back ? Math.min(1, c.pos.distanceTo(hm) / (1.2 * sc)) : 1, s1 = grow * shrink;
+      const grow = sstep(Math.min(1, age / .6)), shrink = back ? Math.min(1, c.pos.distanceTo(hm) / (1.6 * sc)) : 1, s1 = grow * shrink;
       c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1)); c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2;
       c.parts.spinY.forEach(o => { o.rotation.y += dt * 25; }); c.parts.spinZ.forEach(o => { o.rotation.z += dt * 40; }); c.parts.spinX.forEach(o => { o.rotation.x += dt * 36; });
       c.parts.wheel.forEach(o => { o.rotation.z -= hv * dt / (.14 * .83 * u); });
@@ -503,19 +552,21 @@ export function start(fig, ready) {
       c.parts.tleg.forEach(o => { o.rotation.x = Math.sin(c.ph) * .55 * wv * o.userData.s; }); c.parts.tarm.forEach(o => { o.rotation.x = Math.sin(c.ph) * .44 * wv * o.userData.s; });
       c.done = back && (c.pos.distanceTo(hm) < .25 * sc || t > cloneEnd + 3);
     }
-    if (back && clones.every(c => c.done)) { clones.forEach(c => S.remove(c.g)); clones = []; burstAt = t; if (lock === 'all') { lock = null; mark(); mode = 'back'; until = t + 2; } }
+    if (back && t > cloneEnd + .9 && clones.every(c => c.done)) { clones.forEach(c => S.remove(c.g)); clones = []; burstAt = t; revealAt = t; if (mergeTo) { mergeTo = false; prev = form = 'station'; mt = 1; lock = 'station'; lockAt = t; mode = 'drive'; wps = []; mark(); } else if (lock === 'all') { lock = null; mark(); mode = 'back'; until = t + 2; } }
   }
   /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
   const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
-  const mark = () => bar.querySelectorAll('.ag-form').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.f === lock)); b.title = b.getAttribute('aria-label') + (b.dataset.f === lock ? ' (한 번 더 누르면 풀림)' : ''); });
+  const mark = () => bar.querySelectorAll('.ag-form').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.f === (lock === 'station' ? 'merge' : lock))); b.title = b.getAttribute('aria-label') + (b.dataset.f === lock ? ' (한 번 더 누르면 풀림)' : ''); });
+  const canMerge = t => lock === 'all' && clones.length === 5 && splitDone && t < cloneEnd && !mergeTo;
   function choose(k) { const t = performance.now() / 1000;
+    if (k === 'merge') { if (lock === 'station') { lock = null; wps = []; mode = 'back'; until = t + 2; mark(); return; } if (!canMerge(t)) return; mergeTo = true; cloneEnd = t; mark(); return; }
     if (lock === k) { lock = null; wps = []; mode = 'back'; until = t + 2; if (k === 'all') cloneEnd = t; mark(); return; }
-    if (lock === 'all' && k !== 'all') cloneEnd = t;
+    if (lock === 'all' && k !== 'all') { clones.forEach(c => S.remove(c.g)); clones = []; revealAt = -99; mergeTo = false; }
     lock = k; lockAt = t; wps = [];
     if (k === 'robot' || k === 'all') { setForm('robot', t); mode = 'back'; if (k === 'all') spawnClones(t); }
     else { setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; }
     mark(); }
-  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기'], ['merge', '합체', '합체: 소방서 로봇 깡이(전부 나왔을 때)']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
   function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
@@ -576,14 +627,14 @@ export function start(fig, ready) {
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const lb = bot.position.clone().sub(base.position).divideScalar(sc), grd = GROUND(form) && mt > .5, ft = grd ? .02 : (form === 'robot' ? .72 : .62) * K; const bA = new T.Vector3(lb.x, Math.max(.05, lb.y - ft), lb.z), bB = new T.Vector3(lb.x + (grd ? 0 : PX), .01, Math.min(PZ, Math.max(-1, lb.z + (grd ? 0 : PZ - .15))));
+    const lb = bot.position.clone().sub(base.position).divideScalar(sc), grd = GROUND(form) && mt > .5, ft = grd ? (GH[form] || TH) * K - .02 : (form === 'robot' ? .72 : .62) * K; const bA = new T.Vector3(lb.x, Math.max(.05, lb.y - ft), lb.z), bB = new T.Vector3(lb.x + (grd ? 0 : PX), .01, Math.min(PZ, Math.max(-1, lb.z + (grd ? 0 : PZ - .15))));
     pad.position.set(bB.x, .01, bB.z); ripples.forEach(m => m.position.set(bB.x, .012, bB.z)); flare.position.set(bB.x, .016, bB.z); fpool.position.set(bB.x, .004, bB.z * .7); under.position.set(bB.x, .35, bB.z + .4);
     const on = (.5 + .5 * Math.max(near, form === 'robot' ? .6 : .35)) * Math.min(1, (bA.y - .05) / .4); beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; const bd = bA.clone().sub(bB), bl = Math.max(.001, bd.length()); bd.normalize(); [beam, core, coreW].forEach(o => { o.position.copy(bB).addScaledVector(bd, bl / 2); o.quaternion.setFromUnitVectors(UPV, bd); o.scale.y = bl; });
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.copy(bB).addScaledVector(bd, q * bl).add(new T.Vector3(Math.cos(u.a + t) * u.r * (1 - q), 0, Math.sin(u.a + t) * u.r * (1 - q))); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
     { const ci = Math.floor(t / 3) % 4; clock.forEach((n, i) => n.userData.set(i === ci)); }
-    { const cur = lock || (mode === 'home' || mode === 'back' ? 'robot' : form); flowN.forEach((n, i) => n.userData.set(FK[i] === cur)); }
+    { const cur = (lock === 'station' ? 'merge' : lock) || (mode === 'home' || mode === 'back' ? 'robot' : form); flowN.forEach((n, i) => n.userData.set(FK[i] === cur)); }
     nodes.forEach(n => { n.userData.pop = Math.max(0, n.userData.pop - .04); const hot = n.userData.hot ? 1.08 : 1; n.scale.setScalar(hot + .18 * Math.sin(n.userData.pop * Math.PI)); });
     panels.forEach(p => { p.g.position.y = p.y + .05 * Math.sin(t * 1.1 + p.p); });
     hubBack.material.opacity = .75 + .2 * Math.sin(t * 2.3);
@@ -598,7 +649,7 @@ export function start(fig, ready) {
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
     const panelEl = fig.closest('.ag-full');
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
-    placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy); runClones(now, dt);
+    placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy); runClones(now, dt); { const mb = btns[btns.length - 1], on = canMerge(now) || lock === 'station'; if (mb.disabled === on) { mb.disabled = !on; mb.classList.toggle('ag-ready', on && lock !== 'station'); } }
     bot.position.copy(pos).addScaledVector(off, sc * (form === "robot" ? 1 : 1 - Math.min(1, mt * 2))); animate(now, think, near);
     R.render(S, cam);
     if (cv.style.opacity === '0' && ++shown >= 3) { cv.style.opacity = '1'; ready && ready(); }
