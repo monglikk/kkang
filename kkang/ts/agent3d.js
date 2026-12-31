@@ -285,7 +285,9 @@ export function start(fig, ready) {
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
-  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (q.x > -.86 && q.x < .86 && q.y > yLow() && q.y < .3) return v; } return park(); };
+  /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
+  const truckFits = (v) => { const u = sc * K, lo = yLow() + .02; for (const dx of [-1, 1]) for (const dz of [-.4, .4]) for (const dy of [-TH, .5]) { const q = new T.Vector3(v.x + dx * .95 * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
+  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (truckFits(v)) return v; } return park(); };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
   const burst = spr(GLOW, 1, 0); S.add(burst);
@@ -355,7 +357,7 @@ export function start(fig, ready) {
   const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc * K, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) return fig.click();
     if (!lock || e.target.closest('.ag-forms')) return; const px = e.clientX - hr.left, py = e.clientY - hr.top;
     if (lock === 'heli') { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
-    else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; wps = [v]; }
+    else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; if (!truckFits(v)) { for (let k = 1; k <= 12; k++) { const w = v.clone().lerp(park(), k / 12); if (truckFits(w)) { wps = [w]; break; } } } else wps = [v]; }
     until = performance.now() / 1000 + 6; };
   cv.parentElement.addEventListener('pointerdown', onTap);
 
