@@ -1,4 +1,5 @@
-/* KKANG 에이전트 3D 본체 — 은빛 로봇과 홀로그램 그래프 화면을 진짜 3D(three.js · WebGL)로 그린다.
+/* KKANG 에이전트 3D 본체 v2 — 짙은 남색 공간에 은빛 로봇이 빛나는 둥근 고리 안에 떠 있고, 둘레 유리 화면 · 아이콘이 빛 선으로 이어지며,
+   아래로 레이저 빛기둥이 바닥의 빛나는 받침과 업무 흐름 아이콘으로 퍼진다. (three.js · WebGL, 후처리 없이 더하기 빛으로 번짐을 만든다)
    · agent.js 가 import('./agent3d.js') 로 불러 start(fig) 를 부른다. WebGL 이 안 되면 그대로 SVG 그림을 쓴다.
    · 상태(말하기 · 생각 · 인사 · 몸짓 emo-*)는 fig 의 class 로 읽는다. 대화창이 닫혀 있거나 탭이 숨으면 그리지 않는다. */
 import * as T from './vendor/three/three.module.min.js';
@@ -8,135 +9,163 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 export function start(fig) {
   const cv = document.createElement('canvas'); cv.className = 'ag-3d';
   let R;
-  try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
+  try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'low-power' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
   fig.appendChild(cv); fig.classList.add('is3d');
   const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
   R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
-  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  const S = new T.Scene();
-  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  const cam = new T.PerspectiveCamera(28, 1, .1, 50);
+  R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+  R.setClearColor(0x081c40, 1);
+  const S = new T.Scene(); S.fog = new T.Fog(0x081c40, 7, 16);
+  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55;
+  const cam = new T.PerspectiveCamera(34, 1, .1, 60);
 
-  /* 조명: 위 앞쪽 큰 빛(그림자) + 뒤쪽 하늘색 테두리 빛 + 아래 반사 */
-  S.add(new T.HemisphereLight(0xffffff, 0xb8cad3, .55));
-  const key = new T.DirectionalLight(0xffffff, 2.3); key.position.set(.6, 6, 2.6); key.castShadow = true;
-  key.shadow.mapSize.set(phone ? 512 : 1024, phone ? 512 : 1024); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -3, near: .5, far: 20 }); key.shadow.radius = 6; key.shadow.bias = -.0005;
-  S.add(key);
-  const rim = new T.DirectionalLight(0x8ff0ff, 1.6); rim.position.set(-3, 2.5, -3); S.add(rim);
-  const rim2 = new T.DirectionalLight(0xffd6ea, .6); rim2.position.set(3, 1, -2); S.add(rim2);
-  const ground = new T.Mesh(new T.PlaneGeometry(14, 14), new T.ShadowMaterial({ opacity: .2 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+  /* 빛: 위 앞쪽 흰 빛 + 고리 뒤에서 비추는 파란 빛(로봇 가장자리) + 바닥 레이저에서 올라오는 빛 */
+  S.add(new T.HemisphereLight(0xbfd8ff, 0x0a1a3a, .5));
+  const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(1, 4, 5); S.add(key);
+  const back = new T.PointLight(0x3fa8ff, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
+  const under = new T.PointLight(0x8fe1ff, 6, 3, 2); under.position.set(0, .35, .4); S.add(under);
 
-  /* 재질 */
-  const shell = new T.MeshPhysicalMaterial({ color: 0xe3ebf0, metalness: .5, roughness: .24, clearcoat: 1, clearcoatRoughness: .08 });
-  const dark = new T.MeshPhysicalMaterial({ color: 0x1d252c, metalness: .55, roughness: .32, clearcoat: .7, clearcoatRoughness: .15 });
-  const visor = new T.MeshPhysicalMaterial({ color: 0x04070b, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
-  const glowC = new T.MeshBasicMaterial({ color: 0xc8ffff, toneMapped: false });
-  const cyan = new T.MeshBasicMaterial({ color: 0x66e6f4, toneMapped: false });
-  const M = (g, m, cast = true) => { const o = new T.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
+  /* ── 도우미 ── */
+  const ADD = (c, op = 1) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false });
   const G = (x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); return g; };
-  /* 빛 번짐(눈 · 가슴) — 동그란 그라데이션 그림을 더해 그린다 */
-  const gc = document.createElement('canvas'); gc.width = gc.height = 64; const gx = gc.getContext('2d'); const gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(210,255,255,1)'); gr.addColorStop(.35, 'rgba(120,235,255,.55)'); gr.addColorStop(1, 'rgba(120,235,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64);
-  const glowTex = new T.CanvasTexture(gc);
-  const glow = (s, op = .9) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); sp.scale.set(s, s, 1); return sp; };
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const radial = (stops) => tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+  const GLOW = radial([[0, 'rgba(235,252,255,1)'], [.25, 'rgba(120,210,255,.6)'], [.6, 'rgba(40,120,255,.18)'], [1, 'rgba(40,120,255,0)']]);
+  const SOFT = radial([[0, 'rgba(60,150,255,.55)'], [.5, 'rgba(40,110,255,.18)'], [1, 'rgba(40,110,255,0)']]);
+  const ORANGE = radial([[0, 'rgba(255,235,210,1)'], [.3, 'rgba(255,150,70,.55)'], [1, 'rgba(255,120,40,0)']]);
+  const spr = (map, s, op = 1) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); m.scale.set(s, s, 1); return m; };
+  /* 빛나는 고리: 하얀 심 + 번짐 2겹 */
+  const glowRing = (r, t, col, parent, rot = [0, 0, 0], arc = Math.PI * 2) => {
+    const g = new T.Group(); g.rotation.set(...rot);
+    g.add(new T.Mesh(new T.TorusGeometry(r, t, 10, 160, arc), ADD(0xf2fcff, 1)));
+    g.add(new T.Mesh(new T.TorusGeometry(r, t * 3.2, 10, 160, arc), ADD(col, .35)));
+    g.add(new T.Mesh(new T.TorusGeometry(r, t * 8, 10, 160, arc), ADD(col, .1)));
+    parent.add(g); return g;
+  };
 
-  /* ── 로봇 ── 발바닥이 y=0, 얼굴은 +z(카메라 쪽) */
-  const bot = G(-.62, 0, 0); bot.rotation.y = .32; S.add(bot);
+  /* ── 바닥 ── */
+  const floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x07152f, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const gridM = new T.LineBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false });
+  const gp = []; for (let i = -12; i <= 12; i++) { gp.push(i * .55, .002, -6, i * .55, .002, 6); gp.push(-7, .002, i * .5, 7, .002, i * .5); }
+  S.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM));
+  const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.y = .004; S.add(fpool);
+  // 받침: 빛나는 동심원 · 도는 점선 고리 · 퍼지는 물결
+  const pad = G(0, .01, 0); S.add(pad);
+  [[.55, .012], [.85, .016], [1.2, .01]].forEach(([r, t]) => glowRing(r, t, 0x4fb4ff, pad, [Math.PI / 2, 0, 0]));
+  const dashRing = (r, n, w, col, op) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.RingGeometry(r - w, r + w, 8, 1, i * Math.PI * 2 / n, Math.PI * 2 / n * .55), ADD(col, op)); m.rotation.x = -Math.PI / 2; g.add(m); } pad.add(g); return g; };
+  const dr1 = dashRing(1.02, 24, .018, 0xbdf4ff, .8), dr2 = dashRing(.7, 12, .03, 0x6fc6ff, .6), dr3 = dashRing(1.42, 60, .008, 0x8fe1ff, .55);
+  const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0x8fe1ff, .6)); m.rotation.x = -Math.PI / 2; m.position.y = .012; S.add(m); return m; });
+  const flare = spr(GLOW, 1.1, .9); flare.position.set(0, .05, 0); flare.scale.set(1.6, .5, 1); S.add(flare);
+
+  /* ── 레이저 빛기둥(로봇 아래 → 바닥) ── */
+  const beamTex = tex(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(140,220,255,0)'); g.addColorStop(.35, 'rgba(140,220,255,.5)'); g.addColorStop(1, 'rgba(180,240,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
+  const beam = new T.Mesh(new T.CylinderGeometry(.06, .42, 1, 40, 1, true), new T.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false }));
+  S.add(beam);
+  const core = new T.Mesh(new T.CylinderGeometry(.012, .016, 1, 8, 1, true), ADD(0xffffff, 1)); S.add(core);
+  const coreW = new T.Mesh(new T.CylinderGeometry(.04, .05, 1, 12, 1, true), ADD(0x5fc0ff, .35)); S.add(coreW);
+  const motes = Array.from({ length: phone ? 10 : 18 }, () => { const m = spr(GLOW, .07, .9); m.userData = { a: Math.random() * 6.28, r: .05 + Math.random() * .25, s: .3 + Math.random() * .5, o: Math.random() }; S.add(m); return m; });
+
+  /* ── 큰 고리(허브) ── */
+  const hub = G(0, 1.72, 0); S.add(hub);
+  const hubBack = spr(SOFT, 3.6, .9); hubBack.position.z = -.3; hub.add(hubBack);
+  glowRing(1.18, .016, 0x3f9bff, hub);
+  const segRing = glowRing(1.05, .01, 0x9a8bff, hub, [0, 0, 0], Math.PI * 1.25);
+  const segRing2 = glowRing(1.05, .01, 0x9a8bff, hub, [0, 0, Math.PI * 1.45], Math.PI * .35);
+  const ticks = new T.Group(); { const g = new T.BoxGeometry(.012, .07, .004), mt = ADD(0x9fdcff, .7); for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.32, Math.sin(a) * 1.32, 0); m.rotation.z = a + Math.PI / 2; if (i % 5 === 0) m.scale.y = 1.8; ticks.add(m); } } hub.add(ticks);
+  const outer = glowRing(1.45, .006, 0x2f7bff, hub);
+  const dots = new T.Group(); { const g = new T.CircleGeometry(.012, 8), mt = ADD(0xdff6ff, .8); for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.25, Math.sin(a) * 1.25, .01); dots.add(m); } } hub.add(dots);
+  const sweep = new T.Mesh(new T.RingGeometry(.95, 1.16, 64, 1, 0, Math.PI / 3), new T.MeshBasicMaterial({ map: tex(64, 4, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(150,230,255,0)'); g.addColorStop(1, 'rgba(150,230,255,.5)'); x.fillStyle = g; x.fillRect(0, 0, 64, 4); }), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide })); hub.add(sweep);
+
+  /* ── 아이콘 노드(둥근 유리판 + 빛 테 + 그림) ── */
+  const PATH = { mail: 'M3 5.5h18v13H3ZM3.5 6.5l8.5 7 8.5-7', doc: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', fire: 'M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z',
+    chk: 'M4 4h16v16H4ZM8 12l3 3 5-6', ppl: 'M12 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14 14.5c3.5-.5 6.5 1.5 6.5 4.5', gear: 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1', ok: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M8 12l3 3 5-6' };
+  const iconTex = (k, col) => tex(128, 128, (x) => { x.translate(28, 28); x.scale(3, 3); x.strokeStyle = col; x.lineWidth = 1.7; x.lineCap = x.lineJoin = 'round'; x.shadowColor = col; x.shadowBlur = 4; x.stroke(new Path2D(PATH[k])); });
+  const nodes = [];
+  const node = (k, pos, r = .2, hot = false) => {
+    const g = G(...pos); S.add(g); const col = hot ? 0xffa860 : 0x6fc6ff;
+    g.add(new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ color: 0x0a1f4a, transparent: true, opacity: .85, toneMapped: false })));
+    const ring = glowRing(r, .008, col, g); ring.position.z = .005;
+    const ic = new T.Mesh(new T.PlaneGeometry(r * 1.5, r * 1.5), new T.MeshBasicMaterial({ map: iconTex(k, hot ? '#FFE2C4' : '#DDF4FF'), transparent: true, depthWrite: false, toneMapped: false })); ic.position.z = .01; g.add(ic);
+    const h = spr(hot ? ORANGE : GLOW, r * 4.2, .35); h.position.z = -.02; g.add(h);
+    nodes.push(g); return g;
+  };
+  node('mail', [-1.62, 1.72, .05]); node('doc', [1.62, 1.72, .05]); node('fire', [0, 3.22, .05], .2, true);
+  const flowN = ['chk', 'ppl', 'gear', 'ok'].map((k, i) => node(k, [-1.35 + i * .9, .34, 1.05], .2, i === 3));
+  [0, 1, 2].forEach(i => { const g = G(-.9 + i * .9, .34, 1.06); S.add(g); const sh = new T.Shape(); sh.moveTo(-.2, -.012); sh.lineTo(.13, -.012); sh.lineTo(.13, -.05); sh.lineTo(.22, 0); sh.lineTo(.13, .05); sh.lineTo(.13, .012); sh.lineTo(-.2, .012); g.add(new T.Mesh(new T.ShapeGeometry(sh), ADD(0x9fdcff, .9))); });
+
+  /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
+  const wires = [];
+  const wire = (pts, col = 0x6fc6ff) => {
+    const cur = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', 0);
+    S.add(new T.Line(new T.BufferGeometry().setFromPoints(cur.getPoints(64)), new T.LineBasicMaterial({ color: col, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })));
+    const m = spr(GLOW, .09, 1); S.add(m); wires.push({ cur, m, o: Math.random(), sp: .25 + Math.random() * .2 });
+  };
+  wire([[-1.18, 1.72, 0], [-1.42, 1.72, .03]]); wire([[1.18, 1.72, 0], [1.42, 1.72, .03]]); wire([[0, 2.9, 0], [0, 3.02, .03]]);
+  wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
+  wire([[-.2, 3.22, .05], [-1.3, 3.22, -.3], [-1.7, 3.1, -.5]]); wire([[.2, 3.22, .05], [1.3, 3.22, -.3], [1.75, 3.15, -.5]]);
+  wire([[-1.62, 1.52, .05], [-1.7, 1.25, -.1], [-2.0, 1.2, -.25]]); wire([[1.62, 1.52, .05], [1.7, 1.25, -.1], [2.0, 1.2, -.25]]);
+  [-1.35, -.45, .45, 1.35].forEach(x => wire([[x * .45, .02, .5], [x * .8, .02, .8], [x, .14, 1.05]], 0x8fe1ff));
+
+  /* ── 유리 화면 4장 ── */
+  const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+  const glassBG = (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(225,238,255,.92)'); g.addColorStop(1, 'rgba(170,200,245,.82)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 22); x.fill(); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 4; x.stroke(); x.fillStyle = 'rgba(90,130,220,.25)'; rr(x, 4, 4, w - 8, 44, 22); x.fill(); ['#ff6b6b', '#ffc04d', '#5ad17a'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(30 + i * 22, 26, 7, 0, 7); x.fill(); }); };
+  const lines = (x, a, b, w, n, gap, col = 'rgba(60,90,160,.45)') => { x.fillStyle = col; for (let i = 0; i < n; i++) { rr(x, a, b + i * gap, w * [1, .82, .94, .66, .88, .74][i % 6], 9, 4.5); x.fill(); } };
+  const P = {
+    chat: (x, w, h) => { glassBG(x, w, h); x.fillStyle = 'rgba(80,130,230,.55)'; rr(x, 30, 80, 230, 44, 18); x.fill(); x.fillStyle = 'rgba(120,90,255,.75)'; rr(x, 150, 140, 220, 44, 18); x.fill(); x.fillStyle = 'rgba(80,130,230,.45)'; rr(x, 30, 200, 170, 40, 18); x.fill(); lines(x, 30, 260, 300, 1, 22); },
+    cal: (x, w, h) => { glassBG(x, w, h); lines(x, 28, 76, 90, 8, 30); [['#7a8cff', 140, 72, 200], ['#ffa24d', 170, 132, 170], ['#4fc6ff', 140, 192, 210], ['#7a8cff', 200, 252, 150]].forEach(([c, a, b, ww]) => { x.fillStyle = c; rr(x, a, b, ww, 20, 10); x.fill(); }); },
+    doc: (x, w, h) => { glassBG(x, w, h); x.fillStyle = 'rgba(80,110,240,.8)'; rr(x, 30, 70, 120, 22, 8); x.fill(); lines(x, 30, 112, 320, 11, 26); },
+  };
+  const panels = [];
+  const panel = (kind, pos, ry, w, h) => {
+    const t = tex(kind === 'chat' ? 400 : 380, kind === 'chat' ? 300 : 420, P[kind]);
+    const g = G(...pos); g.rotation.y = ry; S.add(g);
+    g.add(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: .9, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false })));
+    const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
+    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .8, blending: T.AdditiveBlending, toneMapped: false })));
+    panels.push({ g, y: pos[1], p: Math.random() * 6 });
+  };
+  panel('chat', [-2.35, 3.05, -.7], .38, 1.1, .82); panel('cal', [2.35, 3.0, -.7], -.38, 1.05, 1.15);
+  panel('doc', [-2.55, 1.15, -.45], .55, .95, 1.25); panel('doc', [2.55, 1.15, -.45], -.55, .95, 1.25);
+
+  /* 반짝이는 먼지(공간감) */
+  { const n = phone ? 60 : 140, p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 9, Math.random() * 4.5, -1.5 - Math.random() * 4); S.add(new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ color: 0x9fd4ff, size: .025, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false }))); }
+
+  /* ── 로봇: 둥근 머리 + 달걀 몸통 + 작은 손(팔다리 없이 떠 있음) ── */
+  const shell = new T.MeshPhysicalMaterial({ color: 0xeef4fa, metalness: .35, roughness: .22, clearcoat: 1, clearcoatRoughness: .06 });
+  const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
+  const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
+  const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
+  const BASE = 1.58;
+  const bot = G(0, BASE, .15); S.add(bot);
   const body = G(0, 0, 0); bot.add(body);
-  // 몸통
-  const torso = G(0, .68, 0); body.add(torso);
-  const tor = M(new T.CapsuleGeometry(.42, .3, 8, 24), shell); tor.scale.set(1, 1, .86); tor.position.y = .4; torso.add(tor);
-  const belt = M(new T.TorusGeometry(.37, .055, 12, 40), dark); belt.rotation.x = Math.PI / 2; belt.position.y = .06; torso.add(belt);
-  const chestRing = M(new T.TorusGeometry(.085, .018, 10, 32), cyan, false); chestRing.position.set(0, .46, .36); torso.add(chestRing);
-  const chestCore = M(new T.SphereGeometry(.05, 16, 12), glowC, false); chestCore.position.set(0, .46, .355); torso.add(chestCore);
-  const chestGlow = glow(.34, .7); chestGlow.position.set(0, .46, .39); torso.add(chestGlow);
-  const neck = M(new T.CylinderGeometry(.13, .16, .16, 24), dark); neck.position.y = .9; torso.add(neck);
-  // 머리
-  const head = G(0, .96, 0); torso.add(head);
-  const skull = M(new RoundedBoxGeometry(1.06, .9, .9, 6, .38), shell); skull.position.y = .45; head.add(skull);
-  const vis = M(new RoundedBoxGeometry(.84, .56, .3, 6, .14), visor); vis.position.set(0, .45, .32); head.add(vis);
+  const egg = new T.Mesh(new T.SphereGeometry(.4, 48, 32), shell); egg.scale.set(1, 1.08, .9); egg.position.y = -.28; body.add(egg);
+  const beltR = new T.Mesh(new T.TorusGeometry(.33, .022, 12, 60), ADD(0x6fd3ff, .9)); beltR.rotation.x = Math.PI / 2; beltR.position.y = -.46; body.add(beltR);
+  const chest = new T.Mesh(new T.TorusGeometry(.07, .016, 10, 32), eyeM); chest.position.set(0, -.2, .355); body.add(chest);
+  const chestG = spr(GLOW, .35, .8); chestG.position.set(0, -.2, .4); body.add(chestG);
+  const hands = [-1, 1].map(sx => { const p = G(sx * .42, -.25, 0); body.add(p); const m = new T.Mesh(new T.CapsuleGeometry(.09, .16, 8, 20), shell); m.position.y = -.08; p.add(m); p.rotation.z = sx * .25; return p; });
+  const head = G(0, .1, 0); body.add(head);
+  const neck = new T.Mesh(new T.CylinderGeometry(.1, .12, .12, 24), dark); neck.position.y = -.03; head.add(neck);
+  const skull = new T.Mesh(new RoundedBoxGeometry(.86, .7, .72, 7, .32), shell); skull.position.y = .32; head.add(skull);
+  const vis = new T.Mesh(new RoundedBoxGeometry(.68, .44, .24, 6, .12), visor); vis.position.set(0, .32, .27); head.add(vis);
   const eyes = [];
   for (const sx of [-1, 1]) {
-    const e = M(new T.SphereGeometry(.085, 20, 14), glowC, false); e.scale.set(1, .85, .35); e.position.set(sx * .17, .47, .475); head.add(e);
-    const g = glow(.42, .85); g.position.set(sx * .17, .47, .5); head.add(g); eyes.push(e, g);
-    const ear = M(new T.CylinderGeometry(.2, .2, .16, 32), dark); ear.rotation.z = Math.PI / 2; ear.position.set(sx * .56, .42, 0); head.add(ear);
-    const er = M(new T.TorusGeometry(.11, .016, 10, 32), cyan, false); er.rotation.y = Math.PI / 2; er.position.set(sx * .645, .42, 0); head.add(er);
+    const e = new T.Mesh(new T.CapsuleGeometry(.05, .06, 6, 16), eyeM); e.position.set(sx * .14, .34, .395); e.scale.z = .4; head.add(e);
+    const g = spr(GLOW, .34, .9); g.position.set(sx * .14, .34, .42); head.add(g); eyes.push(e);
+    const ear = new T.Mesh(new T.CylinderGeometry(.11, .11, .08, 32), shell); ear.rotation.z = Math.PI / 2; ear.position.set(sx * .45, .32, 0); head.add(ear);
+    const er = new T.Mesh(new T.TorusGeometry(.065, .014, 10, 32), eyeM); er.rotation.y = Math.PI / 2; er.position.set(sx * .495, .32, 0); head.add(er);
   }
-  const mouth = G(0, .3, .47); head.add(mouth);
-  const mbars = [0, 1, 2, 3, 4].map(n => { const b = M(new T.BoxGeometry(.026, .05, .01), glowC, false); b.position.x = (n - 2) * .045; mouth.add(b); return b; }); mouth.visible = false;
-  // 팔(어깨 · 팔꿈치 마디)
-  const arm = sx => {
-    const sh = G(sx * .5, 1.3, 0); body.add(sh);
-    sh.add(M(new T.SphereGeometry(.12, 20, 14), dark));
-    const up = M(new T.CapsuleGeometry(.1, .2, 6, 16), shell); up.position.y = -.2; sh.add(up);
-    const el = G(0, -.38, 0); sh.add(el);
-    el.add(M(new T.SphereGeometry(.095, 16, 12), dark));
-    const fo = M(new T.CapsuleGeometry(.09, .16, 6, 16), shell); fo.position.y = -.16; el.add(fo);
-    const band = M(new T.TorusGeometry(.088, .022, 8, 24), dark); band.rotation.x = Math.PI / 2; band.position.y = -.24; el.add(band);
-    const hand = M(new T.SphereGeometry(.13, 20, 16), shell); hand.position.y = -.38; hand.scale.set(1, .95, .9); el.add(hand);
-    const th = M(new T.SphereGeometry(.05, 12, 10), shell); th.position.set(-sx * .1, -.34, .07); el.add(th);
-    return { sh, el };
-  };
-  const aL = arm(-1), aR = arm(1);
-  // 다리(엉덩이 · 무릎 마디)
-  const leg = sx => {
-    const hp = G(sx * .2, .66, 0); body.add(hp);
-    const th = M(new T.CapsuleGeometry(.13, .14, 6, 16), shell); th.position.y = -.15; hp.add(th);
-    const kn = G(0, -.32, 0); hp.add(kn);
-    const sn = M(new T.CapsuleGeometry(.12, .08, 6, 16), shell); sn.position.y = -.1; kn.add(sn);
-    const ft = M(new RoundedBoxGeometry(.32, .17, .44, 4, .07), dark); ft.position.set(0, -.25, .05); kn.add(ft);
-    return { hp, kn };
-  };
-  const lL = leg(-1), lR = leg(1);
+  const mouth = G(0, .19, .395); head.add(mouth); const mbars = [0, 1, 2, 3, 4].map(n => { const b = new T.Mesh(new T.BoxGeometry(.018, .04, .005), eyeM); b.position.x = (n - 2) * .032; mouth.add(b); return b; }); mouth.visible = false;
+  const scanTex = tex(8, 256, (x) => { for (let i = 0; i < 256; i += 6) { x.fillStyle = 'rgba(150,230,255,.10)'; x.fillRect(0, i, 8, 1.5); } }); scanTex.wrapT = T.RepeatWrapping;
+  const holoLines = new T.Mesh(new T.PlaneGeometry(1.2, 1.6), new T.MeshBasicMaterial({ map: scanTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); holoLines.position.set(0, 0, .6); bot.add(holoLines);
 
-  /* ── 홀로그램 화면: 투명 유리 + 움직이는 그래프(그림판에 그려 붙임) ── */
-  const scr = G(.95, 1.22, -.25); scr.rotation.y = -.42; S.add(scr);
-  const W = 1.45, H = 1.85;
-  const glass = new T.Mesh(new RoundedBoxGeometry(W, H, .03, 4, .012), new T.MeshPhysicalMaterial({ color: 0xe9ffff, metalness: 0, roughness: .06, transparent: true, opacity: .28, clearcoat: 1, depthWrite: false, side: T.DoubleSide }));
-  scr.add(glass);
-  const pc = document.createElement('canvas'); pc.width = 512; pc.height = 654; const px = pc.getContext('2d');
-  const ptex = new T.CanvasTexture(pc); ptex.colorSpace = T.SRGBColorSpace; ptex.anisotropy = 4;
-  const pan = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, toneMapped: false })); pan.position.z = .02; scr.add(pan);
-  const edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W, H, .03)), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 })); scr.add(edge);
-  const halo = glow(2.6, .25); halo.scale.set(2.3, 2.8, 1); halo.position.z = -.05; scr.add(halo);
-  const rr = (x, y, w, h, r) => { px.beginPath(); px.roundRect(x, y, w, h, r); };
-  function drawPanel(t, fast) {
-    const sp = fast ? 3 : 1, c = px; c.clearRect(0, 0, 512, 654);
-    c.lineCap = c.lineJoin = 'round';
-    c.fillStyle = 'rgba(60,170,190,.45)'; rr(36, 36, 150, 14, 7); c.fill(); rr(36, 62, 96, 10, 5); c.fill(); rr(36, 82, 120, 10, 5); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; rr(330, 34, 140, 52, 10); c.stroke();
-    // 확인 상자 2개(가끔 톡)
-    const chk = (x, y, s, ph) => { const k = 1 + .14 * Math.max(0, Math.sin(t * 1.7 * sp + ph)) ** 8; c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = 'rgba(255,255,255,.35)'; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(-s, -s * .85, s * 2, s * 1.7, 12); c.fill(); c.stroke(); c.lineWidth = 9; c.beginPath(); c.moveTo(-s * .45, 0); c.lineTo(-s * .1, s * .35); c.lineTo(s * .5, -s * .35); c.stroke(); c.restore(); };
-    chk(400, 150, 38, 0); chk(112, 560, 46, 2);
-    // 톱니(돈다)
-    const gear = (x, y, r, a) => { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, r * .38, 0, 7); c.stroke(); for (let n = 0; n < 8; n++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(r, 0); c.lineTo(r + 13, 0); c.stroke(); } c.restore(); };
-    gear(410, 262, 30, t * .8 * sp); gear(420, 572, 38, -t * .6 * sp);
-    // 막대그래프(높이가 출렁)
-    const bars = [130, 190, 160, 260, 240, 330];
-    bars.forEach((h, n) => { const hh = h * (.88 + .12 * Math.sin(t * 1.6 * sp + n)); const x = 52 + n * 58, y = 520 - hh; const g = c.createLinearGradient(0, y, 0, 520); g.addColorStop(0, 'rgba(240,255,255,.95)'); g.addColorStop(1, 'rgba(80,210,225,.25)'); c.fillStyle = g; rr(x, y, 40, hh, 6); c.fill(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.stroke(); });
-    // 꺾은선(그려지며 올라감) + 화살표
-    const pts = [[50, 470], [130, 380], [200, 410], [280, 290], [340, 320], [440, 140]];
-    const prog = Math.min(1, ((t * .35 * sp) % 1.6) / 1.1);
-    const seg = []; let L = 0; for (let n = 1; n < pts.length; n++) { const d = Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]); seg.push(d); L += d; }
-    let rem = L * prog; c.beginPath(); c.moveTo(...pts[0]); let end = pts[0];
-    for (let n = 1; n < pts.length && rem > 0; n++) { const f = Math.min(1, rem / seg[n - 1]); end = [pts[n - 1][0] + (pts[n][0] - pts[n - 1][0]) * f, pts[n - 1][1] + (pts[n][1] - pts[n - 1][1]) * f]; c.lineTo(...end); rem -= seg[n - 1]; }
-    c.strokeStyle = 'rgba(110,235,250,.45)'; c.lineWidth = 22; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 8; c.stroke();
-    if (prog >= 1) { c.beginPath(); c.moveTo(400, 140); c.lineTo(440, 140); c.lineTo(440, 180); c.stroke(); }
-    pts.slice(1, -1).forEach(p => { c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.fill(); c.strokeStyle = '#4fd0e0'; c.lineWidth = 3; c.stroke(); });
-    // 지나가는 반짝임
-    const sx = ((t * .25) % 1.5) * 900 - 200; const sg = c.createLinearGradient(sx - 80, 0, sx + 80, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sg; c.fillRect(0, 0, 512, 654);
-    ptex.needsUpdate = true;
-  }
-
-  /* ── 크기 맞추기: 로봇 + 화면이 늘 다 보이게 카메라 거리를 정한다 ── */
-  const FIT = { cx: .16, cy: 1.12, w: 3.2, h: 2.55 };
+  /* ── 화면 크기 맞추기 ── */
+  const FIT = { cx: 0, cy: 1.75, w: 4.4, h: 3.75 };
   function resize() {
     const w = Math.max(1, cv.clientWidth), h = Math.max(1, cv.clientHeight); R.setSize(w, h, false);
     cam.aspect = w / h; const vt = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
-    const d = Math.max(FIT.h / 2 / vt, FIT.w / 2 / (vt * cam.aspect)) + .9;
-    cam.position.set(FIT.cx + .25, FIT.cy + .4, d); cam.lookAt(FIT.cx, FIT.cy, 0); cam.updateProjectionMatrix();
+    const d = Math.max(FIT.h / 2 / vt, FIT.w / 2 / (vt * cam.aspect)) + .6;
+    cam.position.set(FIT.cx, FIT.cy + .55, d); cam.lookAt(FIT.cx, FIT.cy - .12, 0); cam.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(cv); resize();
 
@@ -144,62 +173,67 @@ export function start(fig) {
   const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2, bump = p => Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
   const L = (a, b, k) => a + (b - a) * k;
   const EMO = { spin: 1.6, jump: 1.3, cheer: 1.8, peek: 2.4, sit: 4, dance: 3.2, run: 2.8, salute: 2.4, flip: 1.5, bounce: 1.8 };
-  let emo = '', emoAt = 0, blinkAt = 2, run = true, last = performance.now() / 1000;
-  const cur = {};
-  const set = (o, k, v, s) => { const id = o.uuid + k; cur[id] = L(cur[id] ?? v, v, s); return cur[id]; };
+  let emo = '', emoAt = 0, blinkAt = 2, last = performance.now() / 1000;
+  const cur = {}; const sm = (k, v, s) => (cur[k] = L(cur[k] ?? v, v, s));
   function pose(t, dt) {
     const cls = fig.className, speak = /\bspeak\b/.test(cls), think = /\bthink\b/.test(cls), wave = /\bwave\b/.test(cls);
     const m = cls.match(/\bemo-(\w+)/); const e = m && EMO[m[1]] ? m[1] : '';
     if (e !== emo) { emo = e; emoAt = t; }
-    const p = emo ? Math.min(1, (t - emoAt) / EMO[emo]) : 0;
+    const p = emo ? Math.min(1, (t - emoAt) / EMO[emo]) : 0, k = emo ? ease(p) : 0, b = bump(p);
     const ex = parseFloat(fig.style.getPropertyValue('--ex')) || 0, ey = parseFloat(fig.style.getPropertyValue('--ey')) || 0;
-    // 기본 자세: 왼손은 내리고, 오른손으로 화면을 가리킨다
-    let by = .03 * Math.sin(t * 2.2), brx = 0, bry = 0, brz = .03 * Math.sin(t * 1.1), bx = 0;
-    let hx = -ey * .05 + .04 * Math.sin(t * .9), hy = ex * .09 + .12 * Math.sin(t * .6), hz = .05 * Math.sin(t * .7);
-    let lSz = -.18, lSx = 0, lEx = -.15, rSz = 1.75, rSx = -.35, rEz = .55 + .12 * Math.sin(t * 3), rEx = 0;
-    let tLx = 0, tRx = 0, kL = 0, kR = 0;
-    if (think) { hz = .22; hx = .12; lSx = -1.9; lSz = .35; lEx = -1.7; rEz = .3; }
-    if (wave) { rSz = 2.75; rSx = 0; rEz = .5 * Math.sin(t * 12); }
-    if (speak) { hx += .05 * Math.sin(t * 7); }
-    const k = emo ? ease(p) : 0, b = bump(p);
+    let y = .07 * Math.sin(t * 1.9), x = 0, rx = 0, ry = .15 * Math.sin(t * .5), rz = .05 * Math.sin(t * 1.1), sc = 1;
+    let hx = -ey * .05 + .05 * Math.sin(t * .9), hy = ex * .1, hz = .06 * Math.sin(t * .7);
+    let hL = .25 + .1 * Math.sin(t * 2), hR = -.25 - .1 * Math.sin(t * 2 + 1);
+    if (think) { hz = .25; hx = .1; hR = -2.2; }
+    if (wave) { hR = -2.4 + .5 * Math.sin(t * 12); rz = -.08; }
+    if (speak) hx += .05 * Math.sin(t * 7);
     switch (emo) {
-      case 'spin': bry = Math.PI * 2 * k; by += b * .25; lSz = -.7 * b - .18; rSz = L(rSz, .9, b); break;
-      case 'jump': by += b * .7; lSz = -2.6 * b - .18; rSz = L(rSz, 2.7, b); kL = kR = -.5 * b; tLx = tRx = .4 * b; break;
-      case 'cheer': by += Math.abs(Math.sin(p * Math.PI * 4)) * .3; lSz = -2.8; rSz = 2.8; lEx = rEz = .4 * Math.sin(t * 14); break;
-      case 'peek': hy = Math.sin(p * Math.PI * 2) * .9; bry = Math.sin(p * Math.PI * 2) * .35; break;
-      case 'sit': { const s = bump(Math.min(1, p * 1.25)); by -= .26 * s; tLx = tRx = -1.25 * s; kL = kR = 1.6 * s; brx = .12 * s; lSx = rSx = -.6 * s; break; }
-      case 'dance': bx = Math.sin(p * Math.PI * 4) * .25; brz = Math.sin(p * Math.PI * 4) * .25; by += Math.abs(Math.sin(p * Math.PI * 8)) * .12; lSz = -1.5 - Math.sin(t * 8) * .8; rSz = 1.5 + Math.cos(t * 8) * .8; hz = -brz * .6; break;
-      case 'run': { const w = Math.sin(t * 16); tLx = w * .8; tRx = -w * .8; kL = Math.max(0, -w) * 1.2; kR = Math.max(0, w) * 1.2; lSx = -w * .9; rSx = w * .9; rSz = .25; lSz = -.25; by += Math.abs(w) * .08; bx = Math.sin(p * Math.PI * 2) * .35; bry = .5 * Math.sign(Math.cos(p * Math.PI * 2)); break; }
-      case 'salute': lSz = -.3; lSx = -2.5; lEx = -1.9; hx = -.08; brx = -.06; break;
-      case 'flip': by += b * .9; brx = -Math.PI * 2 * k; lSz = -2.4 * b; rSz = L(rSz, 2.4, b); kL = kR = .9 * b; tLx = tRx = -.7 * b; break;
-      case 'bounce': by += Math.abs(Math.sin(p * Math.PI * 4)) * .38; lSz = -.6 - .5 * Math.abs(Math.sin(p * Math.PI * 4)); rSz = L(rSz, 1.2, .5); break;
+      case 'spin': ry = Math.PI * 2 * k; y += b * .25; break;
+      case 'jump': y += b * .6; sc = 1 + .08 * Math.sin(p * Math.PI * 2); hL = 2.4 * b; hR = -2.4 * b; break;
+      case 'cheer': y += Math.abs(Math.sin(p * Math.PI * 4)) * .3; hL = 2.6 + .4 * Math.sin(t * 14); hR = -2.6 - .4 * Math.sin(t * 14); ry = Math.sin(p * Math.PI * 2) * .5; break;
+      case 'peek': hy = Math.sin(p * Math.PI * 2) * .9; ry = Math.sin(p * Math.PI * 2) * .4; x = Math.sin(p * Math.PI * 2) * .2; break;
+      case 'sit': { const s = bump(Math.min(1, p * 1.25)); y -= .35 * s; sc = 1 - .06 * s; hz = .15 * s; break; }
+      case 'dance': x = Math.sin(p * Math.PI * 4) * .3; rz = Math.sin(p * Math.PI * 4) * .3; y += Math.abs(Math.sin(p * Math.PI * 8)) * .15; hL = 1.2 + Math.sin(t * 9); hR = -1.2 + Math.cos(t * 9); hz = -rz * .7; break;
+      case 'run': x = Math.sin(p * Math.PI * 2) * .55; rz = -Math.cos(p * Math.PI * 2) * .3; ry = Math.cos(p * Math.PI * 2) * .6; break;
+      case 'salute': rx = -.15 * b; hR = -2.6 * b; hx = -.1 * b; sc = 1 + .12 * b; break;
+      case 'flip': y += b * .7; rx = -Math.PI * 2 * k; break;
+      case 'bounce': y += Math.abs(Math.sin(p * Math.PI * 4)) * .35; sc = 1 + .06 * Math.cos(p * Math.PI * 8); break;
     }
-    const s = 1 - Math.exp(-dt * 12), sF = emo === 'spin' || emo === 'flip' ? 1 : s;
-    body.position.y = set(body, 'y', by, s); body.position.x = set(body, 'x', bx, s);
-    body.rotation.x = set(body, 'rx', brx, sF); body.rotation.y = set(body, 'ry', bry, sF); body.rotation.z = set(body, 'rz', brz, s);
-    head.rotation.x = set(head, 'x', hx, s); head.rotation.y = set(head, 'y', hy, s); head.rotation.z = set(head, 'z', hz, s);
-    aL.sh.rotation.z = set(aL.sh, 'z', lSz, s); aL.sh.rotation.x = set(aL.sh, 'x', lSx, s); aL.el.rotation.x = set(aL.el, 'x', lEx, s);
-    aR.sh.rotation.z = set(aR.sh, 'z', rSz, s); aR.sh.rotation.x = set(aR.sh, 'x', rSx, s); aR.el.rotation.z = set(aR.el, 'z', rEz, s); aR.el.rotation.x = set(aR.el, 'x', rEx, s);
-    lL.hp.rotation.x = set(lL.hp, 'x', tLx, s); lR.hp.rotation.x = set(lR.hp, 'x', tRx, s); lL.kn.rotation.x = set(lL.kn, 'x', kL, s); lR.kn.rotation.x = set(lR.kn, 'x', kR, s);
-    // 눈 깜빡 · 말할 때 입 빛
+    const s = 1 - Math.exp(-dt * 10), sF = emo === 'spin' || emo === 'flip' ? 1 : s;
+    bot.position.y = BASE + sm('y', y, s); bot.position.x = sm('x', x, s);
+    body.rotation.x = sm('rx', rx, sF); body.rotation.y = sm('ry', ry, sF); body.rotation.z = sm('rz', rz, s); body.scale.setScalar(sm('sc', sc, s));
+    head.rotation.x = sm('hx', hx, s); head.rotation.y = sm('hy', hy, s); head.rotation.z = sm('hz', hz, s);
+    hands[0].rotation.z = sm('hl', hL, s); hands[1].rotation.z = sm('hr', hR, s);
     if (t > blinkAt) blinkAt = t + 2.5 + Math.random() * 3;
-    const bl = Math.max(0, 1 - Math.abs(t - (blinkAt - .12)) / .08); eyes.forEach((o, n) => { if (n % 2 === 0) o.scale.y = .85 * (1 - bl * .9); });
+    const bl = Math.max(0, 1 - Math.abs(t - (blinkAt - .12)) / .08); eyes.forEach(o => { o.scale.y = 1 - bl * .85; });
     mouth.visible = speak; if (speak) mbars.forEach((o, n) => { o.scale.y = .4 + Math.abs(Math.sin(t * 14 + n * 1.3)) * 1.6; });
-    chestGlow.material.opacity = .5 + .3 * Math.sin(t * (think ? 8 : 3));
-    // 화면이 살짝 떠다닌다
-    scr.position.y = 1.22 + .04 * Math.sin(t * 1.3); scr.rotation.y = -.42 + .03 * Math.sin(t * .7);
+    scanTex.offset.y = -t * .15; holoLines.material.opacity = Math.sin(t * 37) > .97 ? .3 : 1;
     return think;
   }
-  let pt = 0, raf = 0;
+  function animate(t, think) {
+    const f = think ? 3 : 1;
+    ticks.rotation.z = -t * .08 * f; segRing.rotation.z = t * .35 * f; segRing2.rotation.z = Math.PI * 1.45 + t * .35 * f; dots.rotation.z = t * .12 * f; outer.rotation.z = -t * .05;
+    sweep.rotation.z = -t * 1.6 * f;
+    dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
+    ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
+    flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
+    const top = Math.max(.1, bot.position.y - .78); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
+    motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
+    wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
+    nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
+    flowN.forEach((n, i) => { const on = Math.max(0, Math.sin(t * 2.2 * f - i * .9)); n.scale.setScalar(1 + .1 * on ** 6); });
+    panels.forEach(p => { p.g.position.y = p.y + .05 * Math.sin(t * 1.1 + p.p); });
+    hubBack.material.opacity = .75 + .2 * Math.sin(t * 2.3);
+  }
+  let raf = 0;
   function frame() {
     raf = requestAnimationFrame(frame);
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
-    const panel = fig.closest('.ag-full');
-    if (!fig.isConnected || document.hidden || (panel && panel.hidden)) return;
-    const think = pose(now, dt);
-    if (now - pt > (phone ? 1 / 20 : 1 / 30)) { drawPanel(now, think); pt = now; }
+    const panelEl = fig.closest('.ag-full');
+    if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
+    const think = pose(now, dt); animate(now, think);
     R.render(S, cam);
   }
-  drawPanel(0, false); frame();
+  frame();
   return { stop() { cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); cv.remove(); fig.classList.remove('is3d'); } };
 }

@@ -1726,3 +1726,19 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-fig.is3d { position: relative; }
 .ag-fig.is3d > svg { visibility: hidden; } .ag-fig.is3d > svg * { animation: none !important; }
 .ag-fig > canvas.ag-3d { position: absolute; inset: -6% -16%; width: 132%; height: 112%; display: block; pointer-events: none; }
+/* 3D v2 — 사진처럼 짙은 남색 공간으로 되돌림(밝은 배경 덮어쓰기) · 3D 그림판을 넓게, 가장자리는 배경에 스며들게 */
+.ag-full { background: radial-gradient(ellipse at 40% 45%, #0B2452 0%, #06142E 50%, #020812 100%); color: #F2F4F8; }
+.ag-full .ag-glow { background: radial-gradient(circle at 40% 45%, rgba(60, 140, 255, .22), transparent 50%) !important; }
+.ag-full .ag-who b, .ag-full .ag-who { color: #F2F4F8; } .ag-full #agSt { color: #AFC3DD; }
+.ag-full .ag-ib { background: rgba(10, 30, 66, .6); border-color: rgba(110, 190, 255, .3); color: #F2F4F8; }
+.ag-full .ag-say { background: linear-gradient(160deg, rgba(16, 44, 92, .86), rgba(6, 18, 42, .92)); border-color: rgba(110, 190, 255, .5); color: #F2F4F8; box-shadow: 0 0 26px rgba(60, 150, 255, .2); }
+.ag-full .ag-prev { background: rgba(10, 30, 66, .55); border-color: rgba(110, 190, 255, .25); color: #C9D6E6; }
+.ag-full .ag-chip { background: rgba(8, 24, 56, .7); border-color: rgba(110, 190, 255, .35); color: #F2F4F8; }
+.ag-full .ag-in input { background: rgba(4, 14, 34, .6); border-color: rgba(110, 190, 255, .4); color: #F2F4F8; } .ag-full .ag-in input::placeholder { color: #8FA3BD; }
+.ag-full .ag-bottom { background: linear-gradient(180deg, transparent, rgba(2, 8, 18, .85)); }
+.ag-fig > canvas.ag-3d { inset: -10% -34% -8% -34%; width: 168%; height: 118%; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 50%, transparent 98%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 50%, transparent 98%); }
+@media (max-width: 560px) { .ag-fig > canvas.ag-3d { inset: -14% -60% -8% -60%; width: 220%; height: 122%; } }
+/* 아래 입력 칸(말하기 · 입력 · 보내기)을 조금 위로 */
+.ag-full .ag-bottom { padding-bottom: max(clamp(22px, 5vh, 56px), env(safe-area-inset-bottom)); }
+@media (max-height: 520px) { .ag-full .ag-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
+.ag-full { background: radial-gradient(ellipse at 38% 46%, #0A2048 0%, #081C40 34%, #051230 62%, #020812 100%); }
