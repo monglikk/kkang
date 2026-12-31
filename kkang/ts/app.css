@@ -1463,3 +1463,42 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 @media (max-height: 520px) { .ag-full .ag-chips-top { display: none; } }
 /* 첫 화면(가로 · 넓은 화면): 에이전트 단추를 날씨 칸 아래로 */
 @media (min-aspect-ratio: 1/1) and (min-height: 521px) { .st-agent.wide { transform: translateY(-30%); } }
+
+/* 에이전트 본체 v9 — 은색 금속 로봇 · 홀로그램 지구본 */
+.ag-mt .mt-side { fill: #3E4757; }
+.ag-mt .mt-face { stroke: rgba(255, 255, 255, .55); stroke-width: .8; }
+.ag-mt .mt-trim { stroke: #2F9BFF; stroke-width: 2.2; stroke-linecap: round; opacity: .9; }
+.ag-mt .mt-pl { stroke: rgba(60, 75, 95, .45); stroke-width: 1.2; }
+.ag-mt .mt-joint { fill: #0E2C5A; stroke: #4FB4FF; stroke-width: 2.4; }
+.ag-mt .mt-fing { stroke: #5A6576; stroke-width: 2; stroke-linecap: round; }
+.ag-mt .mt-neck { fill: #5A6576; }
+.ag-mt .mt-ear { fill: #0E2C5A; stroke: #4FC3FF; stroke-width: 3; }
+.ag-mt .mt-faceR { fill: none; stroke: #2F9BFF; stroke-width: 1.6; stroke-opacity: .8; }
+.ag-mt .mt-eglow { fill: #1E8CFF; opacity: .32; }
+.ag-mt .mt-eR { fill: none; stroke: #CFF6FF; stroke-width: 1.4; }
+.ag-mt .mt-ehl { fill: #FFFFFF; }
+.ag-mt .hb-eye { transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
+.ag-mt .mt-coreO { fill: #0A1A36; stroke: #6E7989; stroke-width: 3; }
+.ag-mt .mt-coreR { fill: none; stroke: #8FF0FF; stroke-width: 1.6; stroke-dasharray: 4 3; transform-box: fill-box; transform-origin: center; animation: acSpin 6s linear infinite; }
+.ag-mt .mt-coreR2 { fill: none; stroke: #FFFFFF; stroke-width: 1.2; opacity: .8; }
+.ag-mt .ac-fire { opacity: .9; }
+.ag-mt .ac-bars { stroke: #8FE1FF; }
+/* 홀로그램 지구본: 경선(세로 고리)이 차례로 좁아졌다 넓어지며 도는 것처럼 보인다 */
+.ag-mt .gl { stroke: rgba(110, 200, 255, .35); stroke-width: 1; }
+.ag-mt .gl-rim { fill: none; stroke: rgba(130, 210, 255, .7); stroke-width: 1.6; }
+.ag-mt .gl-lat ellipse { fill: none; }
+.ag-mt .gl-m { fill: none; transform-box: view-box; transform-origin: 150px 190px; animation: glM 9s linear infinite; animation-delay: var(--d); }
+@keyframes glM { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.ag-mt .rb-node rect { fill: rgba(8, 26, 64, .8); stroke: #6FC6FF; }
+.ag-mt .rb-nglow { fill: #2F8CFF; opacity: .16; }
+.ag-mt .rb-node.hot rect { stroke: #FFB070; } .ag-mt .rb-node.hot .rb-ic { stroke: #FFE2C4; } .ag-mt .rb-node.hot .rb-nglow { fill: #FF8A3A; opacity: .2; }
+/* 바닥 소용돌이 빛 */
+.ag-mt .mt-floor ellipse { fill: none; stroke-linecap: round; }
+.ag-mt .mt-floor .fl1 { stroke: rgba(80, 170, 255, .55); stroke-width: 2; stroke-dasharray: 60 30 20 40; animation: flSw 6s linear infinite; }
+.ag-mt .mt-floor .fl2 { stroke: rgba(140, 220, 255, .7); stroke-width: 2.4; stroke-dasharray: 40 20 80 30; animation: flSw 4s linear infinite reverse; }
+.ag-mt .mt-floor .fl3 { stroke: rgba(200, 240, 255, .8); stroke-width: 2; stroke-dasharray: 30 16; animation: flSw 2.6s linear infinite; }
+@keyframes flSw { to { stroke-dashoffset: -300; } }
+.ag-mt.think .gl-m { animation-duration: 2.4s; } .ag-mt.think .mt-floor .fl1, .ag-mt.think .mt-floor .fl2 { animation-duration: 1.4s; }
+.ag-mt.speak .mt-eglow { animation: mtEye .5s ease-in-out infinite alternate; } @keyframes mtEye { to { opacity: .6; } }
+.ag-full .ag-pad { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .ag-mt .gl-m, .ag-mt .mt-floor ellipse, .ag-mt .mt-coreR { animation: none !important; } }

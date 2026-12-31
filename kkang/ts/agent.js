@@ -66,68 +66,66 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
-  /* ── 본체 v8: 귀여운 하얀 AI 로봇(통통한 두께감) — 파란 빛 고리(허브) 가운데 서 있다.
-     둘레의 업무 아이콘(대화 · 일정 · 메일 · 문서 · 사진)이 빛 선으로 이어진다. 마디: 목(150,150) · 어깨(104|196,162) · 팔꿈치(…,204) · 엉덩이(134|166,252) · 무릎(…,300).
-     상태는 .ag-fig 의 class(think · speak · wave · emo-*)로만 바뀐다. 움직임은 transform · opacity 만 써서 휴대폰에서도 가볍다 */
+  /* ── 본체 v9: 은색 금속 AI 로봇 — 크롬 몸 · 동그랗게 빛나는 파란 눈 · 가슴 에너지 핵. 뒤에는 도는 홀로그램 지구본과 빛나는 업무 아이콘, 바닥에는 소용돌이 빛.
+     마디: 목(150,150) · 어깨(104|196,162) · 팔꿈치(…,204) · 엉덩이(134|166,252) · 무릎(…,300). 상태는 .ag-fig 의 class 로만 바뀐다(transform · opacity 만 움직임) */
   function coreHTML() {
     const P = (cx, cy, r, a) => [(cx + r * Math.cos(a)).toFixed(1), (cy + r * Math.sin(a)).toFixed(1)];
-    let ticks = '', bars = '', mouth = '';
-    for (let n = 0; n < 72; n++) { const a = n * 5 * Math.PI / 180, [x1, y1] = P(150, 200, 138, a), [x2, y2] = P(150, 200, n % 6 ? 134 : 129, a); ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-    for (let n = 0; n < 16; n++) { const a = n * 22.5 * Math.PI / 180, [x1, y1] = P(150, 196, 13, a), [x2, y2] = P(150, 196, 17, a); bars += `<line style="--d:${(n % 4) * .08}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-    const node = (x, y, ic, d) => `<g class="rb-node" style="--d:${d}s"><rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="10"/><g class="rb-ic" transform="translate(${x - 9} ${y - 9}) scale(.75)">${ic}</g></g>`;
-    const IC = { chat: '<path d="M4 5h16v11H9l-5 4Z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', doc: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', law: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0Zm14 0-2.5 6a3 3 0 0 0 5 0Z"/>' };
-    const NODES = [[40, 84, 'chat'], [260, 84, 'cal'], [18, 210, 'mail'], [282, 210, 'doc'], [52, 338, 'pic'], [248, 338, 'law']];
-    const wires = NODES.map(([x, y], n) => { const a = Math.atan2(y - 200, x - 150), [sx, sy] = P(150, 200, 140, a); return `<path class="rb-wire" style="--d:${n * .35}s" d="M${sx} ${sy}L${x} ${y}"/>`; }).join('');
-    /* 통통한 두께: 각 부분을 한 번 더 어둡게 아래 · 오른쪽으로 비켜 그려(옆면) 그 위에 하얀 면을 얹는다 */
-    const W = 'fill="url(#cbW)"', Sd = 'class="cb-side"';
-    const part = (tag, attrs, dx = 3, dy = 4) => `<${tag} ${Sd} ${attrs} transform="translate(${dx} ${dy})"/><${tag} class="cb-face" ${attrs} ${W}/>`;
+    let bars = '';
+    for (let n = 0; n < 16; n++) { const a = n * 22.5 * Math.PI / 180, [x1, y1] = P(150, 198, 25, a), [x2, y2] = P(150, 198, 30, a); bars += `<line style="--d:${(n % 4) * .08}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    const node = (x, y, ic, d, hot) => `<g class="rb-node${hot ? ' hot' : ''}" style="--d:${d}s"><circle class="rb-nglow" cx="${x}" cy="${y}" r="26"/><rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="10"/><g class="rb-ic" transform="translate(${x - 9} ${y - 9}) scale(.75)">${ic}</g></g>`;
+    const IC = { chat: '<path d="M4 5h16v11H9l-5 4Z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', doc: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', law: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0Zm14 0-2.5 6a3 3 0 0 0 5 0Z"/>', fire: '<path d="M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z"/>' };
+    const NODES = [[36, 70, 'chat', 0], [264, 70, 'cal', 1], [14, 190, 'mail', 0], [286, 190, 'doc', 0], [40, 316, 'pic', 1], [260, 316, 'law', 0], [150, 8, 'fire', 1]];
+    const wires = NODES.map(([x, y], n) => { const a = Math.atan2(y - 190, x - 150), [sx, sy] = P(150, 190, 118, a); return `<path class="rb-wire" style="--d:${n * .3}s" d="M${sx} ${sy}L${x} ${y}"/>`; }).join('');
+    let mer = ''; for (let n = 0; n < 6; n++) mer += `<ellipse class="gl-m" style="--d:${(-n * 1.5).toFixed(1)}s" cx="150" cy="190" rx="112" ry="112"/>`;
+    let lat = ''; for (const [y, rx] of [[190, 112], [150, 104], [230, 104], [112, 78], [268, 78]]) lat += `<ellipse cx="150" cy="${y}" rx="${rx}" ry="${(rx * .16).toFixed(1)}"/>`;
+    /* 금속 두께: 각 부분을 어둡게 비켜 한 번 더 그려(옆면) 그 위에 크롬 면을 얹는다 */
+    const part = (tag, attrs, dx = 3, dy = 4, g = 'mtC') => `<${tag} class="mt-side" ${attrs} transform="translate(${dx} ${dy})"/><${tag} class="mt-face" ${attrs} fill="url(#${g})"/>`;
     const arm = (s, sx, dir) => `<g class="hb-arm${s}"><g class="hb-tilt" transform="rotate(${dir * 10} ${sx} 162)">
-        ${part('rect', `x="${sx - 13}" y="154" width="26" height="56" rx="13"`)}<circle class="cb-joint" cx="${sx}" cy="162" r="9"/>
-        <g class="hb-fore${s}">${part('rect', `x="${sx - 12}" y="198" width="24" height="46" rx="12"`)}<circle class="cb-joint" cx="${sx}" cy="204" r="7"/>${part('circle', `cx="${sx}" cy="250" r="14"`, 2, 3)}<path class="cb-hl" d="M${sx - 7} 244a8 8 0 0 1 6-5"/></g></g></g>`;
-    const leg = (s, hx) => `<g class="hb-thigh${s}">${part('rect', `x="${hx - 15}" y="242" width="30" height="64" rx="15"`)}
-        <g class="hb-shin${s}">${part('rect', `x="${hx - 14}" y="294" width="28" height="48" rx="14"`)}<circle class="cb-joint" cx="${hx}" cy="300" r="7"/>${part('rect', `x="${hx - 19}" y="334" width="38" height="22" rx="11"`, 2, 3)}<path class="cb-sole" d="M${hx - 13} 357h26"/></g></g>`;
-    return `<div class="ag-fig ag-core ag-hb ag-rb" aria-hidden="true"><svg viewBox="0 0 300 410">
-      <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#BDF4FF"/><stop offset=".7" stop-color="#3FA8FF" stop-opacity=".5"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
-        <radialGradient id="rbHub" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#2A7BFF" stop-opacity="0"/><stop offset=".86" stop-color="#3FA8FF" stop-opacity=".22"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
-        <radialGradient id="rbW" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E6EEF8"/><stop offset="1" stop-color="#A9B9CF"/></radialGradient>
-        <linearGradient id="rbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#060B18"/></linearGradient>
-        <linearGradient id="rbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F4A"/><stop offset=".5" stop-color="#15181F"/><stop offset="1" stop-color="#05070A"/></linearGradient>
-        <radialGradient id="cbW" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EEF3FA"/><stop offset="1" stop-color="#B9C7DA"/></radialGradient></defs>
+        ${part('rect', `x="${sx - 12}" y="154" width="24" height="56" rx="12"`)}<path class="mt-trim" d="M${sx - 12} 176h24"/><circle class="mt-joint" cx="${sx}" cy="162" r="10"/>
+        <g class="hb-fore${s}">${part('rect', `x="${sx - 11}" y="198" width="22" height="46" rx="11"`)}<path class="mt-trim" d="M${sx - 11} 228h22"/><circle class="mt-joint" cx="${sx}" cy="204" r="7"/>
+          ${part('rect', `x="${sx - 12}" y="238" width="24" height="22" rx="9"`, 2, 3)}<path class="mt-fing" d="M${sx - 6} 258v6M${sx} 259v7M${sx + 6} 258v6"/></g></g></g>`;
+    const leg = (s, hx) => `<g class="hb-thigh${s}">${part('rect', `x="${hx - 14}" y="242" width="28" height="64" rx="13"`)}<path class="mt-trim" d="M${hx - 14} 270h28"/>
+        <g class="hb-shin${s}">${part('rect', `x="${hx - 13}" y="294" width="26" height="48" rx="12"`)}<circle class="mt-joint" cx="${hx}" cy="300" r="7"/><path class="mt-trim" d="M${hx - 13} 322h26"/>
+          ${part('path', `d="M${hx - 17} 340h34c4 0 6 4 6 8v8h-46v-8c0-4 2-8 6-8Z"`, 2, 3)}<path class="cb-sole" d="M${hx - 15} 357h30"/></g></g>`;
+    return `<div class="ag-fig ag-core ag-hb ag-rb ag-mt" aria-hidden="true"><svg viewBox="0 0 300 410">
+      <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#BDF4FF"/><stop offset=".7" stop-color="#2FA0FF" stop-opacity=".55"/><stop offset="1" stop-color="#2FA0FF" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glF" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#1E6BFF" stop-opacity=".05"/><stop offset=".95" stop-color="#4FB4FF" stop-opacity=".22"/><stop offset="1" stop-color="#4FB4FF" stop-opacity="0"/></radialGradient>
+        <linearGradient id="mtC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7D8898"/><stop offset=".18" stop-color="#DDE3EA"/><stop offset=".38" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#AEB8C6"/><stop offset=".82" stop-color="#E7ECF2"/><stop offset="1" stop-color="#6E7989"/></linearGradient>
+        <radialGradient id="mtH" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#D7DEE7"/><stop offset=".8" stop-color="#9AA5B5"/><stop offset="1" stop-color="#6E7989"/></radialGradient>
+        <linearGradient id="rbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#03070F"/></linearGradient>
+        <radialGradient id="mtE" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#8FF0FF"/><stop offset=".7" stop-color="#1EA0FF"/><stop offset="1" stop-color="#1E6BFF" stop-opacity="0"/></radialGradient></defs>
       <g class="rb-hubg">
-        <circle cx="150" cy="200" r="150" fill="url(#rbHub)"/>
+        <g class="gl"><circle cx="150" cy="190" r="114" fill="url(#glF)"/><g class="gl-lat">${lat}</g><g class="gl-mer">${mer}</g><circle class="gl-rim" cx="150" cy="190" r="114"/></g>
         ${wires}
-        <g class="ac-r1">${ticks}<circle cx="150" cy="200" r="140"/></g>
-        <g class="ac-r2"><circle cx="150" cy="200" r="122" pathLength="100" stroke-dasharray="20 4 8 4 30 6 4 24"/></g>
-        <g class="ac-r4"><path d="M150 92a108 108 0 0 1 93.5 54"/><path d="M56.5 254a108 108 0 0 1 0-108"/></g>
-        ${NODES.map(([x, y, ic], n) => node(x, y, IC[ic], n * .35)).join('')}
+        ${NODES.map(([x, y, ic, hot], n) => node(x, y, IC[ic], n * .3, hot)).join('')}
+        <g class="mt-floor"><ellipse class="fl1" cx="150" cy="362" rx="140" ry="26"/><ellipse class="fl2" cx="150" cy="362" rx="108" ry="19"/><ellipse class="fl3" cx="150" cy="362" rx="74" ry="13"/></g>
       </g>
       <g class="hb-all">
         ${leg('L', 134)}${leg('R', 166)}
         <g class="hb-torso">
-          ${part('path', 'd="M150 148c-32 0-52 14-54 38l-2 40c0 20 22 32 56 32s56-12 56-32l-2-40c-2-24-22-38-54-38Z"', 4, 5)}
-          <path class="cb-hl" d="M112 172c6-9 16-14 28-16"/><path class="cb-belt" d="M100 236c30 10 70 10 100 0"/>
+          ${part('path', 'd="M150 148c-30 0-50 10-54 30l-4 44c0 22 24 36 58 36s58-14 58-36l-4-44c-4-20-24-30-54-30Z"', 4, 5, 'mtH')}
+          <path class="mt-trim" d="M104 168c14-8 30-11 46-11s32 3 46 11"/><path class="mt-trim" d="M100 236c30 10 70 10 100 0"/><path class="mt-pl" d="M150 226v30M118 222c-4-14-4-30 0-44M182 222c4-14 4-30 0-44"/>
           <g class="ac-bars">${bars}</g>
-          <g class="ac-core"><circle class="ac-glow" cx="150" cy="196" r="20" fill="url(#acG)"/><circle class="rb-coreR" cx="150" cy="196" r="11"/>
-            <path class="ac-fire" d="M150 187c3.4 3.9 6 7.2 6 11.2a6 6 0 0 1-12 0c0-2.4 1-4 2.4-5.4 0 2 1 3 2 3.3-.3-3.3 0-6 1.6-9.1Z"/></g>
-          <g class="ac-ping"><circle cx="150" cy="196" r="24"/></g>
+          <g class="ac-core"><circle class="mt-coreO" cx="150" cy="198" r="23"/><circle class="ac-glow" cx="150" cy="198" r="21" fill="url(#acG)"/><circle class="mt-coreR" cx="150" cy="198" r="15"/><circle class="mt-coreR2" cx="150" cy="198" r="9"/>
+            <path class="ac-fire" d="M150 191.5c2.6 3 4.6 5.5 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.8.8-3.1 1.8-4.1 0 1.5.8 2.3 1.5 2.5-.2-2.5 0-4.6 1.3-7Z"/></g>
+          <g class="ac-ping"><circle cx="150" cy="198" r="28"/></g>
         </g>
         <g class="hb-head">
-          <rect class="rb-neck" x="140" y="138" width="20" height="16" rx="6"/>
-          <path class="cb-ant" d="M150 46V26"/><circle class="cb-antb" cx="150" cy="22" r="7"/>
-          ${part('circle', 'cx="84" cy="98" r="15"', 2, 3)}${part('circle', 'cx="216" cy="98" r="15"', 2, 3)}<circle class="cb-ear" cx="84" cy="98" r="8"/><circle class="cb-ear" cx="216" cy="98" r="8"/>
-          ${part('rect', 'x="86" y="42" width="128" height="106" rx="50"', 4, 5)}
-          <path class="cb-hl" d="M104 64c10-10 24-15 40-16"/>
-          <rect class="rb-face" x="100" y="62" width="100" height="70" rx="32" fill="url(#rbV)"/>
-          <path class="rb-shine" d="M112 74c6-5 14-7 24-7"/>
-          <g class="hb-eyes"><rect class="hb-eye rb-eye" x="122" y="82" width="18" height="24" rx="9"/><rect class="hb-eye rb-eye" x="160" y="82" width="18" height="24" rx="9"/></g>
-          <ellipse class="cb-cheek" cx="114" cy="114" rx="7" ry="4"/><ellipse class="cb-cheek" cx="186" cy="114" rx="7" ry="4"/>
-          <path class="rb-smile" d="M137 114c7 7 19 7 26 0"/>
+          <rect class="mt-neck" x="138" y="136" width="24" height="18" rx="5"/><path class="mt-trim" d="M138 142h24M138 148h24"/>
+          ${part('circle', 'cx="90" cy="98" r="15"', 2, 3)}${part('circle', 'cx="210" cy="98" r="15"', 2, 3)}<circle class="mt-ear" cx="90" cy="98" r="9"/><circle class="mt-ear" cx="210" cy="98" r="9"/>
+          ${part('rect', 'x="94" y="48" width="112" height="96" rx="40"', 4, 5, 'mtH')}
+          <path class="cb-hl" d="M110 66c8-8 20-12 34-13"/>
+          <rect class="rb-face" x="104" y="66" width="92" height="62" rx="26" fill="url(#rbV)"/><rect class="mt-faceR" x="104" y="66" width="92" height="62" rx="26"/>
+          <path class="rb-shine" d="M114 76c6-5 14-7 24-7"/>
+          <g class="hb-eyes"><g class="hb-eye"><circle class="mt-eglow" cx="130" cy="96" r="15"/><circle cx="130" cy="96" r="11" fill="url(#mtE)"/><circle class="mt-eR" cx="130" cy="96" r="11"/><circle class="mt-ehl" cx="126" cy="92" r="2.4"/></g>
+            <g class="hb-eye"><circle class="mt-eglow" cx="170" cy="96" r="15"/><circle cx="170" cy="96" r="11" fill="url(#mtE)"/><circle class="mt-eR" cx="170" cy="96" r="11"/><circle class="mt-ehl" cx="166" cy="92" r="2.4"/></g></g>
           <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="116" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
         </g>
         ${arm('L', 104, 1)}${arm('R', 196, -1)}
       </g>
     </svg><span class="rb-say" id="agBubble"></span></div>`;
   }
+
 
 
 
