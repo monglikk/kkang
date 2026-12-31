@@ -318,7 +318,7 @@ export function start(fig, ready) {
     const tail = new T.Mesh(new T.CapsuleGeometry(.03, .12, 4, 10), dogM); tail.position.set(-.55, .24, 0); tail.rotation.z = .9; dg.add(tail); dgTail = tail;
   }
   const dgR = spr(REDG, .18, 1), dgB = spr(BLUEG, .18, 1); dgR.position.set(-.08, .38, .05); dgB.position.set(.04, .38, -.05); dg.add(dgR, dgB);
-  const stG = G(); bot.add(stG); const st = G(); stG.add(st); const stLegs = [], stArms = [];
+  const stG = G(); bot.add(stG); const st = G(); stG.add(st); const stLegs = [], stArms = []; let stFlag, stTop, stNoz;
   { const brick = new T.MeshPhysicalMaterial({ color: 0xc8262c, metalness: .2, roughness: .45, clearcoat: .7 });
     const body = new T.Mesh(new RoundedBoxGeometry(1.3, 1.15, .8, 3, .06), brick); body.position.y = .08; st.add(body);
     const trim = new T.Mesh(new RoundedBoxGeometry(1.42, .1, .9, 2, .03), shell); trim.position.y = .7; st.add(trim);
@@ -337,6 +337,26 @@ export function start(fig, ready) {
       const h = new T.Mesh(new RoundedBoxGeometry(.18, .14, .2, 2, .04), silver); h.position.y = -.64; arm.add(h); arm.rotation.z = sx * .12; stArms.push(arm);
       const leg = G(sx * .32, -.5, 0); st.add(leg); const l = new T.Mesh(new RoundedBoxGeometry(.28, .42, .3, 2, .05), silver); l.position.y = -.22; leg.add(l);
       const f = new T.Mesh(new RoundedBoxGeometry(.36, .1, .42, 2, .03), dark); f.position.set(0, -.47, .05); leg.add(f); stLegs.push(leg); }
+  }
+  { const brick = st.children[0].material, glowM = ADD(0x7fd8ff, .9);
+    const led = new T.Mesh(new T.BoxGeometry(1.44, .022, .92), glowM); led.position.y = .645; st.add(led);
+    const led2 = new T.Mesh(new T.BoxGeometry(1.26, .018, .76), ADD(0xffb13d, .8)); led2.position.y = .86; st.add(led2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const pl = new T.Mesh(new T.BoxGeometry(.06, 1.12, .06), shell); pl.position.set(sx * .64, .08, sz * .39); st.add(pl); }
+    for (const sx of [-1, 1]) { const w = new T.Mesh(new RoundedBoxGeometry(.16, .14, .02, 2, .015), yellow); w.position.set(sx * .5, .29, .41); st.add(w); const wg = spr(GLOW, .3, .55); wg.position.set(sx * .5, .29, .44); st.add(wg);
+      const fr = new T.Mesh(new T.BoxGeometry(.2, .02, .03), shell); fr.position.set(sx * .5, .2, .415); st.add(fr); }
+    const em = new T.Mesh(new T.CircleGeometry(.075, 28), yellow); em.position.set(0, .07, .421); st.add(em); const emg = spr(GLOW, .28, .7); emg.position.set(0, .07, .44); st.add(emg);
+    const fl = new T.Mesh(new T.ConeGeometry(.04, .09, 12), red); fl.position.set(0, .075, .425); fl.rotation.x = Math.PI / 2; fl.scale.set(1, 1, .3); st.add(fl);
+    for (const sy of [-1, 1]) { const rl = new T.Mesh(new T.BoxGeometry(.025, 1.05, .025), silver); rl.position.set(.665, .08, sy * .1); st.add(rl); }
+    for (let i = 0; i < 8; i++) { const rg = new T.Mesh(new T.BoxGeometry(.025, .018, .2), silver); rg.position.set(.665, -.4 + i * .135, 0); st.add(rg); }
+    const ant = new T.Mesh(new T.CylinderGeometry(.012, .012, .5, 8), silver); ant.position.set(.5, 1.1, -.22); st.add(ant);
+    const flag = new T.Mesh(new T.PlaneGeometry(.22, .13), new T.MeshStandardMaterial({ color: 0xff3b30, side: T.DoubleSide, roughness: .6 })); flag.position.set(.61, 1.27, -.22); st.add(flag); stFlag = flag;
+    const twR = spr(REDG, .36, 1); twR.position.set(-.42, 1.7, -.12); st.add(twR); stTop = twR;
+    stArms.forEach((arm, i) => { const sp = new T.Mesh(new RoundedBoxGeometry(.32, .16, .34, 2, .06), silver); sp.position.y = .04; arm.add(sp); const sl = new T.Mesh(new T.BoxGeometry(.33, .02, .35), glowM); sl.position.y = -.04; arm.add(sl);
+      const cuff = new T.Mesh(new T.BoxGeometry(.22, .04, .24), yellow); cuff.position.y = -.54; arm.add(cuff); });
+    { const nz = new T.Mesh(new T.CylinderGeometry(.035, .06, .26, 14), yellow); nz.rotation.x = Math.PI / 2; nz.position.set(0, -.7, .14); stArms[1].add(nz); const ng = spr(GLOW, .2, .6); ng.position.set(0, -.7, .3); stArms[1].add(ng); stNoz = ng; }
+    stLegs.forEach(leg => { const kn = new T.Mesh(new T.SphereGeometry(.1, 18, 12), dark); kn.position.y = -.02; leg.add(kn); const kg = spr(GLOW, .22, .6); kg.position.set(0, -.02, .12); leg.add(kg);
+      const ys = new T.Mesh(new T.BoxGeometry(.3, .03, .02), yellow); ys.position.set(0, -.3, .155); leg.add(ys); const toe = new T.Mesh(new RoundedBoxGeometry(.36, .06, .1, 2, .02), silver); toe.position.set(0, -.49, .24); leg.add(toe); });
+    for (const x of [-.42, 0, .42]) { const tg = spr(GLOW, .3, .35); tg.position.set(x, -.44, .43); st.add(tg); }
   }
   const stR = spr(REDG, .3, 1), stB = spr(BLUEG, .3, 1); stR.position.set(.2, .92, .1); stB.position.set(.45, .92, .1); st.add(stR, stB);
   const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG, station: stG };
@@ -411,7 +431,7 @@ export function start(fig, ready) {
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
-  let lockAt = 0, walkPh = 0, dogPh = 0, stPh = 0, mergeTo = false, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
+  let wantMerge = 0, lockAt = 0, walkPh = 0, dogPh = 0, stPh = 0, mergeTo = false, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
@@ -493,7 +513,7 @@ export function start(fig, ready) {
     if (stG.visible) { const wv = Math.min(1, hv / mx * 2.5); stPh += hv * dt / (.26 * sc * K); const sw = Math.sin(stPh) * .45 * wv;
       stLegs[0].rotation.x = sw; stLegs[1].rotation.x = -sw; stArms[0].rotation.x = -sw * .9; stArms[1].rotation.x = sw * .9; st.position.y = Math.abs(Math.sin(stPh)) * .05 * wv; st.rotation.z = .03 * Math.sin(stPh) * wv;
       if (wv < .1) { stArms[0].rotation.z = -.12 - .15 * Math.sin(t * 1.6); stArms[1].rotation.z = .12 + .15 * Math.sin(t * 1.6); }
-      const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; }
+      const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; stTop.material.opacity = Math.sin(t * 6) > .3 ? 1 : .15; stFlag.rotation.y = .35 * Math.sin(t * 4); stFlag.scale.x = 1 - .12 * Math.abs(Math.sin(t * 5)); stNoz.material.opacity = .4 + .35 * Math.sin(t * 8); }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
@@ -649,11 +669,16 @@ export function start(fig, ready) {
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
     const panelEl = fig.closest('.ag-full');
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
-    placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy); runClones(now, dt); { const mb = btns[btns.length - 1], on = canMerge(now) || lock === 'station'; if (mb.disabled === on) { mb.disabled = !on; mb.classList.toggle('ag-ready', on && lock !== 'station'); } }
+    placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy); runClones(now, dt); if (wantMerge && now > wantMerge) { wantMerge = 0; if (canMerge(now)) choose('merge'); } { const mb = btns[btns.length - 1], on = canMerge(now) || lock === 'station'; if (mb.disabled === on) { mb.disabled = !on; mb.classList.toggle('ag-ready', on && lock !== 'station'); } }
     bot.position.copy(pos).addScaledVector(off, sc * (form === "robot" ? 1 : 1 - Math.min(1, mt * 2))); animate(now, think, near);
     R.render(S, cam);
     if (cv.style.opacity === '0' && ++shown >= 3) { cv.style.opacity = '1'; ready && ready(); }
   }
   frame();
-  return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };
+  function sayForm(k) { const t = performance.now() / 1000;
+    if (k === 'auto') { if (lock === 'all') { cloneEnd = Math.min(cloneEnd, t); return 'auto'; } if (lock) { lock = null; wps = []; mode = 'back'; until = t + 2; mark(); } return 'auto'; }
+    if (k === 'merge') { if (lock === 'station') return 'already'; if (canMerge(t)) { choose('merge'); return 'merge'; } if (lock !== 'all') choose('all'); wantMerge = t + 2.6; return 'merge-soon'; }
+    if (lock === k || (k === 'robot' && !lock && form === 'robot' && mode === 'home')) { lockAt = t; return 'already'; }
+    choose(k); return k; }
+  return { form: sayForm, stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };
 }

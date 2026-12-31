@@ -65,7 +65,7 @@ const KKAgent = (() => {
         <g class="rb-mouth" filter="url(#rbGl)" fill="#FFD9A8"><rect x="50.5" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="54.7" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="58.8" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="62.9" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="67.1" y="102.5" width="2.4" height="2.4" rx="1.2"/></g>
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
-  let fig = null, waveT = 0;
+  let fig = null, waveT = 0, three = null;
   /* ── 본체 v11: 은빛 AI 로봇이 투명한 홀로그램 화면(올라가는 그래프 · 막대 · 확인 표시 · 톱니)을 가리킨다. 밝은 배경 · 빛나는 수평선.
      마디: 목(104,182) · 어깨(62|146,200) · 팔꿈치(…,228) · 엉덩이(86|122,272) · 무릎(…,294). 상태는 .ag-fig 의 class 로만 바뀐다(transform · opacity 만 움직임) */
   function coreHTML() {
@@ -175,7 +175,7 @@ const KKAgent = (() => {
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     /* 진짜 3D 본체(WebGL) — 안 되면 그대로 SVG 그림 */
     panel.classList.add('ag-wait3d'); const done3d = () => panel && panel.classList.remove('ag-wait3d'); setTimeout(done3d, 8000);
-    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => { const r = m.start(fig, done3d); if (!r) done3d(); }).catch(done3d); } catch (e) { done3d(); }
+    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => { const r = m.start(fig, done3d); three = r || null; if (!r) done3d(); }).catch(done3d); } catch (e) { done3d(); }
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
@@ -267,7 +267,38 @@ const KKAgent = (() => {
     bubble(E(q), true); const t = norm(q);
     try { await reply(q, t); } catch (e) { answer('죄송해요, 찾다가 문제가 생겼어요. 다시 한 번 말씀해 주세요.'); }
   }
+  /* 변신: "헬기로 변신해 줘", "로봇개 모습으로", "분신술", "합체", "원래대로" */
+  const FORMWORD = [
+    ['merge', ['합체', '소방서로봇', '소방서건물', '소방서로변신', '소방서모습']],
+    ['all', ['분신', '전부나와', '다나와', '모두나와', '다같이나와', '전부보여', '전부변신', '모든모습', '다보여']],
+    ['helibot', ['헬기로봇', '헬리콥터로봇', '소방헬기로봇', '헬기봇']],
+    ['truckbot', ['소방차로봇', '트럭로봇', '차로봇', '소방로봇', '소방차봇']],
+    ['dog', ['로봇개', '강아지', '멍멍', '도베르만', '4족', '사족', '개로', '개모습', '개로변신']],
+    ['heli', ['헬기', '헬리콥터', '소방헬기']],
+    ['truck', ['소방차', '트럭', '자동차', '소방자동차']],
+    ['robot', ['기본', '원래', '처음모습', '원상태', '본래', '돌아와']],
+    ['auto', ['자동', '알아서', '마음대로', '자유롭게', '풀어']],
+  ];
+  const FORMNAME = { robot: '기본 깡이', heli: '소방헬기', helibot: '소방헬기 로봇', truck: '소방차', truckbot: '소방차 로봇', dog: '로봇개', all: '분신술', merge: '소방서 로봇', auto: '자동 변신' };
+  function formIntent(t) {
+    const verb = /변신|바꿔|바꾸|바뀌|모습|되어|되줘|돼줘|돼봐|되봐|변해|해줘|해봐|보여줘|나와|돌아와|대로|으로|로가|해주세요|모드/.test(t);
+    for (const [k, ws] of FORMWORD) if (ws.some(w => t.includes(w))) { if (k === 'merge' || k === 'all' || verb) return k; }
+    if (/변신/.test(t)) return 'any';
+    return null;
+  }
+  function doForm(k) {
+    if (!three || !three.form) return answer('변신은 3D 화면에서만 할 수 있어요. 이 기기에서는 3D 화면이 켜지지 않았어요.');
+    if (k === 'any') return answer('어떤 모습으로 변신할까요?', [], [{ t: '소방헬기', q: '헬기로 변신해줘' }, { t: '헬기 로봇', q: '헬기로봇으로 변신해줘' }, { t: '소방차', q: '소방차로 변신해줘' }, { t: '소방차 로봇', q: '소방차로봇으로 변신해줘' }, { t: '로봇개', q: '로봇개로 변신해줘' }, { t: '분신술', q: '분신술 보여줘' }, { t: '합체', q: '합체해줘' }]);
+    const r = three.form(k), n = FORMNAME[k];
+    if (k === 'auto') return answer('네, 이제 다시 <b>알아서 변신</b>하며 돌아다닐게요.');
+    if (r === 'already') return answer(`지금 <b>${n}</b> 모습이에요. 10초 더 이 모습으로 있을게요.`);
+    if (k === 'robot') return answer('네, <b>기본 깡이</b>로 돌아왔어요. 10초 뒤에는 다시 알아서 변신해요.');
+    if (k === 'all') return answer('<b>분신술!</b> 빛 구슬로 모였다가 다섯 모습으로 나뉘어요. 10초 뒤에 다시 모여요. 그동안 "합체해 줘"라고 하시면 소방서 로봇이 돼요.');
+    if (k === 'merge') return answer(r === 'merge-soon' ? '먼저 <b>분신술</b>로 모두 나온 뒤에 <b>합체</b>해서 소방서 로봇이 될게요!' : '<b>합체!</b> 모두 모여 <b>소방서 로봇</b>이 돼요. 15초 뒤에 기본 깡이로 돌아와요.');
+    return answer(`네, <b>${n}</b>(으)로 변신할게요! 10초 뒤에는 다시 알아서 변신하며 돌아다녀요.<br><small>같은 단추를 한 번 더 누르면 바로 풀려요.</small>`);
+  }
   async function reply(q, t) {
+    { const k = formIntent(t); if (k && !/교안|자료|문서|메모|일정|사진|폴더|파일|찾/.test(t)) return doForm(k); }
     if (/^(안녕|하이|hi|hello|반가)/.test(t)) return answer(`안녕하세요! 저는 ${NAME}예요. 기능을 찾거나, 교안 · 일정 · 메모 · 사진을 찾아 열어 드릴게요.`);
     if (has(t, '고마', '감사', '땡큐', 'thank')) return answer('천만에요. 언제든 불러 주세요! 🙂');
     if (has(t, '도움', '뭐할수', '무엇을할수', '뭘할수', '기능', '할수있', '사용법', '어떻게써', '메뉴')) return help();
@@ -292,7 +323,7 @@ const KKAgent = (() => {
     return search(term(q) || q);
   }
   function help() {
-    answer(`이런 걸 할 수 있어요.<ul class="ag-ul"><li><b>폴더 열기</b> — "업무보고 열어줘", "정책제안 폴더"</li><li><b>교안 찾기</b> — "응급처치 교안 찾아줘"</li><li><b>일정 · 메모</b> — "오늘 일정", "회의 메모 찾아줘"</li><li><b>방금 한 일</b> — "아까 뭐 했어?"</li><li><b>기능 찾기</b> — "사진 올리기", "비밀번호 바꾸기", "실적 입력", "자산"</li><li><b>그 밖</b> — 시간 · 날짜 · 인천 날씨</li></ul><small>🎤 단추를 누르면 말로 물어볼 수 있어요.</small>`, [], chipsHome(), '폴더 열기, 교안 찾기, 일정과 메모 확인, 방금 한 일, 기능 찾기를 도와 드려요.');
+    answer(`이런 걸 할 수 있어요.<ul class="ag-ul"><li><b>폴더 열기</b> — "업무보고 열어줘", "정책제안 폴더"</li><li><b>교안 찾기</b> — "응급처치 교안 찾아줘"</li><li><b>일정 · 메모</b> — "오늘 일정", "회의 메모 찾아줘"</li><li><b>방금 한 일</b> — "아까 뭐 했어?"</li><li><b>기능 찾기</b> — "사진 올리기", "비밀번호 바꾸기", "실적 입력", "자산"</li><li><b>변신</b> — "헬기로 변신해 줘", "로봇개로 바꿔 줘", "분신술", "합체해 줘", "원래대로"</li><li><b>그 밖</b> — 시간 · 날짜 · 인천 날씨</li></ul><small>🎤 단추를 누르면 말로 물어볼 수 있어요.</small>`, [], chipsHome(), '폴더 열기, 교안 찾기, 일정과 메모 확인, 방금 한 일, 기능 찾기를 도와 드려요.');
   }
   function recent() {
     const L = typeof KKLOG !== 'undefined' ? KKLOG : null, ses = L ? L.sessions() : []; if (!ses.length) return answer('아직 이 기기에 남은 기록이 없어요. 폴더를 열거나 교안 · 일정 · 사진을 다루면 기억해 둘게요.');

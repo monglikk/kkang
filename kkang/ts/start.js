@@ -78,7 +78,7 @@
         <path vector-effect="non-scaling-stroke" class="st-arc" d="M80 170 A 430 113 0 0 0 920 170" fill="none" stroke="url(#stRg)" stroke-width="5" stroke-linecap="round"/>
       </svg>
       <div class="st-nodes" id="stNodes"></div>
-      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG PPT <small>교안</small></b></button><p class="st-hint" aria-hidden="true">‹ 옆으로 밀면 돌아갑니다 ›</p>
+      <button class="st-main" id="stMain"><span class="st-main-ic">${IC.deck}</span><b>KKANG PPT <small>교안</small></b></button><p class="st-hint" aria-hidden="true">‹ 저절로 돌아요 · 밀거나 휠로 돌릴 수 있어요 ›</p>
     </main>
     <p class="st-note" id="stNote">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>`;
   /* ① 처음 화면 — 게스트 · 관리자 고르기 */
@@ -97,7 +97,34 @@
   /* 시계 — 24시간 · 1초마다 */
   const DAY = ['일', '월', '화', '수', '목', '금', '토'], p2 = n => String(n).padStart(2, '0');
   const tick = () => { const d = new Date(); if (!$('stHm')) return; $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
-  let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); };
+  let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); fireFx(); };
+  /* 바탕 아래쪽에서 타오르는 불꽃: 첫 화면은 날씨 줄 높이까지, 폴더 화면은 아래쪽에 은은하게 */
+  let fireRaf = 0;
+  function fireFx() {
+    cancelAnimationFrame(fireRaf); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash')) return;
+    const cv = document.createElement('canvas'); cv.className = 'st-fire'; bg.appendChild(cv); const g = cv.getContext('2d'); if (!g) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pick = view === 'pick';
+    const spr = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, c0); r.addColorStop(.45, c1); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c; };
+    const SP = [spr('rgba(255,236,170,1)', 'rgba(255,170,60,.55)'), spr('rgba(255,170,60,.95)', 'rgba(255,100,20,.45)'), spr('rgba(255,90,20,.8)', 'rgba(170,30,10,.35)')];
+    let W = 0, H = 0, top = 0, ps = [], chk = 0;
+    const size = () => { const q = .5 * Math.min(2, devicePixelRatio || 1); W = Math.round(innerWidth * q); H = Math.round(innerHeight * q); cv.width = W; cv.height = H;
+      const wx = box.querySelector('#stWx:not([hidden])') || box.querySelector('.st-date'); const r = wx && pick ? wx.getBoundingClientRect() : null;
+      top = r && r.height ? Math.max(.15, (r.top + r.height / 2) / innerHeight) : (pick ? .55 : .7); };
+    size(); addEventListener('resize', size);
+    const N = () => Math.min(pick ? 320 : 220, Math.round(W / (pick ? 3 : 4.5)));
+    const spawn = (p, y0) => { const life = 1.6 + Math.random() * 1.6, rise = (1 - top) * H * (pick ? 1 : .55);
+      const cx = Math.random(); p.x = W * (cx + .06 * Math.sin(cx * 40)); p.y = H + 6; p.vy = rise / life * (.75 + Math.random() * .5); p.l = y0 ? Math.random() * life : 0; p.y -= p.vy * p.l; p.L = life; p.s = (pick ? 30 : 22) + Math.random() * (pick ? 52 : 34); p.w = Math.random() * 6.28; p.f = .6 + Math.random() * 1.4; return p; };
+    let last = performance.now();
+    const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now; if (++chk % 60 === 0) size();
+      while (ps.length < N()) ps.push(spawn({}, 1));
+      g.clearRect(0, 0, W, H); const bh = (1 - top) * H * (pick ? .55 : .35), gr = g.createLinearGradient(0, H, 0, H - bh); gr.addColorStop(0, pick ? 'rgba(255,110,30,.42)' : 'rgba(255,110,30,.26)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, H - bh, W, bh); g.globalCompositeOperation = 'lighter'; const A = pick ? .42 : .26;
+      for (const p of ps) { p.l += dt; if (p.l > p.L) spawn(p); const q = p.l / p.L; p.y -= p.vy * dt; const x = p.x + Math.sin(p.w + p.l * p.f * 3) * 10 * q;
+        const s = p.s * (1 - q * .75), sw = s * (.55 + .2 * Math.sin(p.l * 9 + p.w)), shh = s * 1.7; g.globalAlpha = A * Math.sin(Math.min(1, q * 5) * Math.PI / 2) * (1 - q) ** 1.3; g.drawImage(SP[q < .28 ? 0 : q < .6 ? 1 : 2], x - sw / 2, p.y - shh / 2, sw, shh); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (!calm && document.visibilityState !== 'hidden') fireRaf = requestAnimationFrame(step); else if (!calm) fireRaf = setTimeout(() => step(performance.now()), 500); };
+    if (calm) { for (let i = 0; i < 200; i++) step(performance.now() + i * 30); } else fireRaf = requestAnimationFrame(step);
+  }
   /* 날씨 — 인천광역시(시청 부근) 기준, Open-Meteo(무료 · 열쇠 필요 없음). 브라우저가 직접 받아 오고 30분 동안 이 기기에 적어 둔다.
      받아 오지 못하면(인터넷 없음 등) 날씨 줄은 그냥 숨긴다 */
   const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.4563&longitude=126.7052&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1';
@@ -327,7 +354,7 @@
       CX = 50; CY = (top + rh / 2) / H * 100; RX = 46.5 * rw / W; RY = rh * 113 / 300 / H * 100 * 1.22; /* 단추는 점선보다 조금 바깥 타원 */ if (mainB) mainB.style.top = CY + '%'; };
     geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = 0, hover = false, ptrAt = 0;
+    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = Date.now() - 2500, hover = false, ptrAt = 0, hoverNode = false, autoRaf = 0, autoT = 0;
     const place = () => els.forEach((el, i) => {
       const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
       el.style.left = (CX + RX * Math.cos(th)) + '%'; el.style.top = (CY + RY * sn) + '%';
@@ -354,8 +381,15 @@
       if (Math.abs(wAcc) >= 40 && now - wAt > 160) { wAt = now; last = now; go(Math.round(target) + (wAcc > 0 ? 1 : -1)); wAcc = 0; }
       clearTimeout(wheel.t); wheel.t = setTimeout(() => { wAcc = 0; }, 220); };
     stage.addEventListener('wheel', wheel, { passive: false });
+    /* 5초 동안 손대지 않으면 저절로 천천히 돈다(끌기 · 휠 · 키 · 단추 위에 마우스를 올리면 멈춤) */
+    els.forEach(el => { el.addEventListener('pointerenter', () => { hoverNode = true; }); el.addEventListener('pointerleave', () => { hoverNode = false; last = Date.now(); }); });
+    stage.addEventListener('pointerdown', () => { last = Date.now(); });
+    const auto = now => { if (!stage.isConnected) return; const dt = Math.min(.05, (now - (autoT || now)) / 1000); autoT = now;
+      if (!calm && !drag && !hoverNode && !raf && Date.now() - last > 5000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 5000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
+      autoRaf = requestAnimationFrame(auto); };
+    autoRaf = requestAnimationFrame(auto);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
-    orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); };
+    orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(autoRaf); };
   }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
