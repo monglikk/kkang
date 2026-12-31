@@ -48,7 +48,7 @@ export function start(fig) {
   /* ── 바닥 ── */
   const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x040c20, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
   const gridM = new T.LineBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false });
-  const gp = []; for (let i = -12; i <= 12; i++) { gp.push(i * .55, .002, -6, i * .55, .002, 6); gp.push(-7, .002, i * .5, 7, .002, i * .5); }
+  const gp = []; for (let i = -80; i <= 80; i++) gp.push(i * .55, .002, -40, i * .55, .002, 34); for (let i = -80; i <= 68; i++) gp.push(-44, .002, i * .5, 44, .002, i * .5);
   S.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM));
   const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.y = .004; S.add(fpool);
   // 받침: 빛나는 동심원 · 도는 점선 고리 · 퍼지는 물결
@@ -82,18 +82,32 @@ export function start(fig) {
   const PATH = { mail: 'M3 5.5h18v13H3ZM3.5 6.5l8.5 7 8.5-7', doc: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', fire: 'M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z',
     chk: 'M4 4h16v16H4ZM8 12l3 3 5-6', ppl: 'M12 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14 14.5c3.5-.5 6.5 1.5 6.5 4.5', gear: 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1', ok: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M8 12l3 3 5-6' };
   const iconTex = (k, col) => tex(128, 128, (x) => { x.translate(28, 28); x.scale(3, 3); x.strokeStyle = col; x.lineWidth = 1.7; x.lineCap = x.lineJoin = 'round'; x.shadowColor = col; x.shadowBlur = 4; x.stroke(new Path2D(PATH[k])); });
+  const ICON = {
+    robot: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="9.5" ry="7.5" fill="#EEF4FA"/><circle cx="24" cy="38" r="2.4" fill="none" stroke="#6FD3FF" stroke-width="1.6"/><rect x="8" y="6" width="32" height="25" rx="12" fill="#EEF4FA"/><rect x="5.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="38.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="12.5" y="11" width="23" height="15" rx="6.5" fill="#05080F"/><rect x="17" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/><rect x="26.8" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/></svg>',
+    heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
+    truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
+  };
   const nodes = [];
   const node = (k, pos, r = .2, hot = false) => {
-    const g = G(...pos); S.add(g); const col = hot ? 0xffa860 : 0x6fc6ff;
+    const g = G(...pos); S.add(g);
     g.add(new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ color: 0x0a1f4a, transparent: true, opacity: .85, toneMapped: false })));
-    const ring = glowRing(r, .008, col, g); ring.position.z = .005;
-    const ic = new T.Mesh(new T.PlaneGeometry(r * 1.5, r * 1.5), new T.MeshBasicMaterial({ map: iconTex(k, hot ? '#FFE2C4' : '#DDF4FF'), transparent: true, depthWrite: false, toneMapped: false })); ic.position.z = .01; g.add(ic);
-    const h = spr(hot ? ORANGE : GLOW, r * 4.2, .35); h.position.z = -.02; g.add(h);
-    nodes.push(g); return g;
+    const ringB = glowRing(r, .008, 0x6fc6ff, g), ringO = glowRing(r, .011, 0xffa860, g); ringB.position.z = ringO.position.z = .005;
+    let mB, mO;
+    if (ICON[k]) { const mk = (glow) => { const c = document.createElement('canvas'); c.width = c.height = 128; const tt = new T.CanvasTexture(c); tt.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { const x = c.getContext('2d'); x.shadowColor = glow; x.shadowBlur = 10; x.drawImage(im, 12, 12, 104, 104); tt.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); return tt; }; mB = mO = mk('rgba(120,210,255,.9)'); }
+    else { mB = iconTex(k, '#DDF4FF'); mO = iconTex(k, '#FFE2C4'); }
+    const icM = new T.MeshBasicMaterial({ map: mB, transparent: true, depthWrite: false, toneMapped: false });
+    const ic = new T.Mesh(new T.PlaneGeometry(r * (ICON[k] ? 1.7 : 1.5), r * (ICON[k] ? 1.7 : 1.5)), icM); ic.position.z = .01; g.add(ic);
+    const hB = spr(GLOW, r * 4.2, .35), hO = spr(ORANGE, r * 4.6, .5); hB.position.z = hO.position.z = -.02; g.add(hB, hO);
+    g.userData.hot = -1; g.userData.pop = 0;
+    g.userData.set = (on) => { if (g.userData.hot === +on) return; g.userData.hot = +on; ringB.visible = hB.visible = !on; ringO.visible = hO.visible = on; icM.map = on ? mO : mB; icM.needsUpdate = true; if (on) g.userData.pop = 1; };
+    g.userData.set(hot); nodes.push(g); return g;
   };
-  node('mail', [-1.62, 1.72, .05]); node('doc', [1.62, 1.72, .05]); node('fire', [0, 3.22, .05], .2, true);
-  const flowN = ['chk', 'ppl', 'gear', 'ok'].map((k, i) => node(k, [-1.35 + i * .9, .34, 1.05], .2, i === 3));
-  [0, 1, 2].forEach(i => { const g = G(-.9 + i * .9, .34, 1.06); S.add(g); const sh = new T.Shape(); sh.moveTo(-.2, -.012); sh.lineTo(.13, -.012); sh.lineTo(.13, -.05); sh.lineTo(.22, 0); sh.lineTo(.13, .05); sh.lineTo(.13, .012); sh.lineTo(-.2, .012); g.add(new T.Mesh(new T.ShapeGeometry(sh), ADD(0x9fdcff, .9))); });
+  // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
+  const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('mail', [-1.62, 1.72, .05])];
+  // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
+  const FK = ['robot', 'heli', 'truck'];
+  const flowN = FK.map((k, i) => node(k, [-.95 + i * .95, .36, 1.05], .25, i === 0));
+  [0, 1].forEach(i => { const g = G(-.475 + i * .95, .36, 1.06); S.add(g); const sh = new T.Shape(); sh.moveTo(-.16, -.01); sh.lineTo(.08, -.01); sh.lineTo(.08, -.04); sh.lineTo(.16, 0); sh.lineTo(.08, .04); sh.lineTo(.08, .01); sh.lineTo(-.16, .01); g.add(new T.Mesh(new T.ShapeGeometry(sh), ADD(0x9fdcff, .7))); });
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -106,7 +120,7 @@ export function start(fig) {
   wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
   wire([[-.2, 3.22, .05], [-1.3, 3.22, -.3], [-1.7, 3.1, -.5]]); wire([[.2, 3.22, .05], [1.3, 3.22, -.3], [1.75, 3.15, -.5]]);
   wire([[-1.62, 1.52, .05], [-1.7, 1.25, -.1], [-2.0, 1.2, -.25]]); wire([[1.62, 1.52, .05], [1.7, 1.25, -.1], [2.0, 1.2, -.25]]);
-  [-1.35, -.45, .45, 1.35].forEach(x => wire([[x * .45, .02, .5], [x * .8, .02, .8], [x, .14, 1.05]], 0x8fe1ff));
+  [-.95, 0, .95].forEach(x => wire([[x * .45, .02, .5], [x * .8, .02, .8], [x, .14, 1.05]], 0x8fe1ff));
 
   /* ── 유리 화면 4장 ── */
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
@@ -121,10 +135,12 @@ export function start(fig) {
     x.fillStyle = '#fff'; x.shadowColor = 'rgba(80,190,255,.9)'; x.shadowBlur = 12; x.textBaseline = 'middle';
     let fs = 50; do { x.font = `800 ${fs}px ${FONT}`; fs -= 2; } while (x.measureText(name).width > w - 130 && fs > 24);
     x.fillText(name, 106, 62); x.shadowBlur = 0;
-    x.fillStyle = 'rgba(150,220,255,.35)'; x.fillRect(28, 104, w - 56, 2);
+    x.save(); x.setLineDash([2, 6]); x.lineCap = 'round'; x.strokeStyle = 'rgba(150,220,255,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(28, 105); x.lineTo(w - 28, 105); x.stroke(); x.restore();
     // 파일 줄
     const n = Math.max(2, Math.floor((h - 140) / 46));
-    for (let i = 0; i < n; i++) { const y = 130 + i * 46; x.strokeStyle = 'rgba(170,225,255,.7)'; x.lineWidth = 2.5; x.strokeRect(32, y, 20, 26); x.fillStyle = 'rgba(170,225,255,.42)'; rr(x, 66, y + 8, (w - 110) * [.9, .7, .82, .6, .76][i % 5], 11, 5.5); x.fill(); }
+    x.save(); x.setLineDash([1.5, 7]); x.lineCap = 'round'; x.lineWidth = 2;
+    for (let i = 0; i < n; i++) { const y = 140 + i * 46; x.fillStyle = 'rgba(170,225,255,.75)'; x.beginPath(); x.arc(38, y, 3, 0, 7); x.fill(); x.strokeStyle = 'rgba(170,225,255,.45)'; x.beginPath(); x.moveTo(54, y); x.lineTo(54 + (w - 100) * [.92, .7, .84, .6, .78][i % 5], y); x.stroke(); }
+    x.restore();
   }; const t = tex(w, h, draw); document.fonts && document.fonts.ready.then(() => { draw(t.image.getContext('2d')); t.needsUpdate = true; }); return t; };
   const panels = [];
   const panel = (name, pos, ry, w, h) => {
@@ -230,6 +246,17 @@ export function start(fig) {
   const D = 9, ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), hit = new T.Vector3();
   let SW = 1, SH = 1, sc = 1;
   const toWorld = (px, py, z = 0) => { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; return ray.ray.intersectPlane(plane, hit) ? hit.clone() : new T.Vector3(); };
+  let push = 0;
+  function pushTalk(hr) {
+    const talk = host.querySelector('.ag-talk'); if (!talk) return;
+    const tr = talk.getBoundingClientRect(), wr0 = wrap.getBoundingClientRect(); let need = 0;
+    if (tr.width && tr.left > wr0.left + wr0.width / 2 && tr.top < wr0.bottom) {
+      let right = -1e9; panels.forEach(pp => { if (pp.g.position.x < 0) return; pp.g.updateMatrixWorld(true); [[.6, .6], [.6, -.6]].forEach(([u, v]) => { const q = new T.Vector3(u, v, 0); pp.g.localToWorld(q); q.project(cam); right = Math.max(right, (q.x + 1) / 2 * SW); }); });
+      need = Math.max(0, Math.round(right + hr.left - (tr.left - push) + 14));
+      need = Math.min(need, Math.max(0, hr.width - tr.width - wr0.width - 24));
+    }
+    if (Math.abs(need - push) > 2) { push = need; host.style.setProperty('--ag-push', push + 'px'); requestAnimationFrame(resize); }
+  }
   function resize() {
     const host = cv.parentElement, hr = host.getBoundingClientRect(); SW = Math.max(1, cv.clientWidth); SH = Math.max(1, cv.clientHeight); R.setSize(SW, SH, false);
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -237,6 +264,7 @@ export function start(fig) {
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
     sc = Math.max(.25, Math.min((a.y - b.y) / 3.6, (wr.x - wl.x) / 5.6));
     base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc);
+    base.updateMatrixWorld(true); pushTalk(hr);
   }
   const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); resize();
 
@@ -249,7 +277,8 @@ export function start(fig) {
   let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
-  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (q.x > -.86 && q.x < .86 && q.y > -.6 && q.y < .3) return v; } return park(); };
+  const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
+  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (q.x > -.86 && q.x < .86 && q.y > yLow() && q.y < .3) return v; } return park(); };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
   const burst = spr(GLOW, 1, 0); S.add(burst);
@@ -306,16 +335,13 @@ export function start(fig) {
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
   /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
-  const ICON = {
-    robot: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="9.5" ry="7.5" fill="#EEF4FA"/><circle cx="24" cy="38" r="2.4" fill="none" stroke="#6FD3FF" stroke-width="1.6"/><rect x="8" y="6" width="32" height="25" rx="12" fill="#EEF4FA"/><rect x="5.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="38.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="12.5" y="11" width="23" height="15" rx="6.5" fill="#05080F"/><rect x="17" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/><rect x="26.8" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/></svg>',
-    heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
-    truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
-  };
   const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
   const mark = () => bar.querySelectorAll('.ag-form').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (lock || 'robot'))));
   function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; setForm(k, t); mode = k === 'heli' ? 'fly' : 'drive'; wps = []; } mark(); }
   [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['truck', '소방차', '소방차 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
+  const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
+  function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.25 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
   const fplane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   /* 화면 어디서든 깡이를 누르면 대답한다 */
   const scr = new T.Vector3();
@@ -377,7 +403,9 @@ export function start(fig) {
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
-    flowN.forEach((n, i) => { const on = Math.max(0, Math.sin(t * 2.2 * f - i * .9)); n.scale.setScalar(1 + .1 * on ** 6); });
+    { const ci = Math.floor(t / 3) % 3; clock.forEach((n, i) => n.userData.set(i === ci)); }
+    { const cur = lock || (mode === 'home' || mode === 'back' ? 'robot' : form); flowN.forEach((n, i) => n.userData.set(FK[i] === cur)); }
+    nodes.forEach(n => { n.userData.pop = Math.max(0, n.userData.pop - .04); const hot = n.userData.hot ? 1.08 : 1; n.scale.setScalar(hot + .18 * Math.sin(n.userData.pop * Math.PI)); });
     panels.forEach(p => { p.g.position.y = p.y + .05 * Math.sin(t * 1.1 + p.p); });
     hubBack.material.opacity = .75 + .2 * Math.sin(t * 2.3);
     stars[0].material.opacity = .75 + .2 * Math.sin(t * 1.7); stars[1].material.opacity = .5 + .4 * Math.sin(t * 2.9 + 1);
@@ -390,7 +418,7 @@ export function start(fig) {
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
     const panelEl = fig.closest('.ag-full');
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
-    const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
+    placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
     bot.position.copy(pos).addScaledVector(off, sc); animate(now, think, near);
     R.render(S, cam);
   }
