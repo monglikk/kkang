@@ -16,14 +16,14 @@ export function start(fig, ready, opt = {}) {
   const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
   R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75));
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
-  R.setClearColor(0x030a1c, 1);
-  const S = new T.Scene(); S.fog = new T.Fog(0x030a1c, 11, 24);
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(100, 118, 0, 128, 128, 190); g.addColorStop(0, '#0A1C44'); g.addColorStop(.4, '#050f28'); g.addColorStop(1, '#010309'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; S.background = bt; }
+  R.setClearColor(0x0b0706, 1);
+  const S = new T.Scene(); S.fog = new T.Fog(0x0b0706, 11, 24);
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(128, 150, 0, 128, 140, 200); g.addColorStop(0, '#2A1206'); g.addColorStop(.55, '#0B0706'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; S.background = bt; }
   const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55;
   const cam = new T.PerspectiveCamera(34, 1, .1, 60);
 
   /* 빛: 위 앞쪽 흰 빛 + 고리 뒤에서 비추는 파란 빛(로봇 가장자리) + 바닥 레이저에서 올라오는 빛 */
-  S.add(new T.HemisphereLight(0xbfd8ff, 0x0a1a3a, .5));
+  S.add(new T.HemisphereLight(0xffe2c8, 0x1a0c05, .5));
   const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(1, 4, 5); S.add(key);
   const back = new T.PointLight(0x3fa8ff, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
   let PZ = 1.25, PX = 0; const UPV = new T.Vector3(0, 1, 0);
@@ -48,7 +48,7 @@ export function start(fig, ready, opt = {}) {
   };
 
   /* ── 바닥 ── */
-  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x040c20, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x120a06, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
   const gridM = new T.LineDashedMaterial({ color: 0x4f94ff, dashSize: .035, gapSize: .085, transparent: true, opacity: .17, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -80; i <= 80; i++) gp.push(i * .55, .002, -40, i * .55, .002, 34); for (let i = -80; i <= 68; i++) gp.push(-44, .002, i * .5, 44, .002, i * .5);
   const grid = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM); grid.computeLineDistances(); S.add(grid);
@@ -110,7 +110,7 @@ export function start(fig, ready, opt = {}) {
   const nodes = [];
   const node = (k, pos, r = .2, hot = false) => {
     const g = G(...pos); S.add(g);
-    g.add(new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ color: 0x0a1f4a, transparent: true, opacity: .85, toneMapped: false })));
+    g.add(new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ color: 0x1a0d07, transparent: true, opacity: .85, toneMapped: false })));
     const ringB = glowRing(r, .008, 0x6fc6ff, g), ringO = glowRing(r, .011, 0xffa860, g); ringB.position.z = ringO.position.z = .005;
     let mB, mO;
     if (ICON[k]) { const mk = (glow) => { const c = document.createElement('canvas'); c.width = c.height = 128; const tt = new T.CanvasTexture(c); tt.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { const x = c.getContext('2d'); x.shadowColor = glow; x.shadowBlur = 10; x.drawImage(im, 12, 12, 104, 104); tt.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); return tt; }; mB = mO = mk('rgba(120,210,255,.9)'); }
@@ -645,8 +645,8 @@ export function start(fig, ready, opt = {}) {
     S.children.forEach(o => { if (o === bot || o === key || o.isHemisphereLight || low.has(o)) return; o.position.y += LIFT; });
     wires.forEach(w => w.cur.points.forEach(q => { q.y += LIFT; })); panels.forEach(q => { q.y += LIFT; }); }
   const base = new T.Group(); [...S.children].forEach(o => { if (o !== bot && o !== key && !o.isHemisphereLight) base.add(o); }); S.add(base);
-  const stars = [[phone ? 420 : 900, .1, .95, 80, 30, -12, 22], [phone ? 150 : 320, .17, .85, 80, 30, -12, 22], [phone ? 120 : 260, .045, .9, 30, 12, -4, 8]].map(([n, sz, op, W, Hh, z0, zr]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * W, -1 + Math.random() * Hh, z0 - Math.random() * zr); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xdbeaff, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
-  const NEB = [radial([[0, 'rgba(90,70,220,.35)'], [1, 'rgba(90,70,220,0)']]), radial([[0, 'rgba(30,120,255,.3)'], [1, 'rgba(30,120,255,0)']])];
+  const stars = [[phone ? 420 : 900, .1, .95, 80, 30, -12, 22], [phone ? 150 : 320, .17, .85, 80, 30, -12, 22], [phone ? 120 : 260, .045, .9, 30, 12, -4, 8]].map(([n, sz, op, W, Hh, z0, zr]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * W, -1 + Math.random() * Hh, z0 - Math.random() * zr); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xffe6cc, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
+  const NEB = [radial([[0, 'rgba(200,80,20,.32)'], [1, 'rgba(200,80,20,0)']]), radial([[0, 'rgba(255,140,40,.24)'], [1, 'rgba(255,140,40,0)']])];
   [[-9, 9, -22, 18, 0], [10, 12, -24, 22, 1], [2, 16, -26, 16, 0], [13, 4, -20, 14, 0], [-13, 4, -20, 12, 1], [5, 6, -18, 10, 1]].forEach(([x, y, z, sz, k]) => { const m = spr(NEB[k], sz, .55); m.position.set(x, y, z); S.add(m); });
   const POLE = tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(200,230,255,.8)'); g.addColorStop(1, 'rgba(120,180,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     x.globalCompositeOperation = 'lighter'; [[0, 64, 128, 64], [64, 0, 64, 128]].forEach(([a, b, c, d]) => { const l = x.createLinearGradient(a, b, c, d); l.addColorStop(0, 'rgba(180,220,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(180,220,255,0)'); x.fillStyle = l; if (a === 0) x.fillRect(0, 62.5, 128, 3); else x.fillRect(62.5, 0, 3, 128); }); });

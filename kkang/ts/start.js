@@ -51,7 +51,8 @@
   const BG = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>`;
   const CLOCK = `<div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div>`;
   /* ② 관리자 첫 화면 */
-  const DASH = () => `${BG}
+  const GOLD = `<div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div>`;
+  const DASH = () => `${BG}${GOLD}
     <header class="st-top">
       <div class="st-hello">
         <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
@@ -82,7 +83,7 @@
     </main>
     <p class="st-note" id="stNote">다른 기관 · 공용 컴퓨터에서는 <b>게스트</b>로 쓰고, 관리자로 쓴 뒤에는 꼭 <b>로그아웃</b>하세요.</p>`;
   /* ① 처음 화면 — 게스트 · 관리자 고르기 */
-  const PICK = () => `${BG}
+  const PICK = () => `${BG}${GOLD}
     <div class="st-pick">
       <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
       <div class="st-pick-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div>

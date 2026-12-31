@@ -1808,3 +1808,22 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 /* 큰 유성 (첫 화면 · 관리자 첫 화면) */
 .st-bg > .st-meteor { position: absolute; left: 0; top: 0; height: 4px; margin-top: -2px; transform-origin: 0 50%; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, rgba(255,140,60,0) 0, rgba(255,170,90,.35) 45%, rgba(255,230,190,.9) 88%, #fff 100%); filter: drop-shadow(0 0 6px rgba(255,190,120,.9)) drop-shadow(0 0 18px rgba(255,120,40,.6)); will-change: transform, opacity; }
 .st-bg > .st-meteor::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff6e0 30%, rgba(255,190,110,.7) 55%, rgba(255,120,40,0) 75%); box-shadow: 0 0 22px 8px rgba(255,170,80,.55); }
+
+/* 첫 화면 · 관리자 화면 · 에이전트 위쪽: 흐르는 황금 네온 띠 2줄 (윗줄 오른쪽으로, 아랫줄 왼쪽으로) */
+.kk-gold { position: fixed; left: 0; right: 0; top: 0; height: 24px; pointer-events: none; z-index: 6; }
+.ag-full > .kk-gold { position: absolute; z-index: 4; }
+.kk-gold > i { position: absolute; left: -2%; right: -2%; height: 3px; border-radius: 3px; background-repeat: repeat-x; filter: drop-shadow(0 0 4px rgba(255,200,90,.95)) drop-shadow(0 0 12px rgba(255,150,40,.6)); }
+.kk-gold > i.r { top: 6px; background-image: linear-gradient(90deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%), linear-gradient(90deg, rgba(255,170,60,.28), rgba(255,215,130,.55) 50%, rgba(255,170,60,.28)); background-size: 420px 100%, 100% 100%; animation: kkGoldR 3.2s linear infinite; }
+.kk-gold > i.l { top: 15px; background-image: linear-gradient(270deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%), linear-gradient(90deg, rgba(255,170,60,.28), rgba(255,215,130,.55) 50%, rgba(255,170,60,.28)); background-size: 420px 100%, 100% 100%; animation: kkGoldL 3.8s linear infinite; }
+@keyframes kkGoldR { from { background-position: 0 0, 0 0; } to { background-position: 420px 0, 0 0; } }
+@keyframes kkGoldL { from { background-position: 0 0, 0 0; } to { background-position: -420px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .kk-gold > i { animation: none; } }
+.ag-full .ag-top { padding-top: max(26px, env(safe-area-inset-top)); }
+@media (max-height: 520px) { .ag-full .ag-top { padding-top: 24px; } }
+/* 에이전트 · 판타지 에이전트 배경을 관리자 첫 화면과 같은 따뜻한 어두운 색으로 (앞의 파란 배경 설정을 덮음) */
+.ag-full, .ag-full.has3d { background: radial-gradient(ellipse 70% 55% at 50% 62%, #2A1206 0, #0B0706 58%, #050507 100%) !important; }
+.ag-full .ag-glow { background: radial-gradient(ellipse 60% 40% at 50% 92%, rgba(255, 110, 30, .22), transparent 70%), radial-gradient(circle at 50% 45%, rgba(255, 140, 50, .12), transparent 50%) !important; }
+.ag-full .ag-grid { background: repeating-linear-gradient(90deg, rgba(255, 140, 60, .1) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(255, 140, 60, .1) 0 1px, transparent 1px 64px) !important; }
+.ag-full .ag-figwrap::before { background: radial-gradient(closest-side, rgba(255, 130, 50, .18), rgba(255, 130, 50, .05) 62%, transparent) !important; }
+.ag-full .ag-say { background: linear-gradient(160deg, rgba(48, 24, 10, .88), rgba(14, 8, 5, .92)); border-color: rgba(255, 170, 90, .45); box-shadow: 0 0 26px rgba(255, 130, 40, .16), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.ag-full .ag-bottom, .ag-full.has3d .ag-bottom { background: linear-gradient(180deg, transparent, rgba(8, 5, 4, .7)); }
