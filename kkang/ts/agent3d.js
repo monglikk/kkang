@@ -108,14 +108,14 @@ export function start(fig, ready) {
   const FK = ['robot', 'heli', 'truck'];
   const flowN = FK.map((k, i) => node(k, [-.66 + i * .66, 3.86, .1], .22, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  { const g = new T.Mesh(new T.PlaneGeometry(1.32, .006), ADD(0x9fdcff, .5)); g.position.set(0, 3.86, .08); S.add(g); }
+  const btnLine = new T.Mesh(new T.PlaneGeometry(1.32, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 3.86, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
   const wire = (pts, col = 0x6fc6ff) => {
     const cur = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', 0);
     S.add(new T.Line(new T.BufferGeometry().setFromPoints(cur.getPoints(64)), new T.LineBasicMaterial({ color: col, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })));
-    const m = spr(GLOW, .09, 1); S.add(m); wires.push({ cur, m, o: Math.random(), sp: .25 + Math.random() * .2 });
+    const ln = S.children[S.children.length - 1]; const m = spr(GLOW, .09, 1); S.add(m); wires.push({ cur, ln, m, o: Math.random(), sp: .25 + Math.random() * .2 });
   };
   wire([[-1.18, 1.72, 0], [-1.42, 1.72, .03]]); wire([[1.18, 1.72, 0], [1.42, 1.72, .03]]); wire([[0, 2.9, 0], [0, 3.02, .03]]);
   wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
@@ -163,7 +163,7 @@ export function start(fig, ready) {
   const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
   const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
-  const LIFT = .8, BASE = 1.72 + LIFT, K = 1.6;
+  const LIFT = .8, BASE = 1.72 + LIFT, K = 1.75;
   const bot = G(0, BASE, .15); S.add(bot);
   bot.rotation.order = 'YZX';
   const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
@@ -237,6 +237,14 @@ export function start(fig, ready) {
   heliG.scale.setScalar(0); truckG.scale.setScalar(0); heliG.visible = truckG.visible = false;
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
+  /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
+  { const HG = 1.22, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = .35;
+    hub.scale.setScalar(HG);
+    const rad = v => { v.x *= HG; v.y = CY + (v.y - CY) * HG; };
+    const outer = v => { if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.7) v.x += Math.sign(v.x) * OUT; };
+    clock.forEach(n => rad(n.position));
+    [...flowN, btnLine].forEach(o => outer(o.position)); panels.forEach(q => { outer(q.g.position); q.y = q.g.position.y; });
+    wires.forEach(w => { w.cur.points.forEach(q => { if (Math.hypot(q.x, q.y - CY) <= R0) rad(q); else outer(q); }); w.ln.geometry.setFromPoints(w.cur.getPoints(64)); }); }
   { const low = new Set([floor, grid, fpool, pad, flare, beam, core, coreW, under, ...ripples, ...motes]);
     S.children.forEach(o => { if (o === bot || o === key || o.isHemisphereLight || low.has(o)) return; o.position.y += LIFT; });
     wires.forEach(w => w.cur.points.forEach(q => { q.y += LIFT; })); panels.forEach(q => { q.y += LIFT; }); }
@@ -269,7 +277,7 @@ export function start(fig, ready) {
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
-    sc = Math.max(.25, Math.min((a.y - b.y) / 4.85, (wr.x - wl.x) / 5.6));
+    sc = Math.max(.25, Math.min((a.y - b.y) / 5.25, (wr.x - wl.x) / 6.6));
     base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc * K);
     base.updateMatrixWorld(true); pushTalk(hr);
   }
