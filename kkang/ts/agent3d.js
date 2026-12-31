@@ -15,9 +15,9 @@ export function start(fig) {
   const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
   R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75));
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
-  R.setClearColor(0x081c40, 1);
-  const S = new T.Scene(); S.fog = new T.Fog(0x081c40, 11, 26);
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(100, 118, 0, 128, 128, 190); g.addColorStop(0, '#0B2452'); g.addColorStop(.45, '#071a3c'); g.addColorStop(1, '#020812'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; S.background = bt; }
+  R.setClearColor(0x030a1c, 1);
+  const S = new T.Scene(); S.fog = new T.Fog(0x030a1c, 11, 24);
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(100, 118, 0, 128, 128, 190); g.addColorStop(0, '#0A1C44'); g.addColorStop(.4, '#050f28'); g.addColorStop(1, '#010309'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; S.background = bt; }
   const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55;
   const cam = new T.PerspectiveCamera(34, 1, .1, 60);
 
@@ -46,7 +46,7 @@ export function start(fig) {
   };
 
   /* ── 바닥 ── */
-  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x07152f, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x040c20, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
   const gridM = new T.LineBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -12; i <= 12; i++) { gp.push(i * .55, .002, -6, i * .55, .002, 6); gp.push(-7, .002, i * .5, 7, .002, i * .5); }
   S.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM));
@@ -110,24 +110,33 @@ export function start(fig) {
 
   /* ── 유리 화면 4장 ── */
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
-  const glassBG = (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(225,238,255,.92)'); g.addColorStop(1, 'rgba(170,200,245,.82)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 22); x.fill(); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 4; x.stroke(); x.fillStyle = 'rgba(90,130,220,.25)'; rr(x, 4, 4, w - 8, 44, 22); x.fill(); ['#ff6b6b', '#ffc04d', '#5ad17a'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(30 + i * 22, 26, 7, 0, 7); x.fill(); }); };
-  const lines = (x, a, b, w, n, gap, col = 'rgba(60,90,160,.45)') => { x.fillStyle = col; for (let i = 0; i < n; i++) { rr(x, a, b + i * gap, w * [1, .82, .94, .66, .88, .74][i % 6], 9, 4.5); x.fill(); } };
-  const P = {
-    chat: (x, w, h) => { glassBG(x, w, h); x.fillStyle = 'rgba(80,130,230,.55)'; rr(x, 30, 80, 230, 44, 18); x.fill(); x.fillStyle = 'rgba(120,90,255,.75)'; rr(x, 150, 140, 220, 44, 18); x.fill(); x.fillStyle = 'rgba(80,130,230,.45)'; rr(x, 30, 200, 170, 40, 18); x.fill(); lines(x, 30, 260, 300, 1, 22); },
-    cal: (x, w, h) => { glassBG(x, w, h); lines(x, 28, 76, 90, 8, 30); [['#7a8cff', 140, 72, 200], ['#ffa24d', 170, 132, 170], ['#4fc6ff', 140, 192, 210], ['#7a8cff', 200, 252, 150]].forEach(([c, a, b, ww]) => { x.fillStyle = c; rr(x, a, b, ww, 20, 10); x.fill(); }); },
-    doc: (x, w, h) => { glassBG(x, w, h); x.fillStyle = 'rgba(80,110,240,.8)'; rr(x, 30, 70, 120, 22, 8); x.fill(); lines(x, 30, 112, 320, 11, 26); },
-  };
+  const FONT = (getComputedStyle(document.body).fontFamily || '') + ', "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const folderTex = (name, w, h) => { const draw = (x) => {
+    x.clearRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(120,190,255,.16)'); g.addColorStop(1, 'rgba(60,120,255,.06)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 26); x.fill();
+    x.strokeStyle = 'rgba(150,220,255,.75)'; x.lineWidth = 3; x.stroke();
+    // 폴더 그림 + 이름
+    x.save(); x.translate(30, 30); x.fillStyle = 'rgba(255,196,90,.95)'; x.shadowColor = 'rgba(255,170,60,.8)'; x.shadowBlur = 10;
+    x.beginPath(); x.moveTo(0, 8); x.lineTo(22, 8); x.lineTo(28, 15); x.lineTo(60, 15); x.lineTo(60, 52); x.lineTo(0, 52); x.closePath(); x.fill(); x.restore();
+    x.fillStyle = '#fff'; x.shadowColor = 'rgba(80,190,255,.9)'; x.shadowBlur = 12; x.textBaseline = 'middle';
+    let fs = 50; do { x.font = `800 ${fs}px ${FONT}`; fs -= 2; } while (x.measureText(name).width > w - 130 && fs > 24);
+    x.fillText(name, 106, 62); x.shadowBlur = 0;
+    x.fillStyle = 'rgba(150,220,255,.35)'; x.fillRect(28, 104, w - 56, 2);
+    // 파일 줄
+    const n = Math.max(2, Math.floor((h - 140) / 46));
+    for (let i = 0; i < n; i++) { const y = 130 + i * 46; x.strokeStyle = 'rgba(170,225,255,.7)'; x.lineWidth = 2.5; x.strokeRect(32, y, 20, 26); x.fillStyle = 'rgba(170,225,255,.42)'; rr(x, 66, y + 8, (w - 110) * [.9, .7, .82, .6, .76][i % 5], 11, 5.5); x.fill(); }
+  }; const t = tex(w, h, draw); document.fonts && document.fonts.ready.then(() => { draw(t.image.getContext('2d')); t.needsUpdate = true; }); return t; };
   const panels = [];
-  const panel = (kind, pos, ry, w, h) => {
-    const t = tex(kind === 'chat' ? 400 : 380, kind === 'chat' ? 300 : 420, P[kind]);
+  const panel = (name, pos, ry, w, h) => {
+    const t = folderTex(name, 420, Math.round(420 * h / w));
     const g = G(...pos); g.rotation.y = ry; S.add(g);
-    g.add(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: .9, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false })));
-    const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
-    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .8, blending: T.AdditiveBlending, toneMapped: false })));
+    g.add(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false })));
+    const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
+    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .5, blending: T.AdditiveBlending, toneMapped: false })));
     panels.push({ g, y: pos[1], p: Math.random() * 6 });
   };
-  panel('chat', [-2.35, 3.05, -.7], .38, 1.1, .82); panel('cal', [2.35, 3.0, -.7], -.38, 1.05, 1.15);
-  panel('doc', [-2.55, 1.15, -.45], .55, .95, 1.25); panel('doc', [2.55, 1.15, -.45], -.55, .95, 1.25);
+  panel('공문서작성', [-2.35, 3.0, -.7], .38, 1.15, .95); panel('법령', [2.35, 3.0, -.7], -.38, 1.15, .95);
+  panel('KKANG PPT', [-2.55, 1.2, -.45], .55, 1.05, 1.15); panel('예산', [2.55, 1.2, -.45], -.55, 1.05, 1.15);
 
   /* 반짝이는 먼지(공간감) */
   { const n = phone ? 60 : 140, p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 9, Math.random() * 4.5, -1.5 - Math.random() * 4); S.add(new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ color: 0x9fd4ff, size: .025, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false }))); }
@@ -139,7 +148,8 @@ export function start(fig) {
   const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
   const BASE = 1.58;
   const bot = G(0, BASE, .15); S.add(bot);
-  const body = G(0, 0, 0); bot.add(body);
+  bot.rotation.order = 'YZX';
+  const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
   const egg = new T.Mesh(new T.SphereGeometry(.4, 48, 32), shell); egg.scale.set(1, 1.08, .9); egg.position.y = -.28; body.add(egg);
   const beltR = new T.Mesh(new T.TorusGeometry(.33, .022, 12, 60), ADD(0x6fd3ff, .9)); beltR.rotation.x = Math.PI / 2; beltR.position.y = -.46; body.add(beltR);
   const chest = new T.Mesh(new T.TorusGeometry(.07, .016, 10, 32), eyeM); chest.position.set(0, -.2, .355); body.add(chest);
@@ -158,8 +168,64 @@ export function start(fig) {
   }
   const mouth = G(0, .19, .395); head.add(mouth); const mbars = [0, 1, 2, 3, 4].map(n => { const b = new T.Mesh(new T.BoxGeometry(.018, .04, .005), eyeM); b.position.x = (n - 2) * .032; mouth.add(b); return b; }); mouth.visible = false;
 
+  /* ── 변신: 소방헬기 · 소방차 (앞이 +x 쪽, 앞 유리에 깡이 눈) ── */
+  const red = new T.MeshPhysicalMaterial({ color: 0xd8242c, metalness: .25, roughness: .28, clearcoat: 1, clearcoatRoughness: .08 });
+  const silver = new T.MeshPhysicalMaterial({ color: 0xcfd8e2, metalness: .9, roughness: .22 });
+  const tireM = new T.MeshStandardMaterial({ color: 0x121519, roughness: .8 });
+  const T119 = tex(256, 128, (x) => { x.font = '900 88px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('119', 128, 68); });
+  const REDG = radial([[0, 'rgba(255,230,220,1)'], [.3, 'rgba(255,60,50,.7)'], [1, 'rgba(255,40,40,0)']]);
+  const BLUEG = radial([[0, 'rgba(225,240,255,1)'], [.3, 'rgba(60,120,255,.75)'], [1, 'rgba(40,90,255,0)']]);
+  const decal = (g, w, h, x, y, z) => { for (const sz of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: T119, transparent: true, depthWrite: false })); m.position.set(x, y, z * sz); if (sz < 0) m.rotation.y = Math.PI; g.add(m); } };
+  const faceEyes = (g, x, y, gap) => { for (const sz of [-1, 1]) { const e = new T.Mesh(new T.CapsuleGeometry(.035, .05, 6, 12), eyeM); e.position.set(x, y, sz * gap); e.scale.x = .4; g.add(e); eyes.push(e); const gl = spr(GLOW, .24, .85); gl.position.set(x + .03, y, sz * gap); g.add(gl); } };
+  // 소방헬기
+  const heliG = G(); bot.add(heliG); const heli = G(); heli.scale.setScalar(.95); heliG.add(heli);
+  { const cab = new T.Mesh(new T.SphereGeometry(.42, 40, 28), red); cab.scale.set(1.3, .85, .8); heli.add(cab);
+    const belly = new T.Mesh(new T.SphereGeometry(.42, 40, 28), shell); belly.scale.set(1.2, .5, .76); belly.position.y = -.15; heli.add(belly);
+    const wind = new T.Mesh(new T.SphereGeometry(.3, 32, 24), visor); wind.scale.set(.85, .72, .98); wind.position.set(.33, .08, 0); heli.add(wind);
+    faceEyes(heli, .565, .1, .095);
+    const boom = new T.Mesh(new T.CylinderGeometry(.055, .13, .95, 20), red); boom.rotation.z = Math.PI / 2; boom.position.set(-.86, .1, 0); heli.add(boom);
+    const fin = new T.Mesh(new RoundedBoxGeometry(.24, .36, .04, 2, .015), red); fin.position.set(-1.3, .25, 0); fin.rotation.z = .35; heli.add(fin);
+    const stab = new T.Mesh(new RoundedBoxGeometry(.16, .03, .36, 2, .012), red); stab.position.set(-1.12, .1, 0); heli.add(stab);
+    const mast = new T.Mesh(new T.CylinderGeometry(.035, .055, .16, 16), dark); mast.position.set(0, .41, 0); heli.add(mast);
+    decal(heli, .34, .17, -.1, .04, .345);
+    for (const sz of [-1, 1]) { const sk = new T.Mesh(new T.CapsuleGeometry(.022, .95, 4, 10), silver); sk.rotation.z = Math.PI / 2; sk.position.set(.02, -.47, sz * .27); heli.add(sk);
+      for (const sx of [-.24, .26]) { const st = new T.Mesh(new T.CylinderGeometry(.016, .016, .2, 8), silver); st.position.set(sx, -.38, sz * .24); st.rotation.x = sz * .3; heli.add(st); } }
+  }
+  const rotor = G(0, .5, 0); heli.add(rotor);
+  for (let i = 0; i < 4; i++) { const b = G(); b.rotation.y = i * Math.PI / 2; const m = new T.Mesh(new RoundedBoxGeometry(.92, .018, .075, 2, .008), dark); m.position.x = .46; b.add(m); rotor.add(b); }
+  { const d = new T.Mesh(new T.CircleGeometry(.94, 48), ADD(0xdff0ff, .07)); d.rotation.x = -Math.PI / 2; rotor.add(d); }
+  const tailR = G(-1.32, .3, .05); heli.add(tailR);
+  for (let i = 0; i < 2; i++) { const m = new T.Mesh(new T.BoxGeometry(.028, .36, .012), dark); m.rotation.z = i * Math.PI / 2; tailR.add(m); }
+  const hBeacon = spr(REDG, .3, 1); hBeacon.position.set(-1.36, .45, 0); heli.add(hBeacon);
+  const hLight = spr(GLOW, .3, .8); hLight.position.set(.5, -.22, 0); heli.add(hLight);
+  // 소방차
+  const truckG = G(); bot.add(truckG); const truck = G(); truck.scale.setScalar(.95); truckG.add(truck);
+  const wheels = [];
+  { const bodyT = new T.Mesh(new RoundedBoxGeometry(1.05, .6, .62, 3, .05), red); bodyT.position.set(-.3, .06, 0); truck.add(bodyT);
+    const cab = new T.Mesh(new RoundedBoxGeometry(.56, .56, .62, 3, .1), red); cab.position.set(.52, .04, 0); truck.add(cab);
+    const ws = new T.Mesh(new RoundedBoxGeometry(.07, .25, .5, 2, .03), visor); ws.position.set(.79, .15, 0); truck.add(ws);
+    faceEyes(truck, .83, .15, .11);
+    const sw = new T.Mesh(new RoundedBoxGeometry(.28, .2, .63, 2, .03), visor); sw.position.set(.52, .16, 0); truck.add(sw);
+    const stripe = new T.Mesh(new T.BoxGeometry(1.6, .06, .634), shell); stripe.position.set(.1, -.1, 0); truck.add(stripe);
+    decal(truck, .42, .21, -.32, .13, .317);
+    for (const sz of [-1, 1]) { const rl = new T.Mesh(new T.BoxGeometry(1.25, .03, .03), silver); rl.position.set(-.22, .42, sz * .15); truck.add(rl); }
+    for (let i = 0; i < 10; i++) { const rg = new T.Mesh(new T.BoxGeometry(.022, .022, .3), silver); rg.position.set(-.8 + i * .128, .42, 0); truck.add(rg); }
+    const bump = new T.Mesh(new RoundedBoxGeometry(.06, .1, .62, 2, .02), silver); bump.position.set(.81, -.2, 0); truck.add(bump);
+    const lbar = new T.Mesh(new RoundedBoxGeometry(.14, .05, .42, 2, .02), dark); lbar.position.set(.52, .345, 0); truck.add(lbar);
+    for (const wx of [.5, -.22, -.58]) for (const sz of [-1, 1]) { const w = G(wx, -.23, sz * .29); const ti = new T.Mesh(new T.CylinderGeometry(.14, .14, .1, 24), tireM); ti.rotation.x = Math.PI / 2; w.add(ti); const hb = new T.Mesh(new T.CylinderGeometry(.075, .075, .106, 16), silver); hb.rotation.x = Math.PI / 2; w.add(hb); truck.add(w); wheels.push(w); }
+  }
+  const sirR = spr(REDG, .34, 1), sirB = spr(BLUEG, .34, 1); sirR.position.set(.52, .39, .13); sirB.position.set(.52, .39, -.13); truck.add(sirR, sirB);
+  for (const sz of [-1, 1]) { const hl = spr(GLOW, .2, .9); hl.position.set(.85, -.06, sz * .2); truck.add(hl); }
+  const FORMS = { robot: robotG, heli: heliG, truck: truckG };
+  heliG.scale.setScalar(0); truckG.scale.setScalar(0); heliG.visible = truckG.visible = false;
+
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   const base = new T.Group(); [...S.children].forEach(o => { if (o !== bot && o !== key && !o.isHemisphereLight) base.add(o); }); S.add(base);
+  const stars = [[phone ? 260 : 520, .07, .9], [phone ? 90 : 180, .13, .7]].map(([n, sz, op]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 70, -2 + Math.random() * 30, -14 - Math.random() * 16); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xdbeaff, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
+  const NEB = [radial([[0, 'rgba(90,70,220,.35)'], [1, 'rgba(90,70,220,0)']]), radial([[0, 'rgba(30,120,255,.3)'], [1, 'rgba(30,120,255,0)']])];
+  [[-9, 9, -22, 18, 0], [10, 12, -24, 22, 1], [2, 16, -26, 16, 0]].forEach(([x, y, z, sz, k]) => { const m = spr(NEB[k], sz, .55); m.position.set(x, y, z); S.add(m); });
+  const shoot = new T.Sprite(new T.SpriteMaterial({ map: tex(128, 8, (x) => { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(180,230,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 2, 128, 4); }), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+  shoot.scale.set(3, .06, 1); shoot.userData.y = 12; S.add(shoot); let shootAt = 3, shootDir = 1;
   const wrap = fig.closest('.ag-figwrap') || fig;
   const D = 9, ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), hit = new T.Vector3();
   let SW = 1, SH = 1, sc = 1;
@@ -174,36 +240,90 @@ export function start(fig) {
   }
   const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); resize();
 
-  /* ── 날아다니기: 고리에서 쉬다가 → 화면 여기저기 몇 군데를 돌고 → 돌아온다. 생각 · 말할 때는 곧장 집으로 ── */
+  /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
+     옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
+  const TH = .36, floorY = () => base.position.y + TH * sc;
+  const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + .35 * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
-  let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0;
-  const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .62), z); v.y = Math.max(base.position.y + .8 * sc, v.y); return v; };
+  let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
+  const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
+  const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
+  const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (-1 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (q.x > -.86 && q.x < .86 && q.y > -.6 && q.y < .3) return v; } return park(); };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
+  const burst = spr(GLOW, 1, 0); S.add(burst);
+  const ringB = new T.Mesh(new T.RingGeometry(.9, 1, 64), ADD(0x9fe4ff, 0)); S.add(ringB);
+  const sparks = Array.from({ length: 14 }, () => { const m = spr(GLOW, .12, 0); m.userData.d = new T.Vector3(); S.add(m); return m; });
+  function setForm(f, t) { if (f === form) return; prev = form; form = f; mt = 0; burstAt = t; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.6 + Math.random())); }
+  const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const sstep = x => x * x * (3 - 2 * x);
   function fly(t, dt, busy) {
-    if (busy && mode !== 'home') { mode = 'back'; wps = []; }
-    if (mode === 'home' && !busy && t > until) { mode = 'fly'; wps = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, pick); until = t + 3; }
+    if (!lock && busy && (mode === 'fly' || mode === 'drive')) { mode = 'back'; wps = []; }
+    if (!lock && mode === 'home' && !busy && t > until) { const f = Math.random() < .5 ? 'heli' : 'truck'; setForm(f, t); mode = f === 'heli' ? 'fly' : 'drive'; wps = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, f === 'heli' ? pick : pickFloor); until = t + (f === 'heli' ? 3 : 5); }
+    if (lock) { if (!wps.length) { wps = [lock === 'heli' ? pick() : pickFloor()]; until = t + (lock === 'heli' ? 3 : 5); } }
     let tgt = home();
-    if (mode === 'fly') { tgt = wps[0]; if (pos.distanceTo(tgt) < .35 * sc || t > until) { wps.shift(); until = t + 3; if (!wps.length) mode = 'back'; } }
-    if (mode === 'back' && pos.distanceTo(tgt) < .08 * sc) { mode = 'home'; until = t + 5 + Math.random() * 4; }
-    const k = mode === 'home' ? 6 : 2.6, dmp = mode === 'home' ? 5 : 2.2;
+    if (mode === 'fly' || mode === 'drive') {
+      tgt = wps[0] || tgt;
+      if (wps.length && (pos.distanceTo(tgt) < .35 * sc || t > until)) { wps.shift(); until = t + (mode === 'drive' ? 5 : 3); if (!wps.length && !lock) mode = 'back'; }
+    }
+    if (mode === 'back') {
+      tgt = form === 'truck' ? park() : home();
+      if (pos.distanceTo(tgt) < .12 * sc) { if (form !== 'robot') setForm('robot', t); if (form === 'robot' && pos.distanceTo(home()) < .1 * sc) { mode = 'home'; until = t + 5 + Math.random() * 4; } }
+    }
+    const car = form === 'truck';
+    const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = 4.5 * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
-    const sp = vel.length() / mx, fast = mode !== 'home' ? Math.min(1, sp * 2) : 0;
-    const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0;
-    heading = L(heading, want, 1 - Math.exp(-dt * 4));
-    bot.rotation.set(Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)), heading, -vel.x * .14 / sc);
-    // 빛 꼬리 · 발밑 추진 빛
-    if (fast > .15 && t - tAt > .035) { tAt = t; const m = trail[ti++ % trail.length]; m.position.copy(pos).add(new T.Vector3(0, -.55 * sc, 0)); m.userData.t = t; m.scale.setScalar(.22 * sc); }
-    trail.forEach(m => { const a = t - (m.userData.t ?? -9); m.material.opacity = Math.max(0, .8 - a * 1.4); m.scale.setScalar(Math.max(.01, (.22 - a * .15) * sc)); });
-    thr.material.opacity = .25 + fast * .7;
-    return mode === 'home' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) : Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * .5;
+    if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
+    if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
+    const hv = Math.hypot(vel.x, vel.z), sp = vel.length() / mx, fast = mode !== 'home' ? Math.min(1, sp * 2) : 0;
+    // 몸 방향
+    let rx = 0, rz = 0;
+    if (form === 'robot') { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
+    else {
+      if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
+      else if (form === 'heli' && !wps.length) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
+      if (form === 'heli') { rz = -Math.min(.4, hv / mx * .6) + .04 * Math.sin(t * 2); rx = .05 * Math.sin(t * 1.3); }
+      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .95 * sc); }); }
+    }
+    bot.rotation.set(rx, heading, rz);
+    // 변신(줄었다 커지며 빙글, 빛 터짐)
+    mt = Math.min(1, mt + dt / .75);
+    const a = prev === form ? 0 : 1 - sstep(Math.min(1, mt * 2)), b = prev === form ? 1 : sstep(Math.max(0, mt * 2 - 1));
+    for (const [n, g] of Object.entries(FORMS)) { const v = n === form ? b : n === prev ? a : 0; g.scale.setScalar(Math.max(.0001, v)); g.visible = v > .002; g.rotation.y = (1 - v) * Math.PI * 1.5; }
+    const e = t - burstAt;
+    burst.position.copy(pos); burst.scale.setScalar((.6 + e * 3.5) * sc); burst.material.opacity = Math.max(0, 1 - e / .55);
+    ringB.position.copy(pos); ringB.quaternion.copy(cam.quaternion); ringB.scale.setScalar((.3 + e * 2.6) * sc); ringB.material.opacity = Math.max(0, .9 - e / .6);
+    sparks.forEach(m => { m.position.copy(pos).addScaledVector(m.userData.d, e * 1.6 * sc); m.material.opacity = Math.max(0, 1 - e / .7); m.scale.setScalar(.12 * sc); });
+    // 빛 꼬리 · 추진 빛 · 날개 · 경광등
+    if (fast > .15 && t - tAt > .035) { tAt = t; const m = trail[ti++ % trail.length]; m.position.copy(pos).add(new T.Vector3(0, (car ? -.3 : -.45) * sc, 0)); m.userData.t = t; }
+    trail.forEach(m => { const g = t - (m.userData.t ?? -9); m.material.opacity = Math.max(0, .8 - g * 1.4); m.scale.setScalar(Math.max(.01, (.22 - g * .15) * sc)); });
+    thr.material.opacity = (.25 + fast * .7) * robotG.scale.x;
+    if (heliG.visible) { rotor.rotation.y += dt * 26; tailR.rotation.z += dt * 40; hBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; }
+    if (truckG.visible) { const on = Math.sin(t * 12) > 0; sirR.material.opacity = on ? 1 : .08; sirB.material.opacity = on ? .08 : 1; }
+    return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
+  /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
+  const ICON = {
+    robot: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="9.5" ry="7.5" fill="#EEF4FA"/><circle cx="24" cy="38" r="2.4" fill="none" stroke="#6FD3FF" stroke-width="1.6"/><rect x="8" y="6" width="32" height="25" rx="12" fill="#EEF4FA"/><rect x="5.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="38.5" y="15" width="4" height="8" rx="2" fill="#C9D6E3"/><rect x="12.5" y="11" width="23" height="15" rx="6.5" fill="#05080F"/><rect x="17" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/><rect x="26.8" y="14.5" width="4.2" height="8" rx="2.1" fill="#9FF4FF"/></svg>',
+    heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
+    truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
+  };
+  const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
+  const mark = () => bar.querySelectorAll('.ag-form').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (lock || 'robot'))));
+  function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; setForm(k, t); mode = k === 'heli' ? 'fly' : 'drive'; wps = []; } mark(); }
+  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['truck', '소방차', '소방차 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  cv.parentElement.appendChild(bar); mark();
+  const fplane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   /* 화면 어디서든 깡이를 누르면 대답한다 */
   const scr = new T.Vector3();
-  const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) fig.click(); };
+  const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) return fig.click();
+    if (!lock || e.target.closest('.ag-forms')) return; const px = e.clientX - hr.left, py = e.clientY - hr.top;
+    if (lock === 'heli') { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
+    else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; wps = [v]; }
+    until = performance.now() / 1000 + 6; };
   cv.parentElement.addEventListener('pointerdown', onTap);
 
   /* ── 움직임 ── */
@@ -260,6 +380,9 @@ export function start(fig) {
     flowN.forEach((n, i) => { const on = Math.max(0, Math.sin(t * 2.2 * f - i * .9)); n.scale.setScalar(1 + .1 * on ** 6); });
     panels.forEach(p => { p.g.position.y = p.y + .05 * Math.sin(t * 1.1 + p.p); });
     hubBack.material.opacity = .75 + .2 * Math.sin(t * 2.3);
+    stars[0].material.opacity = .75 + .2 * Math.sin(t * 1.7); stars[1].material.opacity = .5 + .4 * Math.sin(t * 2.9 + 1);
+    if (t > shootAt + 1.4) { shootAt = t + 4 + Math.random() * 6; shootDir = Math.random() < .5 ? -1 : 1; shoot.userData.y = 8 + Math.random() * 8; }
+    { const q = (t - shootAt) / 1.2; if (q >= 0 && q <= 1) { shoot.position.set(shootDir * (-18 + q * 36), shoot.userData.y - q * 5, -20); shoot.material.rotation = shootDir > 0 ? -.14 : Math.PI + .14; shoot.material.opacity = Math.sin(q * Math.PI); } else shoot.material.opacity = 0; }
   }
   let raf = 0;
   function frame() {
@@ -272,5 +395,5 @@ export function start(fig) {
     R.render(S, cam);
   }
   frame();
-  return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); cv.remove(); fig.classList.remove('is3d'); } };
+  return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };
 }

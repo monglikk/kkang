@@ -1746,3 +1746,14 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full > canvas.ag-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; -webkit-mask-image: none; mask-image: none; }
 .ag-full.has3d > .ag-top, .ag-full.has3d > .ag-chips, .ag-full.has3d > .ag-scene, .ag-full.has3d > .ag-bottom { z-index: 2; }
 .ag-full.has3d .ag-bottom { background: linear-gradient(180deg, transparent, rgba(2, 8, 18, .5)); }
+/* 깡이 변신 단추 (기본 · 소방헬기 · 소방차) — 오른쪽 옆 */
+.ag-full { background: radial-gradient(ellipse at 38% 46%, #0A1C44 0%, #050f28 40%, #010309 100%); }
+.ag-forms { position: absolute; z-index: 3; right: clamp(8px, 1.4vw, 24px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+.ag-form { width: 66px; padding: 6px 0 6px; display: grid; justify-items: center; gap: 2px; border-radius: 18px; border: 1px solid rgba(120, 200, 255, .35); background: rgba(6, 20, 48, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #cfe8ff; font: 700 12.5px/1.2 inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, background .2s, transform .15s; }
+.ag-form svg { width: 42px; height: 42px; display: block; }
+.ag-form:hover { border-color: #7fdcff; }
+.ag-form:active { transform: scale(.94); }
+.ag-form[aria-pressed="true"] { border-color: #8fe4ff; background: rgba(28, 86, 168, .6); color: #fff; box-shadow: 0 0 0 1px #8fe4ff, 0 0 20px rgba(80, 190, 255, .6); }
+.ag-form:focus-visible { outline: 2px solid #ffb35c; outline-offset: 2px; }
+@media (max-width: 560px) { .ag-forms { top: 126px; transform: none; gap: 8px; right: 8px; } .ag-form { width: 54px; border-radius: 15px; } .ag-form svg { width: 32px; height: 32px; } .ag-form span { font-size: 11.5px; } }
+@media (max-height: 520px) { .ag-forms { gap: 6px; } .ag-form { width: 54px; padding: 3px 0; } .ag-form svg { width: 28px; height: 28px; } .ag-form span { font-size: 11px; } }
