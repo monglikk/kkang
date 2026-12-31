@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from './vendor/three/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
 export function start(fig, ready) {
-  const cv = document.createElement('canvas'); cv.className = 'ag-3d'; cv.style.opacity = '0'; cv.style.transition = 'opacity .35s';
+  const cv = document.createElement('canvas'); cv.className = 'ag-3d'; cv.style.opacity = '0';
   let R;
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'low-power' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
@@ -57,7 +57,7 @@ export function start(fig, ready) {
   const dashRing = (r, n, w, col, op) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.RingGeometry(r - w, r + w, 8, 1, i * Math.PI * 2 / n, Math.PI * 2 / n * .55), ADD(col, op)); m.rotation.x = -Math.PI / 2; g.add(m); } pad.add(g); return g; };
   const dr1 = dashRing(1.02, 24, .018, 0xbdf4ff, .8), dr2 = dashRing(.7, 12, .03, 0x6fc6ff, .6), dr3 = dashRing(1.42, 60, .008, 0x8fe1ff, .55);
   const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0x8fe1ff, .6)); m.rotation.x = -Math.PI / 2; m.position.y = .012; S.add(m); return m; });
-  const flare = spr(GLOW, 1.1, .9); flare.position.set(0, .05, 0); flare.scale.set(1.6, .5, 1); S.add(flare);
+  const flare = new T.Mesh(new T.CircleGeometry(.7, 48), new T.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); flare.rotation.x = -Math.PI / 2; flare.position.y = .016; S.add(flare);
 
   /* ── 레이저 빛기둥(로봇 아래 → 바닥) ── */
   const beamTex = tex(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(140,220,255,0)'); g.addColorStop(.35, 'rgba(140,220,255,.5)'); g.addColorStop(1, 'rgba(180,240,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
@@ -103,7 +103,7 @@ export function start(fig, ready) {
     g.userData.set(hot); nodes.push(g); return g;
   };
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
-  const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, .45]), node('mail', [-1.62, 1.72, .05])];
+  const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
   const FK = ['robot', 'heli', 'truck'];
   const flowN = FK.map((k, i) => node(k, [-.66 + i * .66, 3.86, .1], .22, i === 0));
@@ -121,7 +121,7 @@ export function start(fig, ready) {
   wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
   wire([[-.2, 3.22, .05], [-1.3, 3.22, -.3], [-1.7, 3.1, -.5]]); wire([[.2, 3.22, .05], [1.3, 3.22, -.3], [1.75, 3.15, -.5]]);
   wire([[-1.62, 1.52, .05], [-1.7, 1.25, -.1], [-2.0, 1.2, -.25]]); wire([[1.62, 1.52, .05], [1.7, 1.25, -.1], [2.0, 1.2, -.25]]);
-  wire([[0, 3.42, .05], [0, 3.64, .08]]); wire([[0, .54, 0], [0, .44, .4]]);
+  wire([[0, 3.42, .05], [0, 3.64, .08]]); wire([[0, .54, 0], [0, .44, 0]]);
 
   /* ── 유리 화면 4장 ── */
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
@@ -163,7 +163,7 @@ export function start(fig, ready) {
   const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
   const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
-  const LIFT = 1.4, BASE = 1.72 + LIFT, K = 2;
+  const LIFT = 2.0, BASE = 1.72 + LIFT, K = 2.1;
   const bot = G(0, BASE, .15); S.add(bot);
   bot.rotation.order = 'YZX';
   const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
@@ -238,7 +238,7 @@ export function start(fig, ready) {
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
-  { const HG = 1.55, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = 1.62 * (HG - 1) + .1;
+  { const HG = 1.85, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = 1.62 * (HG - 1) + .1;
     hub.scale.setScalar(HG);
     const rad = v => { v.x *= HG; v.y = CY + (v.y - CY) * HG; };
     const outer = v => { if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.65) v.x += Math.sign(v.x) * OUT; };
@@ -277,7 +277,7 @@ export function start(fig, ready) {
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
-    sc = Math.max(.25, Math.min((a.y - b.y) / 6.35, (wr.x - wl.x) / 8.4));
+    sc = Math.max(.25, Math.min((a.y - b.y) / 7.45, (wr.x - wl.x) / 9.4));
     base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc * K);
     base.updateMatrixWorld(true); pushTalk(hr);
   }
@@ -416,7 +416,7 @@ export function start(fig, ready) {
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const lp = base.worldToLocal(bot.position.clone()), top = Math.max(.1, lp.y - .78 * K); beam.material.opacity = .55 * near; core.material.opacity *= near; coreW.material.opacity = .35 * near; motes.forEach(m => m.visible = near > .3); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
+    const top = Math.max(.1, clock[2].position.y - .21); const on = .5 + .5 * near; beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
@@ -430,7 +430,7 @@ export function start(fig, ready) {
     if (t > shootAt + 1.4) { shootAt = t + 4 + Math.random() * 6; shootDir = Math.random() < .5 ? -1 : 1; shoot.userData.y = 8 + Math.random() * 8; }
     { const q = (t - shootAt) / 1.2; if (q >= 0 && q <= 1) { shoot.position.set(shootDir * (-18 + q * 36), shoot.userData.y - q * 5, -20); shoot.material.rotation = shootDir > 0 ? -.14 : Math.PI + .14; shoot.material.opacity = Math.sin(q * Math.PI); } else shoot.material.opacity = 0; }
   }
-  let raf = 0;
+  let raf = 0, shown = 0;
   function frame() {
     raf = requestAnimationFrame(frame);
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
@@ -439,7 +439,7 @@ export function start(fig, ready) {
     placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
     bot.position.copy(pos).addScaledVector(off, sc * (form === "robot" ? 1 : 1 - Math.min(1, mt * 2))); animate(now, think, near);
     R.render(S, cam);
-    if (cv.style.opacity === '0') { cv.style.opacity = '1'; ready && ready(); }
+    if (cv.style.opacity === '0' && ++shown >= 3) { cv.style.opacity = '1'; ready && ready(); }
   }
   frame();
   return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };

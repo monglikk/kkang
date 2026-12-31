@@ -1771,3 +1771,10 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 @media (max-height: 520px) { .ag-full.has3d .ag-form span { display: none; } }
 /* 세로 화면: 위 변신 단추가 바로가기 줄과 겹치지 않게 조금 내리고, 장면을 키움 */
 @media (max-aspect-ratio: 1/1) { .ag-full.has3d:not(.has-prev) .ag-figwrap { height: min(46dvh, 80vmin); margin-top: 26px; } .ag-full.has3d.has-prev .ag-figwrap { margin-top: 22px; } }
+/* 처음 열 때: 3D 깡이가 다 그려질 때까지 대화창 전체를 감추고(짙은 우주 바탕만), 준비되면 한꺼번에 보임 */
+.ag-full.ag-wait3d > :not(canvas) { visibility: hidden; }
+.ag-full.ag-wait3d::after { content: '깡이를 부르는 중…'; position: absolute; inset: 0; display: grid; place-items: center; color: #9fd0ff; font-size: 15px; letter-spacing: .02em; z-index: 9; animation: agWaitBlink 1.2s ease-in-out infinite; }
+@keyframes agWaitBlink { 50% { opacity: .35; } }
+.ag-full:not(.ag-wait3d) > * { animation: agShowIn .28s ease-out both; }
+.ag-full > canvas.ag-3d { animation: none; }
+@keyframes agShowIn { from { opacity: 0; } }
