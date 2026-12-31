@@ -1557,3 +1557,46 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-bt[class*="emo-"] .hb-head, .ag-bt[class*="emo-"] .hb-torso, .ag-bt.wave .hb-head, .ag-bt.think .hb-head { animation: none; }
 .ag-bt.emo-salute .hb-head, .ag-bt.emo-peek .hb-head, .ag-bt.think .hb-head { animation: cbHead 1.6s ease-in-out 2; }
 .ag-bt .bt-beam { opacity: .6; }
+
+/* v10.1 — 홀로그램 · 돌아가는 고리 · 아래로 퍼지는 빛 · 디지털 효과 · 더 큰 움직임 */
+.ag-bt .ac-r1 { animation: acSpin 40s linear infinite; }
+.ag-bt .ac-r2 { animation: acSpin 9s linear infinite reverse; }
+.ag-bt .bt-o1 circle { fill: none; stroke: #4FB4FF; stroke-width: 2.6; stroke-linecap: round; opacity: .8; }
+.ag-bt .bt-o1 { transform-origin: 150px 168px; animation: acSpin 14s linear infinite; }
+.ag-bt .bt-o2 circle { fill: none; stroke: #BDF4FF; stroke-width: 3; opacity: .55; }
+.ag-bt .bt-o2 { transform-origin: 150px 168px; animation: acSpin 22s linear infinite reverse; }
+.ag-bt .bt-ring circle { animation: btRing 2.4s ease-in-out infinite; } @keyframes btRing { 0%, 100% { stroke-opacity: .7; } 50% { stroke-opacity: 1; } }
+.ag-bt .bt-sweep { transform-origin: 150px 168px; animation: acSpin 3.2s linear infinite; }
+.ag-bt .bt-bin text { fill: #6FD3FF; font: 700 8px/1 ui-monospace, Menlo, Consolas, monospace; opacity: 0; animation: btBin 3.6s linear infinite; animation-delay: var(--d); }
+@keyframes btBin { 0% { opacity: 0; transform: translateY(-10px); } 20%, 70% { opacity: .75; } 100% { opacity: 0; transform: translateY(14px); } }
+.ag-bt .bt-down { animation: btBeam 2.4s ease-in-out infinite; }
+.ag-bt .bt-rays path { stroke: #8FE1FF; stroke-width: 1.6; stroke-linecap: round; opacity: .2; animation: btRay 1.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes btRay { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
+.ag-bt .bt-ripple ellipse { fill: none; stroke: #8FE1FF; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; opacity: 0; animation: btRip 2.7s ease-out infinite; animation-delay: var(--d); }
+@keyframes btRip { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.6); } }
+.ag-bt .bt-pt rect { fill: #CFF6FF; opacity: 0; animation: btPt 2.8s linear infinite; animation-delay: var(--d); }
+@keyframes btPt { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80px); } }
+.ag-bt .mt-floor .fl1 { stroke: rgba(80, 170, 255, .8); } .ag-bt .mt-floor .fl2 { stroke: rgba(140, 220, 255, .9); }
+/* 홀로그램: 가는 줄무늬 · 위에서 아래로 훑는 빛 · 가끔 지직 */
+.ag-bt .bt-holo { pointer-events: none; }
+.ag-bt .bt-lines rect { fill: #8FE1FF; opacity: .1; }
+.ag-bt .bt-scan { fill: #BDF4FF; opacity: .28; animation: btScan 2.6s linear infinite; }
+@keyframes btScan { 0% { transform: translateY(-14px); opacity: 0; } 10% { opacity: .13; } 90% { opacity: .13; } 100% { transform: translateY(176px); opacity: 0; } }
+.ag-bt .bt-float { animation: btFloat2 3s ease-in-out infinite; }
+@keyframes btFloat2 { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-9px) rotate(-3deg); } 50% { transform: translateY(-14px) rotate(0); } 75% { transform: translateY(-9px) rotate(3deg); } }
+.ag-bt .hb-all { animation: btGl 6s steps(1) infinite; }
+@keyframes btGl { 0%, 91%, 100% { opacity: 1; translate: 0 0; } 92% { opacity: .55; translate: 3px 0; } 93% { opacity: 1; translate: -2px 0; } 94% { opacity: .7; translate: 0 0; } }
+.ag-bt.think .bt-sweep { animation-duration: 1s; } .ag-bt.think .bt-o1 { animation-duration: 3s; } .ag-bt.think .bt-bin text { animation-duration: 1.2s; }
+/* 몸짓 더 크게 */
+.ag-bt.wave .hb-all { animation: btWave2 .9s ease-in-out 3; } @keyframes btWave2 { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateY(-6px); } 75% { transform: rotate(14deg) translateY(-6px); } }
+.ag-bt.emo-dance .hb-all { animation: btDance 3.2s ease-in-out; }
+@keyframes btDance { 0%, 100% { transform: none; } 12% { transform: translate(-18px, -10px) rotate(-16deg); } 25% { transform: translate(0, 0) rotate(0); } 37% { transform: translate(18px, -10px) rotate(16deg); } 50% { transform: none; } 62% { transform: translateY(-26px) scale(1.06); } 75% { transform: translateY(4px) scale(1.08, .92); } 87% { transform: translate(-10px, -6px) rotate(-8deg); } }
+.ag-bt.emo-run .hb-all { animation: btZip 2.8s ease-in-out; }
+@keyframes btZip { 0%, 100% { transform: none; } 20% { transform: translateX(-40px) rotate(-12deg); } 45% { transform: translateX(40px) rotate(12deg); } 70% { transform: translateX(-20px) rotate(-6deg); } }
+.ag-bt.emo-cheer .hb-all { animation: btBoing 1.8s ease-in-out; }
+@keyframes btBoing { 0%, 100% { transform: none; } 15% { transform: translateY(8px) scale(1.12, .86); } 40% { transform: translateY(-46px) scale(.92, 1.1); } 60% { transform: translateY(-46px) rotate(360deg); } 80% { transform: translateY(6px) scale(1.1, .9); } }
+.ag-bt.emo-jump .hb-all { animation: btBoing 1.3s ease-in-out; }
+.ag-bt.emo-bounce .hb-all { animation: btHop2 .4s ease-in-out 4; } @keyframes btHop2 { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-24px) scale(.95, 1.06); } 85% { transform: translateY(2px) scale(1.08, .92); } }
+.ag-bt.emo-salute .hb-all { animation: btZoom 2.4s ease-in-out; } @keyframes btZoom { 0%, 100% { transform: none; } 30%, 70% { transform: scale(1.18) translateY(-10px); } }
+.ag-bt.emo-peek .hb-all { animation: btPeek 2.4s ease-in-out; } @keyframes btPeek { 0%, 100% { transform: none; } 25% { transform: translateX(-30px) rotate(-20deg); } 55% { transform: translateX(30px) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .ag-bt .bt-o1, .ag-bt .bt-o2, .ag-bt .bt-sweep, .ag-bt .bt-bin text, .ag-bt .bt-rays path, .ag-bt .bt-ripple ellipse, .ag-bt .bt-pt rect, .ag-bt .bt-scan, .ag-bt .hb-all { animation: none !important; } }

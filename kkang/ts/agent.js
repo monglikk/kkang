@@ -88,6 +88,8 @@ const KKAgent = (() => {
         <radialGradient id="btVis" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#22355C"/><stop offset=".7" stop-color="#0A1328"/><stop offset="1" stop-color="#03070F"/></radialGradient>
         <radialGradient id="btEye" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#A6F6FF"/><stop offset="1" stop-color="#22B4FF"/></radialGradient>
         <radialGradient id="btHub" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#2A7BFF" stop-opacity="0"/><stop offset=".9" stop-color="#3FA8FF" stop-opacity=".28"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
+        <linearGradient id="btSw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FE1FF" stop-opacity=".45"/><stop offset="1" stop-color="#8FE1FF" stop-opacity="0"/></linearGradient>
+        <radialGradient id="btDn" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#8FE1FF" stop-opacity=".75"/><stop offset=".5" stop-color="#2F8CFF" stop-opacity=".25"/><stop offset="1" stop-color="#2F8CFF" stop-opacity="0"/></radialGradient>
         <radialGradient id="btSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
         <linearGradient id="btBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE1FF" stop-opacity=".0"/><stop offset=".3" stop-color="#8FE1FF" stop-opacity=".55"/><stop offset="1" stop-color="#4FB4FF" stop-opacity=".9"/></linearGradient></defs>
       <g class="rb-hubg">
@@ -101,8 +103,16 @@ const KKAgent = (() => {
         <g class="ac-r1">${ticks}</g>
         <g class="bt-ring"><circle cx="150" cy="168" r="78"/></g>
         <g class="ac-r2"><circle cx="150" cy="168" r="70" pathLength="100" stroke-dasharray="22 5 10 5 26 8 6 18"/></g>
+        <g class="bt-o1"><circle cx="150" cy="168" r="100" pathLength="100" stroke-dasharray="14 4 3 4 20 10 2 6 9 28"/></g>
+        <g class="bt-o2"><circle cx="150" cy="168" r="84" pathLength="120" stroke-dasharray="1.2 2.8"/></g>
+        <g class="bt-sweep"><path d="M150 168L150 90A78 78 0 0 1 205.2 112.8Z" fill="url(#btSw)"/></g>
+        <g class="bt-bin">${[[16, 96, '1011'], [34, 120, '0110'], [266, 104, '1101'], [284, 128, '0010'], [24, 250, 'A7F3'], [276, 262, '3C9E']].map(([x, y, t], n) => `<text style="--d:${(n * .7).toFixed(1)}s" x="${x}" y="${y}">${t.split('').map((c, m) => `<tspan x="${x}" dy="${m ? 9 : 0}">${c}</tspan>`).join('')}</text>`).join('')}</g>
         ${node(150, 30, 'fire', 0)}${node(50, 168, 'mail', .4)}${node(250, 168, 'doc', .8)}
         <path class="bt-beam" d="M146 262h8l14 72h-36Z" fill="url(#btBeam)"/>
+        <path class="bt-down" d="M70 334h160l34 44H36Z" fill="url(#btDn)"/>
+        <g class="bt-rays">${[96, 118, 136, 150, 164, 182, 204].map((x, n) => `<path style="--d:${(n * .23).toFixed(2)}s" d="M${x} 338L${x + (x - 150) * .5} 372"/>`).join('')}</g>
+        <g class="bt-ripple">${[0, 1, 2].map(n => `<ellipse style="--d:${n * .9}s" cx="150" cy="334" rx="40" ry="7"/>`).join('')}</g>
+        <g class="bt-pt">${[[144, 0], [156, .5], [150, 1], [140, 1.4], [160, 1.9], [148, 2.3]].map(([x, d]) => `<rect style="--d:${d}s" x="${x}" y="326" width="2.4" height="5" rx="1"/>`).join('')}</g>
         <g class="mt-floor"><ellipse class="fl1" cx="150" cy="334" rx="96" ry="16"/><ellipse class="fl2" cx="150" cy="334" rx="66" ry="11"/><ellipse class="fl3" cx="150" cy="334" rx="38" ry="6.5"/></g>
         <g class="bt-flow">${flow.map(([k, x], n) => `${n ? `<path class="bt-arw" d="M${x - 40} 386h22m-5-4 5 4-5 4"/>` : ''}<g class="bt-fn${n === 3 ? ' hot' : ''}" style="--d:${n * .5}s"><circle cx="${x}" cy="386" r="16"/>${ic(x, 386, k, .72)}</g>`).join('')}</g>
       </g>
@@ -131,6 +141,8 @@ const KKAgent = (() => {
           <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="147" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
         </g>
       </g></g>
+      <g class="bt-holo"><clipPath id="btClip"><rect x="90" y="84" width="120" height="176" rx="50"/></clipPath>
+        <g clip-path="url(#btClip)"><g class="bt-lines">${Array.from({ length: 30 }, (_, n) => `<rect x="90" y="${84 + n * 6}" width="120" height="1.2"/>`).join('')}</g><rect class="bt-scan" x="90" y="84" width="120" height="14"/></g></g>
     </svg><span class="rb-say" id="agBubble"></span></div>`;
   }
 
@@ -149,7 +161,7 @@ const KKAgent = (() => {
     if (!k) { if (/\b(speak|think|wave|emo-)/.test(fig.className) || document.hidden) return; const ks = Object.keys(EMO).filter(x => x !== emoLast); k = ks[Math.floor(Math.random() * ks.length)]; }
     emoLast = k; fig.classList.add('emo-' + k); setTimeout(() => fig.classList.remove('emo-' + k), EMO[k]);
   }
-  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 3500 + Math.random() * 3000); }
+  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 2600 + Math.random() * 2400); }
   /* 눈이 손가락 · 마우스를 따라본다 */
   function look(e) { if (!fig || fig.hidden) return; const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, x = (e.touches ? e.touches[0].clientX : e.clientX) - cx, y = (e.touches ? e.touches[0].clientY : e.clientY) - cy, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 300);
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
