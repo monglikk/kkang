@@ -1600,3 +1600,59 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-bt.emo-salute .hb-all { animation: btZoom 2.4s ease-in-out; } @keyframes btZoom { 0%, 100% { transform: none; } 30%, 70% { transform: scale(1.18) translateY(-10px); } }
 .ag-bt.emo-peek .hb-all { animation: btPeek 2.4s ease-in-out; } @keyframes btPeek { 0%, 100% { transform: none; } 25% { transform: translateX(-30px) rotate(-20deg); } 55% { transform: translateX(30px) rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .ag-bt .bt-o1, .ag-bt .bt-o2, .ag-bt .bt-sweep, .ag-bt .bt-bin text, .ag-bt .bt-rays path, .ag-bt .bt-ripple ellipse, .ag-bt .bt-pt rect, .ag-bt .bt-scan, .ag-bt .hb-all { animation: none !important; } }
+
+/* v10.2 — 입체감: 고리 색 나누기 · 기울어진 궤도(앞 · 뒤) · 가장자리 빛 */
+.ag-bt .ac-r1 { stroke: rgba(150, 220, 255, .6); }
+.ag-bt .ac-r2 { stroke: #A08BFF; stroke-width: 2.6; }
+.ag-bt .bt-o1 circle { stroke: url(#btRg); stroke-width: 3.2; opacity: 1; }
+.ag-bt .bt-o2 circle { stroke: #FFFFFF; opacity: .4; }
+.ag-bt .bt-ring circle { stroke: url(#btRg2); stroke-width: 4; }
+.ag-bt .bt-ring { transform-origin: 150px 168px; animation: acSpin 7s linear infinite reverse; }
+.ag-bt .bt-sweep path { opacity: .8; }
+.ag-bt .bt-orb path { fill: none; stroke-linecap: round; }
+.ag-bt .bt-orb.o1 path { stroke: #6FD3FF; } .ag-bt .bt-orb.o2 path { stroke: #FF9A4A; }
+.ag-bt .bt-orb.back path { stroke-width: 1.4; opacity: .3; }
+.ag-bt .bt-orb.front path { stroke-width: 2.4; opacity: .85; }
+.ag-bt .bt-orb .cmt { stroke-dasharray: 10 200; stroke-width: 4.5 !important; opacity: 1 !important; animation: btCmt 2.6s linear infinite; }
+.ag-bt .bt-orb.o1 .cmt { stroke: #E6FBFF; } .ag-bt .bt-orb.o2 .cmt { stroke: #FFE0B8; animation-duration: 3.4s; }
+.ag-bt .bt-orb.back .cmt { stroke-width: 3 !important; opacity: .55 !important; animation-delay: -1.3s; } .ag-bt .bt-orb.o2.back .cmt { animation-delay: -1.7s; }
+@keyframes btCmt { 0% { stroke-dashoffset: 10; } 50% { stroke-dashoffset: -100; } 100% { stroke-dashoffset: -100; } }
+.ag-bt.think .bt-orb .cmt { animation-duration: 1.2s; }
+.ag-bt .bt-rimL { fill: none; stroke: #6FE7FF; stroke-width: 3; stroke-linecap: round; opacity: .75; }
+.ag-bt .bt-rimR { fill: none; stroke: #A98BFF; stroke-width: 3; stroke-linecap: round; opacity: .7; }
+.ag-bt .bt-refl { fill: #4FB4FF; opacity: .35; }
+.ag-bt .bt-pan.pl2, .ag-bt .bt-pan.pr2 { opacity: .75; }
+.ag-bt .bt-pt rect:nth-child(even) { fill: #C9B8FF; }
+.ag-bt .bt-ripple ellipse:nth-child(2) { stroke: #A08BFF; }
+@media (prefers-reduced-motion: reduce) { .ag-bt .bt-orb .cmt, .ag-bt .bt-ring { animation: none !important; } }
+
+/* v10.3 — 사진처럼: 번지는 빛 · 레이저 빛기둥 · 빛나는 받침 · 원근 바닥 · 밝은 유리 화면 */
+.ag-bt .bt-orb { display: none; }
+.ag-bt .bt-bloom circle, .ag-bt .bt-padB ellipse { fill: none; }
+.ag-bt .bt-bloom .b3, .ag-bt .bt-padB .b3 { stroke: #2F7BFF; stroke-width: 18; opacity: .14; }
+.ag-bt .bt-bloom .b2, .ag-bt .bt-padB .b2 { stroke: #4FB4FF; stroke-width: 7; opacity: .38; }
+.ag-bt .bt-bloom .b1, .ag-bt .bt-padB .b1 { stroke: #F2FCFF; stroke-width: 1.8; opacity: .95; }
+.ag-bt .bt-padB .b1.thin { stroke-width: 1.2; opacity: .7; }
+.ag-bt .bt-bloom { animation: btRing 2.4s ease-in-out infinite; }
+.ag-bt .bt-ring circle { stroke: url(#btRg2); stroke-width: 2; opacity: .8; }
+.ag-bt .bt-burst path { stroke: #BDF4FF; stroke-width: 1.6; stroke-linecap: round; opacity: .15; animation: btRay 2.9s ease-in-out infinite; animation-delay: var(--d); }
+.ag-bt .bt-burst { transform-origin: 150px 168px; animation: acSpin 30s linear infinite; }
+.ag-bt .bt-laserW { stroke: #4FB4FF; stroke-width: 10; opacity: .35; stroke-linecap: round; }
+.ag-bt .bt-laser { stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; animation: btLz 1.2s ease-in-out infinite; }
+@keyframes btLz { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.ag-bt .bt-flare { fill: #8FE1FF; opacity: .5; animation: btBeam 1.8s ease-in-out infinite; } .ag-bt .bt-flare.s { fill: #FFFFFF; opacity: .95; }
+.ag-bt .bt-grid path { stroke: rgba(110, 190, 255, .28); stroke-width: 1; fill: none; }
+.ag-bt .bt-trace path { stroke: #8FE1FF; stroke-width: 1.8; stroke-linecap: round; fill: none; stroke-dasharray: 4 6; animation: rbFlow 1s linear infinite; animation-delay: var(--d); }
+.ag-bt .bt-rays path { stroke: #FFFFFF; opacity: .3; }
+.ag-bt .bt-pgW { fill: none; stroke: #4FB4FF; stroke-width: 6; opacity: .16; }
+.ag-bt .bt-pg { stroke: rgba(200, 230, 255, .8); stroke-width: 1.2; }
+.ag-bt .bt-pbar { fill: rgba(220, 238, 255, .3); }
+.ag-bt .bt-ptx rect { fill: rgba(225, 240, 255, .62); }
+.ag-bt .bt-nc, .ag-bt .bt-fn circle { stroke: #CFF6FF; stroke-width: 1.8; }
+.ag-bt .rb-nglow { opacity: .32; }
+@media (prefers-reduced-motion: reduce) { .ag-bt .bt-burst, .ag-bt .bt-burst path, .ag-bt .bt-laser, .ag-bt .bt-trace path, .ag-bt .bt-bloom { animation: none !important; } }
+.ag-bt .bt-bloom .b3 { stroke-width: 26; opacity: .2; } .ag-bt .bt-bloom .b2 { stroke-width: 10; opacity: .5; } .ag-bt .bt-bloom .b1 { stroke-width: 3; opacity: 1; }
+.ag-bt .ac-r2 { stroke: #C9B8FF; }
+/* 고리가 가운데(150,168)를 기준으로 돌게 바로잡기 */
+.ag-bt .rb-hubg .ac-r1 { stroke: rgba(150, 220, 255, .6); transform-origin: 150px 168px; }
+.ag-bt .rb-hubg .ac-r2 { stroke: #C9B8FF; stroke-width: 2.6; transform-origin: 150px 168px; }
