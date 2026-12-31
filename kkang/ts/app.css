@@ -1373,3 +1373,57 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 @keyframes ahNod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
 @keyframes ahLook { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .ag-hb g, .ag-hb .hb-scan, .ag-hb .hb-eye { animation: none !important; } }
+
+/* 에이전트 본체 v7 — 소방 AI 로봇 + 파란 허브 (v6 동작 keyframes 를 그대로 쓰고 마디 기준점만 바꾼다) */
+.ag-full { background: radial-gradient(ellipse at 50% 40%, #0E2A5A 0%, #071630 45%, #02060F 100%); }
+.ag-full .ag-bg .ag-logo img { opacity: .14 !important; }
+.ag-full .ag-grid { background: repeating-linear-gradient(90deg, rgba(80, 160, 255, .14) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(80, 160, 255, .14) 0 1px, transparent 1px 64px) !important; }
+.ag-full .ag-glow { background: radial-gradient(circle at 50% 42%, rgba(60, 140, 255, .28), transparent 45%) !important; }
+.ag-full .ag-pad { background: radial-gradient(ellipse, rgba(80, 170, 255, .55), rgba(40, 120, 255, .14) 55%, transparent 72%) !important; box-shadow: 0 0 0 2px rgba(120, 200, 255, .45), 0 0 26px rgba(60, 150, 255, .45) !important; }
+.ag-full .ag-pad::after { border-color: rgba(150, 220, 255, .6) !important; }
+.ag-full .ag-figwrap::before { background: radial-gradient(closest-side, rgba(60, 140, 255, .3), rgba(60, 140, 255, .08) 62%, transparent) !important; }
+.ag-rb svg { height: 104%; }
+.ag-rb .rb-hubg .ac-r1 { stroke: rgba(110, 190, 255, .5); stroke-width: 1; transform-origin: 150px 200px; }
+.ag-rb .rb-hubg .ac-r2 { stroke: #4FB4FF; stroke-width: 3.4; stroke-opacity: .85; transform-origin: 150px 200px; }
+.ag-rb .rb-hubg .ac-r4 { stroke: #8FE1FF; stroke-width: 2.4; stroke-linecap: round; transform-origin: 150px 200px; }
+.ag-rb .rb-wire { stroke: rgba(120, 200, 255, .55); stroke-width: 1.4; stroke-dasharray: 3 9; animation: rbFlow 1.6s linear infinite; animation-delay: var(--d); }
+@keyframes rbFlow { to { stroke-dashoffset: -24; } }
+.ag-rb .rb-node rect { fill: rgba(10, 30, 70, .85); stroke: #6FC6FF; stroke-width: 1.4; }
+.ag-rb .rb-node .rb-ic { stroke: #CFEFFF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ag-rb .rb-node { animation: rbNode 3.2s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+@keyframes rbNode { 0%, 100% { opacity: .75; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+.ag-rb.think .rb-node { animation-duration: .9s; } .ag-rb.think .rb-wire { animation-duration: .5s; }
+.ag-rb .rb-coat { stroke: #8A6630; stroke-width: 1.2; }
+.ag-rb .rb-band { stroke: #E4F542; stroke-width: 5; } .ag-rb .rb-collar { stroke: #8A6630; stroke-width: 2; fill: #CBA868; } .ag-rb .rb-zip { stroke: rgba(90, 60, 20, .6); stroke-width: 1.6; }
+.ag-rb .rb-glove, .ag-rb .rb-boot { fill: #1A1D24; stroke: #3B4150; stroke-width: 1; } .ag-rb .rb-sole { stroke: #E4C02A; stroke-width: 3; stroke-linecap: round; }
+.ag-rb .rb-neck { fill: #9AAAC0; }
+.ag-rb .rb-ear { fill: #DDE7F3; stroke: #6FC6FF; stroke-width: 3; }
+.ag-rb .rb-skull { stroke: rgba(255, 255, 255, .8); stroke-width: 1; }
+.ag-rb .rb-face { stroke: #4FB4FF; stroke-width: 1.4; }
+.ag-rb .rb-shine { stroke: rgba(255, 255, 255, .22); stroke-width: 3; stroke-linecap: round; }
+.ag-rb .rb-eye { fill: #7BEBFF; }
+.ag-rb .rb-smile { stroke: #7BEBFF; stroke-width: 3; stroke-linecap: round; }
+.ag-rb .hb-mouth rect { fill: #BDF4FF; opacity: 0; }
+.ag-rb.speak .rb-smile { opacity: 0; } .ag-rb.speak .hb-mouth rect { opacity: .9; }
+.ag-rb .rb-helm { stroke: #000; stroke-width: 1.2; } .ag-rb .rb-hband { fill: #D8F53A; }
+.ag-rb .rb-ridge { fill: #222; } .ag-rb .rb-brim { stroke: #0C0E12; stroke-width: 5; stroke-linecap: round; }
+.ag-rb .rb-emb { fill: #F2C14E; stroke: #A8780F; stroke-width: 1; } .ag-rb .rb-embw { stroke: #F2C14E; stroke-width: 2.2; stroke-linecap: round; }
+.ag-rb .rb-coreR { fill: #0B1F44; stroke: #8FE1FF; stroke-width: 1.6; }
+.ag-rb .ac-bars { stroke: #8FE1FF; }
+/* 마디 기준점 */
+.ag-rb .hb-all { transform-origin: 150px 356px; }
+.ag-rb .hb-head { transform-origin: 150px 150px; } .ag-rb .hb-torso { transform-origin: 150px 252px; }
+.ag-rb .hb-armL { transform-origin: 104px 162px; } .ag-rb .hb-armR { transform-origin: 196px 162px; }
+.ag-rb .hb-foreL { transform-origin: 104px 204px; } .ag-rb .hb-foreR { transform-origin: 196px 204px; }
+.ag-rb .hb-thighL { transform-origin: 134px 252px; } .ag-rb .hb-thighR { transform-origin: 166px 252px; }
+.ag-rb .hb-shinL { transform-origin: 134px 300px; } .ag-rb .hb-shinR { transform-origin: 166px 300px; }
+.ag-rb.emo-sit .hb-all { animation: rbSitAll 4s ease-in-out; }
+@keyframes rbSitAll { 0%, 100% { transform: translateY(0); } 15%, 85% { transform: translateY(34px); } }
+@media (prefers-reduced-motion: reduce) { .ag-rb .rb-wire, .ag-rb .rb-node { animation: none !important; } }
+.ag-rb .rb-ic { transform-origin: 0 0; transform-box: view-box; }
+/* v7 말풍선 · 단추: 파란 유리 느낌(주황 단추는 소방 포인트로 둔다) */
+.ag-full .ag-say { background: linear-gradient(160deg, rgba(16, 44, 92, .86), rgba(6, 18, 42, .92)); border-color: rgba(110, 190, 255, .5); box-shadow: 0 0 26px rgba(60, 150, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.ag-full .ag-prev { background: rgba(10, 30, 66, .55); border-color: rgba(110, 190, 255, .25); }
+.ag-full .ag-chip { background: rgba(8, 24, 56, .7); border-color: rgba(110, 190, 255, .35); }
+.ag-full .ag-in input { background: rgba(4, 14, 34, .6); border-color: rgba(110, 190, 255, .4); }
+@media (pointer: coarse), (max-width: 900px) { .ag-full .ag-say { box-shadow: none; } }
