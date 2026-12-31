@@ -25,17 +25,17 @@ export function start(fig, ready, opt = {}) {
   /* 빛: 위 앞쪽 흰 빛 + 고리 뒤에서 비추는 파란 빛(로봇 가장자리) + 바닥 레이저에서 올라오는 빛 */
   S.add(new T.HemisphereLight(0xffe2c8, 0x1a0c05, .5));
   const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(1, 4, 5); S.add(key);
-  const back = new T.PointLight(0x3fa8ff, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
+  const back = new T.PointLight(0xff8925, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
   let PZ = 1.25, PX = 0; const UPV = new T.Vector3(0, 1, 0);
-  const under = new T.PointLight(0x8fe1ff, 6, 3, 2); under.position.set(0, .35, PZ + .4); S.add(under);
+  const under = new T.PointLight(0xffb855, 6, 3, 2); under.position.set(0, .35, PZ + .4); S.add(under);
 
   /* ── 도우미 ── */
   const ADD = (c, op = 1) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false });
   const G = (x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); return g; };
   const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
   const radial = (stops) => tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
-  const GLOW = radial([[0, 'rgba(235,252,255,1)'], [.25, 'rgba(120,210,255,.6)'], [.6, 'rgba(40,120,255,.18)'], [1, 'rgba(40,120,255,0)']]);
-  const SOFT = radial([[0, 'rgba(60,150,255,.55)'], [.5, 'rgba(40,110,255,.18)'], [1, 'rgba(40,110,255,0)']]);
+  const GLOW = radial([[0, 'rgba(235,252,255,1)'], [.25, 'rgba(255,172,72,.6)'], [.6, 'rgba(255,98,24,.18)'], [1, 'rgba(255,98,24,0)']]);
+  const SOFT = radial([[0, 'rgba(255,122,36,.55)'], [.5, 'rgba(255,90,24,.18)'], [1, 'rgba(255,90,24,0)']]);
   const ORANGE = radial([[0, 'rgba(255,235,210,1)'], [.3, 'rgba(255,150,70,.55)'], [1, 'rgba(255,120,40,0)']]);
   const spr = (map, s, op = 1) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); m.scale.set(s, s, 1); return m; };
   /* 빛나는 고리: 하얀 심 + 번짐 2겹 */
@@ -49,36 +49,36 @@ export function start(fig, ready, opt = {}) {
 
   /* ── 바닥 ── */
   const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x120a06, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
-  const gridM = new T.LineDashedMaterial({ color: 0x4f94ff, dashSize: .035, gapSize: .085, transparent: true, opacity: .17, blending: T.AdditiveBlending, depthWrite: false });
+  const gridM = new T.LineDashedMaterial({ color: 0xff792f, dashSize: .035, gapSize: .085, transparent: true, opacity: .17, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -80; i <= 80; i++) gp.push(i * .55, .002, -40, i * .55, .002, 34); for (let i = -80; i <= 68; i++) gp.push(-44, .002, i * .5, 44, .002, i * .5);
   const grid = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM); grid.computeLineDistances(); S.add(grid);
   const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.set(0, .004, PZ * .6); S.add(fpool);
   // 받침: 빛나는 동심원 · 도는 점선 고리 · 퍼지는 물결
   const pad = G(0, .01, PZ); S.add(pad);
-  [[.55, .012], [.85, .016], [1.2, .01]].forEach(([r, t]) => glowRing(r, t, 0x4fb4ff, pad, [Math.PI / 2, 0, 0]));
+  [[.55, .012], [.85, .016], [1.2, .01]].forEach(([r, t]) => glowRing(r, t, 0xff932f, pad, [Math.PI / 2, 0, 0]));
   const dashRing = (r, n, w, col, op) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.RingGeometry(r - w, r + w, 8, 1, i * Math.PI * 2 / n, Math.PI * 2 / n * .55), ADD(col, op)); m.rotation.x = -Math.PI / 2; g.add(m); } pad.add(g); return g; };
-  const dr1 = dashRing(1.02, 24, .018, 0xbdf4ff, .8), dr2 = dashRing(.7, 12, .03, 0x6fc6ff, .6), dr3 = dashRing(1.42, 60, .008, 0x8fe1ff, .55);
-  const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0x8fe1ff, .6)); m.rotation.x = -Math.PI / 2; m.position.set(0, .012, PZ); S.add(m); return m; });
+  const dr1 = dashRing(1.02, 24, .018, 0xffc871, .8), dr2 = dashRing(.7, 12, .03, 0xffa242, .6), dr3 = dashRing(1.42, 60, .008, 0xffb855, .55);
+  const ripples = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.97, 1, 96), ADD(0xffb855, .6)); m.rotation.x = -Math.PI / 2; m.position.set(0, .012, PZ); S.add(m); return m; });
   const flare = new T.Mesh(new T.CircleGeometry(.7, 48), new T.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); flare.rotation.x = -Math.PI / 2; flare.position.set(0, .016, PZ); S.add(flare);
 
   /* ── 레이저 빛기둥(로봇 아래 → 바닥) ── */
-  const beamTex = tex(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(140,220,255,0)'); g.addColorStop(.35, 'rgba(140,220,255,.5)'); g.addColorStop(1, 'rgba(180,240,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
+  const beamTex = tex(4, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,180,84,0)'); g.addColorStop(.35, 'rgba(255,180,84,.5)'); g.addColorStop(1, 'rgba(255,196,108,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); });
   const beam = new T.Mesh(new T.CylinderGeometry(.06, .42, 1, 40, 1, true), new T.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false }));
   S.add(beam);
   const core = new T.Mesh(new T.CylinderGeometry(.012, .016, 1, 8, 1, true), ADD(0xffffff, 1)); S.add(core);
-  const coreW = new T.Mesh(new T.CylinderGeometry(.04, .05, 1, 12, 1, true), ADD(0x5fc0ff, .35)); S.add(coreW);
+  const coreW = new T.Mesh(new T.CylinderGeometry(.04, .05, 1, 12, 1, true), ADD(0xff9d39, .35)); S.add(coreW);
   const motes = Array.from({ length: phone ? 10 : 18 }, () => { const m = spr(GLOW, .07, .9); m.userData = { a: Math.random() * 6.28, r: .05 + Math.random() * .25, s: .3 + Math.random() * .5, o: Math.random() }; S.add(m); return m; });
 
   /* ── 큰 고리(허브) ── */
   const hub = G(0, 1.72, 0); S.add(hub);
   const hubBack = spr(SOFT, 3.6, .9); hubBack.position.z = -.3; hub.add(hubBack);
-  glowRing(1.18, .016, 0x3f9bff, hub);
-  const segRing = glowRing(1.05, .01, 0x9a8bff, hub, [0, 0, 0], Math.PI * 1.25);
-  const segRing2 = glowRing(1.05, .01, 0x9a8bff, hub, [0, 0, Math.PI * 1.45], Math.PI * .35);
-  const ticks = new T.Group(); { const g = new T.BoxGeometry(.012, .07, .004), mt = ADD(0x9fdcff, .7); for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.32, Math.sin(a) * 1.32, 0); m.rotation.z = a + Math.PI / 2; if (i % 5 === 0) m.scale.y = 1.8; ticks.add(m); } } hub.add(ticks);
-  const outer = glowRing(1.45, .006, 0x2f7bff, hub);
-  const dots = new T.Group(); { const g = new T.CircleGeometry(.012, 8), mt = ADD(0xdff6ff, .8); for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.25, Math.sin(a) * 1.25, .01); dots.add(m); } } hub.add(dots);
-  const sweep = new T.Mesh(new T.RingGeometry(.95, 1.16, 64, 1, 0, Math.PI / 3), new T.MeshBasicMaterial({ map: tex(64, 4, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(150,230,255,0)'); g.addColorStop(1, 'rgba(150,230,255,.5)'); x.fillStyle = g; x.fillRect(0, 0, 64, 4); }), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide })); hub.add(sweep);
+  glowRing(1.18, .016, 0xff7f25, hub);
+  const segRing = glowRing(1.05, .01, 0xffb23e, hub, [0, 0, 0], Math.PI * 1.25);
+  const segRing2 = glowRing(1.05, .01, 0xffb23e, hub, [0, 0, Math.PI * 1.45], Math.PI * .35);
+  const ticks = new T.Group(); { const g = new T.BoxGeometry(.012, .07, .004), mt = ADD(0xffb45f, .7); for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.32, Math.sin(a) * 1.32, 0); m.rotation.z = a + Math.PI / 2; if (i % 5 === 0) m.scale.y = 1.8; ticks.add(m); } } hub.add(ticks);
+  const outer = glowRing(1.45, .006, 0xff641c, hub);
+  const dots = new T.Group(); { const g = new T.CircleGeometry(.012, 8), mt = ADD(0xffc985, .8); for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, m = new T.Mesh(g, mt); m.position.set(Math.cos(a) * 1.25, Math.sin(a) * 1.25, .01); dots.add(m); } } hub.add(dots);
+  const sweep = new T.Mesh(new T.RingGeometry(.95, 1.16, 64, 1, 0, Math.PI / 3), new T.MeshBasicMaterial({ map: tex(64, 4, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,188,90,0)'); g.addColorStop(1, 'rgba(255,188,90,.5)'); x.fillStyle = g; x.fillRect(0, 0, 64, 4); }), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide })); hub.add(sweep);
 
   /* ── 아이콘 노드(둥근 유리판 + 빛 테 + 그림) ── */
   const PATH = { smile: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M8.3 14.2c1.9 2.3 5.5 2.3 7.4 0M9 9.4v1M15 9.4v1', mail: 'M3 5.5h18v13H3ZM3.5 6.5l8.5 7 8.5-7', doc: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', fire: 'M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z',
@@ -111,10 +111,10 @@ export function start(fig, ready, opt = {}) {
   const node = (k, pos, r = .2, hot = false) => {
     const g = G(...pos); S.add(g);
     g.add(new T.Mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ color: 0x1a0d07, transparent: true, opacity: .85, toneMapped: false })));
-    const ringB = glowRing(r, .008, 0x6fc6ff, g), ringO = glowRing(r, .011, 0xffa860, g); ringB.position.z = ringO.position.z = .005;
+    const ringB = glowRing(r, .008, 0xffa242, g), ringO = glowRing(r, .011, 0xffa860, g); ringB.position.z = ringO.position.z = .005;
     let mB, mO;
-    if (ICON[k]) { const mk = (glow) => { const c = document.createElement('canvas'); c.width = c.height = 128; const tt = new T.CanvasTexture(c); tt.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { const x = c.getContext('2d'); x.shadowColor = glow; x.shadowBlur = 10; x.drawImage(im, 12, 12, 104, 104); tt.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); return tt; }; mB = mO = mk('rgba(120,210,255,.9)'); }
-    else { mB = iconTex(k, '#DDF4FF'); mO = iconTex(k, '#FFE2C4'); }
+    if (ICON[k]) { const mk = (glow) => { const c = document.createElement('canvas'); c.width = c.height = 128; const tt = new T.CanvasTexture(c); tt.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { const x = c.getContext('2d'); x.shadowColor = glow; x.shadowBlur = 10; x.drawImage(im, 12, 12, 104, 104); tt.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); return tt; }; mB = mO = mk('rgba(255,172,72,.9)'); }
+    else { mB = iconTex(k, '#FFC884'); mO = iconTex(k, '#FFE2C4'); }
     const icM = new T.MeshBasicMaterial({ map: mB, transparent: true, depthWrite: false, toneMapped: false });
     const ic = new T.Mesh(new T.PlaneGeometry(r * (ICON[k] ? 1.7 : 1.5), r * (ICON[k] ? 1.7 : 1.5)), icM); ic.position.z = .01; g.add(ic);
     const hB = spr(GLOW, r * 4.2, .35), hO = spr(ORANGE, r * 4.6, .5); hB.position.z = hO.position.z = -.02; g.add(hB, hO);
@@ -129,11 +129,11 @@ export function start(fig, ready, opt = {}) {
   const FK = FANT ? ['robot', 'truck', 'helibot', 'truckbot', 'dog', 'spart', 'delf', 'heli', 'cock', 'all', 'merge'] : ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
   const flowN = FK.map((k, i) => node(k, [(i - (FK.length - 1) / 2) * FS, 4.22, .1], FR, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry((FK.length - 1) * FS, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry((FK.length - 1) * FS, .006), ADD(0xffb45f, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
-  const wire = (pts, col = 0x6fc6ff) => {
+  const wire = (pts, col = 0xffa242) => {
     const cur = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', 0);
     S.add(new T.Line(new T.BufferGeometry().setFromPoints(cur.getPoints(64)), new T.LineBasicMaterial({ color: col, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })));
     const ln = S.children[S.children.length - 1]; const m = spr(GLOW, .09, 1); S.add(m); wires.push({ cur, ln, m, o: Math.random(), sp: .25 + Math.random() * .2 });
@@ -149,19 +149,19 @@ export function start(fig, ready, opt = {}) {
   const FONT = (getComputedStyle(document.body).fontFamily || '') + ', "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const folderTex = (name, w, h) => { const draw = (x) => {
     x.clearRect(0, 0, w, h);
-    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(120,190,255,.16)'); g.addColorStop(1, 'rgba(60,120,255,.06)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 26); x.fill();
-    x.strokeStyle = 'rgba(150,220,255,.22)'; x.lineWidth = 2; x.stroke();
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(255,155,72,.16)'); g.addColorStop(1, 'rgba(255,98,36,.06)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 26); x.fill();
+    x.strokeStyle = 'rgba(255,180,90,.22)'; x.lineWidth = 2; x.stroke();
     // 폴더 그림 + 이름
     x.save(); x.translate(30, 30); x.fillStyle = 'rgba(255,196,90,.95)'; x.shadowColor = 'rgba(255,170,60,.8)'; x.shadowBlur = 10;
     x.beginPath(); x.moveTo(0, 8); x.lineTo(22, 8); x.lineTo(28, 15); x.lineTo(60, 15); x.lineTo(60, 52); x.lineTo(0, 52); x.closePath(); x.fill(); x.restore();
-    x.fillStyle = '#fff'; x.shadowColor = 'rgba(80,190,255,.9)'; x.shadowBlur = 12; x.textBaseline = 'middle';
+    x.fillStyle = '#fff'; x.shadowColor = 'rgba(255,155,48,.9)'; x.shadowBlur = 12; x.textBaseline = 'middle';
     let fs = 50; do { x.font = `800 ${fs}px ${FONT}`; fs -= 2; } while (x.measureText(name).width > w - 130 && fs > 24);
     x.fillText(name, 106, 62); x.shadowBlur = 0;
-    x.save(); x.setLineDash([2, 6]); x.lineCap = 'round'; x.strokeStyle = 'rgba(150,220,255,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(28, 105); x.lineTo(w - 28, 105); x.stroke(); x.restore();
+    x.save(); x.setLineDash([2, 6]); x.lineCap = 'round'; x.strokeStyle = 'rgba(255,180,90,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(28, 105); x.lineTo(w - 28, 105); x.stroke(); x.restore();
     // 파일 줄
     const n = Math.max(2, Math.floor((h - 140) / 46));
     x.save(); x.setLineDash([1.5, 7]); x.lineCap = 'round'; x.lineWidth = 2;
-    for (let i = 0; i < n; i++) { const y = 140 + i * 46; x.fillStyle = 'rgba(170,225,255,.75)'; x.beginPath(); x.arc(38, y, 3, 0, 7); x.fill(); x.strokeStyle = 'rgba(170,225,255,.45)'; x.beginPath(); x.moveTo(54, y); x.lineTo(54 + (w - 100) * [.92, .7, .84, .6, .78][i % 5], y); x.stroke(); }
+    for (let i = 0; i < n; i++) { const y = 140 + i * 46; x.fillStyle = 'rgba(255,184,102,.75)'; x.beginPath(); x.arc(38, y, 3, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,184,102,.45)'; x.beginPath(); x.moveTo(54, y); x.lineTo(54 + (w - 100) * [.92, .7, .84, .6, .78][i % 5], y); x.stroke(); }
     x.restore();
   }; const t = tex(w, h, draw); document.fonts && document.fonts.ready.then(() => { draw(t.image.getContext('2d')); t.needsUpdate = true; }); return t; };
   const panels = [];
@@ -170,26 +170,26 @@ export function start(fig, ready, opt = {}) {
     const g = G(...pos); g.rotation.y = ry; S.add(g);
     g.add(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false })));
     const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
-    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .14, blending: T.AdditiveBlending, toneMapped: false })));
+    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xffbc72, transparent: true, opacity: .14, blending: T.AdditiveBlending, toneMapped: false })));
     panels.push({ g, y: pos[1], p: Math.random() * 6 });
   };
   panel('공문서작성', [-2.35, 3.0, -.7], .38, 1.15, .95); panel('법령', [2.35, 3.0, -.7], -.38, 1.15, .95);
   panel('KKANG PPT', [-2.55, 1.2, -.45], .55, 1.05, 1.15); panel('예산', [2.55, 1.2, -.45], -.55, 1.05, 1.15);
 
   /* 반짝이는 먼지(공간감) */
-  { const n = phone ? 60 : 140, p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 9, Math.random() * 4.5, -1.5 - Math.random() * 4); S.add(new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ color: 0x9fd4ff, size: .025, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false }))); }
+  { const n = phone ? 60 : 140, p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 9, Math.random() * 4.5, -1.5 - Math.random() * 4); S.add(new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ color: 0xffad5f, size: .025, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false }))); }
 
   /* ── 로봇: 둥근 머리 + 달걀 몸통 + 작은 손(팔다리 없이 떠 있음) ── */
   const shell = new T.MeshPhysicalMaterial({ color: 0xeef4fa, metalness: .35, roughness: .22, clearcoat: 1, clearcoatRoughness: .06 });
   const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
-  const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
+  const eyeM = new T.MeshBasicMaterial({ color: 0xffc85f, toneMapped: false });
   const LIFT = 2.0, BASE = 1.72 + LIFT, K = 2.1;
   const bot = G(0, BASE, .15); S.add(bot);
   bot.rotation.order = 'YZX';
   const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
   const egg = new T.Mesh(new T.SphereGeometry(.4, 48, 32), shell); egg.scale.set(1, 1.08, .9); egg.position.y = -.28; body.add(egg);
-  const beltR = new T.Mesh(new T.TorusGeometry(.33, .022, 12, 60), ADD(0x6fd3ff, .9)); beltR.rotation.x = Math.PI / 2; beltR.position.y = -.46; body.add(beltR);
+  const beltR = new T.Mesh(new T.TorusGeometry(.33, .022, 12, 60), ADD(0xffad42, .9)); beltR.rotation.x = Math.PI / 2; beltR.position.y = -.46; body.add(beltR);
   const chest = new T.Mesh(new T.TorusGeometry(.07, .016, 10, 32), eyeM); chest.position.set(0, -.2, .355); body.add(chest);
   const chestG = spr(GLOW, .35, .8); chestG.position.set(0, -.2, .4); body.add(chestG);
   const hands = [-1, 1].map(sx => { const p = G(sx * .42, -.25, 0); body.add(p); const m = new T.Mesh(new T.CapsuleGeometry(.09, .16, 8, 20), shell); m.position.y = -.08; p.add(m); p.rotation.z = sx * .25; return p; });
@@ -213,7 +213,7 @@ export function start(fig, ready, opt = {}) {
   const T119 = tex(256, 128, (x) => { x.font = '900 88px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('119', 128, 68); });
   const FIREG = radial([[0, 'rgba(255,245,220,1)'], [.25, 'rgba(255,140,50,.75)'], [.6, 'rgba(220,40,20,.3)'], [1, 'rgba(160,20,10,0)']]);
   const REDG = radial([[0, 'rgba(255,230,220,1)'], [.3, 'rgba(255,60,50,.7)'], [1, 'rgba(255,40,40,0)']]);
-  const BLUEG = radial([[0, 'rgba(225,240,255,1)'], [.3, 'rgba(60,120,255,.75)'], [1, 'rgba(40,90,255,0)']]);
+  const BLUEG = radial([[0, 'rgba(225,240,255,1)'], [.3, 'rgba(255,98,36,.75)'], [1, 'rgba(255,73,24,0)']]);
   const decal = (g, w, h, x, y, z) => { for (const sz of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: T119, transparent: true, depthWrite: false })); m.position.set(x, y, z * sz); if (sz < 0) m.rotation.y = Math.PI; g.add(m); } };
   const faceEyes = (g, x, y, gap) => { for (const sz of [-1, 1]) { const e = new T.Mesh(new T.CapsuleGeometry(.035, .05, 6, 12), eyeM); e.position.set(x, y, sz * gap); e.scale.x = .4; g.add(e); eyes.push(e); const gl = spr(GLOW, .24, .85); gl.position.set(x + .03, y, sz * gap); g.add(gl); } };
   // 소방헬기
@@ -232,7 +232,7 @@ export function start(fig, ready, opt = {}) {
   }
   const rotor = G(0, .5, 0); heli.add(rotor);
   for (let i = 0; i < 4; i++) { const b = G(); b.rotation.y = i * Math.PI / 2; const m = new T.Mesh(new RoundedBoxGeometry(.92, .018, .075, 2, .008), dark); m.position.x = .46; b.add(m); rotor.add(b); }
-  { const d = new T.Mesh(new T.CircleGeometry(.94, 48), ADD(0xdff0ff, .07)); d.rotation.x = -Math.PI / 2; rotor.add(d); }
+  { const d = new T.Mesh(new T.CircleGeometry(.94, 48), ADD(0xffc485, .07)); d.rotation.x = -Math.PI / 2; rotor.add(d); }
   const tailR = G(-1.32, .3, .05); heli.add(tailR);
   for (let i = 0; i < 2; i++) { const m = new T.Mesh(new T.BoxGeometry(.028, .36, .012), dark); m.rotation.z = i * Math.PI / 2; tailR.add(m); }
   const hBeacon = spr(REDG, .3, 1); hBeacon.position.set(-1.36, .45, 0); heli.add(hBeacon);
@@ -301,7 +301,7 @@ export function start(fig, ready, opt = {}) {
   }
   const hbRotor = G(0, .79, 0); hbt.add(hbRotor);
   for (let i = 0; i < 4; i++) { const b = G(); b.rotation.y = i * Math.PI / 2; const m = new T.Mesh(new RoundedBoxGeometry(.58, .014, .06, 2, .006), dark); m.position.x = .29; b.add(m); hbRotor.add(b); }
-  { const d = new T.Mesh(new T.CircleGeometry(.6, 40), ADD(0xdff0ff, .07)); d.rotation.x = -Math.PI / 2; hbRotor.add(d); }
+  { const d = new T.Mesh(new T.CircleGeometry(.6, 40), ADD(0xffc485, .07)); d.rotation.x = -Math.PI / 2; hbRotor.add(d); }
   const hbTail = G(.03, .24, -.6); hbt.add(hbTail);
   for (let i = 0; i < 2; i++) { const m = new T.Mesh(new T.BoxGeometry(.012, .22, .025), dark); m.rotation.x = i * Math.PI / 2; hbTail.add(m); }
   const hbBeacon = spr(REDG, .2, 1); hbBeacon.position.set(0, .33, -.58); hbt.add(hbBeacon);
@@ -354,7 +354,7 @@ export function start(fig, ready, opt = {}) {
       const leg = G(sx * .32, -.5, 0); st.add(leg); const l = new T.Mesh(new RoundedBoxGeometry(.28, .42, .3, 2, .05), silver); l.position.y = -.22; leg.add(l);
       const f = new T.Mesh(new RoundedBoxGeometry(.36, .1, .42, 2, .03), dark); f.position.set(0, -.47, .05); leg.add(f); stLegs.push(leg); }
   }
-  { const brick = st.children[0].material, glowM = ADD(0x7fd8ff, .9);
+  { const brick = st.children[0].material, glowM = ADD(0xffb14c, .9);
     const led = new T.Mesh(new T.BoxGeometry(1.44, .022, .92), glowM); led.position.y = .645; st.add(led);
     const led2 = new T.Mesh(new T.BoxGeometry(1.26, .018, .76), ADD(0xffb13d, .8)); led2.position.y = .86; st.add(led2);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const pl = new T.Mesh(new T.BoxGeometry(.06, 1.12, .06), shell); pl.position.set(sx * .64, .08, sz * .39); st.add(pl); }
@@ -546,9 +546,9 @@ export function start(fig, ready, opt = {}) {
     for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
   }
   /* 판타지: 보내 주신 그림에서 오려 낸 캐릭터(날개는 따로 떼어 날개짓) + 무기 · 손톱 · 부리 · 불 뿜기 동작 */
-  const FINFO = {"bear":{"W":238,"H":248,"p":[]},"wolf":{"W":248,"H":279,"p":[]},"lord-b":{"W":272,"H":318,"p":[{"f":"lord-b-s0","bx":23,"by":205,"w":205,"h":113,"px":60,"py":232,"kind":"sword","rs":1}]},"knight-b":{"W":289,"H":302,"p":[{"f":"knight-b-s0","bx":0,"by":203,"w":111,"h":99,"px":86,"py":226,"kind":"sword","rs":-1}]},"dknight-b":{"W":241,"H":266,"p":[{"f":"dknight-b-s0","bx":0,"by":148,"w":192,"h":96,"px":66,"py":170,"kind":"sword","rs":1}]},"elf-c":{"W":261,"H":276,"p":[{"f":"elf-c-w0","bx":1,"by":1,"w":106,"h":244,"px":98,"py":100,"kind":"wing"},{"f":"elf-c-w1","bx":204,"by":15,"w":50,"h":103,"px":202,"py":90,"kind":"wing"}]},"drake-c":{"W":303,"H":264,"p":[{"f":"drake-c-w0","bx":0,"by":6,"w":130,"h":139,"px":118,"py":128,"kind":"wing"},{"f":"drake-c-w1","bx":233,"by":153,"w":70,"h":108,"px":232,"py":165,"kind":"wing"}]},"dragon-c":{"W":206,"H":218,"p":[{"f":"dragon-c-w0","bx":133,"by":55,"w":73,"h":87,"px":134,"py":105,"kind":"wing"},{"f":"dragon-c-w1","bx":104,"by":22,"w":95,"h":102,"px":124,"py":92,"kind":"wing","far":1}]},"wizard-c":{"W":254,"H":284,"p":[{"f":"wizard-c-s0","bx":0,"by":0,"w":120,"h":242,"px":78,"py":160,"kind":"sword","rs":-1}]},"cock-c":{"W":252,"H":271,"p":[{"f":"cock-c-w0","bx":62,"by":133,"w":86,"h":71,"px":132,"py":145,"kind":"cwing","rs":1}]}};
+  const FINFO = {"bear":{"W":238,"H":248,"p":[]},"wolf":{"W":248,"H":279,"p":[]},"lord-b":{"W":272,"H":318,"p":[{"f":"lord-b-s0","bx":23,"by":205,"w":205,"h":113,"px":60,"py":232,"kind":"sword","rs":1}]},"knight-b":{"W":289,"H":302,"p":[{"f":"knight-b-s0","bx":0,"by":203,"w":111,"h":99,"px":86,"py":226,"kind":"sword","rs":-1}]},"dknight-b":{"W":241,"H":266,"p":[{"f":"dknight-b-s0","bx":0,"by":148,"w":192,"h":96,"px":66,"py":170,"kind":"sword","rs":1}]},"wizard-c":{"W":254,"H":284,"p":[{"f":"wizard-c-s0","bx":0,"by":0,"w":120,"h":242,"px":78,"py":160,"kind":"sword","rs":-1}]},"cock-c":{"W":252,"H":271,"p":[{"f":"cock-c-w0","bx":62,"by":133,"w":86,"h":71,"px":132,"py":145,"kind":"cwing","rs":1}]},"elf-d":{"W":279,"H":276,"p":[{"f":"elf-d-w0","bx":1,"by":1,"w":106,"h":244,"px":98,"py":100,"kind":"wing"},{"f":"elf-d-w1","bx":204,"by":17,"w":48,"h":101,"px":202,"py":90,"kind":"wing"}]},"drake-d":{"W":303,"H":264,"p":[{"f":"drake-d-w0","bx":0,"by":6,"w":135,"h":134,"px":122,"py":128,"kind":"wing"},{"f":"drake-d-w1","bx":212,"by":139,"w":91,"h":122,"px":216,"py":150,"kind":"wing"}]},"dragon-d":{"W":206,"H":218,"p":[{"f":"dragon-d-w0","bx":100,"by":56,"w":106,"h":144,"px":110,"py":122,"kind":"wing"},{"f":"dragon-d-w1","bx":71,"by":16,"w":143,"h":162,"px":104,"py":108,"kind":"wing","far":1}]}};
   const FSP = {}, FACE = { robot: -1, truck: -1, helibot: -1, truckbot: 1, dog: 1, spart: 1, delf: 1, heli: 1, cock: 1, station: -1 };
-  const FIMG = { robot: 'lord-b', truck: 'knight-b', helibot: 'wizard-c', truckbot: 'bear', dog: 'elf-c', spart: 'dknight-b', delf: 'wolf', heli: 'drake-c', cock: 'cock-c', station: 'dragon-c' };
+  const FIMG = { robot: 'lord-b', truck: 'knight-b', helibot: 'wizard-c', truckbot: 'bear', dog: 'elf-d', spart: 'dknight-b', delf: 'wolf', heli: 'drake-d', cock: 'cock-c', station: 'dragon-d' };
   const FACT = { robot: ['slash'], truck: ['slash', 'slash', 'block'], helibot: ['magic'], truckbot: ['claw'], dog: ['shoot'], spart: ['slash', 'slash', 'block'], delf: ['claw'], heli: ['claw'], cock: ['peck', 'flap'], station: ['breath', 'breath', 'claw'] };
   const FANC = { robot: { slash: [.22, .25] }, truck: { slash: [.12, .28], block: [.76, .45] }, helibot: { magic: [.13, .88] }, truckbot: { claw: [.86, .42] }, dog: { shoot: [1, .42] }, spart: { slash: [.62, .18], block: [.84, .5] }, delf: { claw: [.9, .48] }, heli: { claw: [.82, .5] }, cock: { peck: [.97, .72] }, station: { breath: [.15, .48], claw: [.2, .3] } };
   const FDUR = { slash: .95, block: .6, magic: 1.1, shoot: .6, claw: 1, peck: .7, flap: 1.5, breath: 2.2 }, FH = 1.3;
@@ -564,7 +564,7 @@ export function start(fig, ready, opt = {}) {
   const fxTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
   const ARC = FANT && fxTex(256, 256, x => { x.translate(128, 128); for (let i = 0; i < 26; i++) { const a0 = -1.9 + i * .1; x.strokeStyle = `rgba(255,${235 - i * 3},${200 - i * 6},${.95 - i * .035})`; x.lineWidth = 16 - i * .5; x.beginPath(); x.arc(0, 0, 100, a0, a0 + .14); x.stroke(); } x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 100, -1.9, .7); x.stroke(); });
   const CLAW = FANT && fxTex(256, 256, x => { for (let i = 0; i < 3; i++) { const ox = 60 + i * 55, g = x.createLinearGradient(ox, 20, ox + 50, 236); g.addColorStop(0, 'rgba(255,80,40,0)'); g.addColorStop(.3, 'rgba(255,90,50,.9)'); g.addColorStop(.6, 'rgba(255,240,220,1)'); g.addColorStop(1, 'rgba(255,60,30,0)'); x.strokeStyle = g; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(ox, 20); x.quadraticCurveTo(ox + 40, 120, ox + 20, 236); x.stroke(); } });
-  const RINGT = FANT && fxTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 30, 64, 64, 62); g.addColorStop(0, 'rgba(120,200,255,0)'); g.addColorStop(.6, 'rgba(160,220,255,.9)'); g.addColorStop(.8, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(120,200,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+  const RINGT = FANT && fxTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 30, 64, 64, 62); g.addColorStop(0, 'rgba(255,164,72,0)'); g.addColorStop(.6, 'rgba(255,180,96,.9)'); g.addColorStop(.8, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,164,72,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
   const ARROWT = FANT && fxTex(256, 32, x => { const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,200,80,0)'); g.addColorStop(.7, 'rgba(255,220,120,.8)'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 14); x.lineTo(236, 12); x.lineTo(256, 16); x.lineTo(236, 20); x.lineTo(0, 18); x.fill(); });
   const FIRET = radial([[0, 'rgba(255,250,220,1)'], [.25, 'rgba(255,170,60,.85)'], [.6, 'rgba(230,60,20,.4)'], [1, 'rgba(160,20,10,0)']]);
   const fxs = [], fv = new T.Vector3(), fq = new T.Vector3();
@@ -574,20 +574,20 @@ export function start(fig, ready, opt = {}) {
   const setMap = (o, t) => { if (o.material.map !== t) { o.material.map = t; o.material.needsUpdate = true; } };
   const fx = (map, pos, size, dur, upd, rot = 0) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: rot })); m.position.copy(pos); m.scale.set(size, size, 1); m.renderOrder = 5; S.add(m); const f = { m, t0: performance.now() / 1000, dur, upd, s: size, p0: pos.clone() }; fxs.push(f); upd(0, m, f); return m; };
   /* 칼 잔상: 휘두르는 칼을 빛나는 그림으로 겹쳐 남긴다 */
-  function fGhost(w, g, ang) { const m = new T.Sprite(new T.SpriteMaterial({ map: w.material.map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: ang, color: 0xffffff })); m.center.copy(w.center); w.getWorldPosition(m.position); const k = g.getWorldScale(fq).x; m.scale.set(w.scale.x * k, w.scale.y * k, 1); m.renderOrder = 4; S.add(m); fxs.push({ m, t0: performance.now() / 1000, dur: .28, upd: (u, mm) => { mm.material.opacity = 1 - u; } }); const m2 = new T.Sprite(new T.SpriteMaterial({ map: w.material.map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: ang, color: 0x9fd0ff })); m2.center.copy(m.center); m2.position.copy(m.position); m2.scale.copy(m.scale).multiplyScalar(1.06); m2.renderOrder = 4; S.add(m2); fxs.push({ m: m2, t0: performance.now() / 1000, dur: .4, upd: (u, mm) => { mm.material.opacity = .6 * (1 - u); } }); }
+  function fGhost(w, g, ang) { const m = new T.Sprite(new T.SpriteMaterial({ map: w.material.map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: ang, color: 0xffffff })); m.center.copy(w.center); w.getWorldPosition(m.position); const k = g.getWorldScale(fq).x; m.scale.set(w.scale.x * k, w.scale.y * k, 1); m.renderOrder = 4; S.add(m); fxs.push({ m, t0: performance.now() / 1000, dur: .28, upd: (u, mm) => { mm.material.opacity = 1 - u; } }); const m2 = new T.Sprite(new T.SpriteMaterial({ map: w.material.map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: ang, color: 0xffaa5f })); m2.center.copy(m.center); m2.position.copy(m.position); m2.scale.copy(m.scale).multiplyScalar(1.06); m2.renderOrder = 4; S.add(m2); fxs.push({ m: m2, t0: performance.now() / 1000, dur: .4, upd: (u, mm) => { mm.material.opacity = .6 * (1 - u); } }); }
   function fxRun(t) { for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i], u = (t - f.t0) / f.dur; if (u >= 1) { S.remove(f.m); f.m.material.dispose(); fxs.splice(i, 1); continue; } f.upd(u, f.m, f); } }
   const fAnc = (g, body, a) => g.localToWorld(fv.set(body.position.x + (a[0] - .5) * body.scale.x * (body.userData.sg || 1), body.position.y + a[1] * body.scale.y, 0)).clone();
   function fStart(g, k, body, a, d, ws, cn = 0) { const p = fAnc(g, body, FANC[k][a] || [.5, .5]);
     if (a === 'slash') fx(d < 0 ? FLIP(ARC) : ARC, p, ws * .9, .35, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.8 + .5 * u)); m.material.rotation = d * (.6 - u * 1.6); });
     else if (a === 'block') fx(RINGT, p, ws * .5, .5, (u, m, f) => { m.material.opacity = Math.min(1, (1 - u) * 1.2); m.scale.setScalar(f.s * (.6 + 1.2 * u)); });
     else if (a === 'magic') { fx(GLOW, p, ws * .8, .7, (u, m, f) => { m.material.opacity = Math.sin(u * Math.PI); m.scale.setScalar(f.s * (.5 + u)); }); fx(RINGT, p, ws * .5, .7, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.4 + 2 * u)); });
-      for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, dv = new T.Vector3(Math.cos(an), Math.sin(an) * .8 + .3, 0).multiplyScalar(ws * .9); const sp = fx(GLOW, p, ws * .12, .8, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dv, u); m.material.opacity = 1 - u; }); sp.material.color = new T.Color(i % 2 ? 0x9fd8ff : 0xd8a8ff); } }
+      for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, dv = new T.Vector3(Math.cos(an), Math.sin(an) * .8 + .3, 0).multiplyScalar(ws * .9); const sp = fx(GLOW, p, ws * .12, .8, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dv, u); m.material.opacity = 1 - u; }); sp.material.color = new T.Color(i % 2 ? 0xffb15f : 0xffb24b); } }
     else if (a === 'shoot') { const dir = new T.Vector3(d, 0, 0), L = ws * 4; fx(d < 0 ? FLIP(ARROWT) : ARROWT, p, ws * .7, .55, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dir, L * u); m.scale.set(f.s, f.s * .14, 1); m.material.opacity = u < .85 ? 1 : (1 - u) / .15; }); fx(GLOW, p, ws * .35, .25, (u, m) => { m.material.opacity = 1 - u; }); }
     else if (a === 'dust') { const q0 = fAnc(g, body, [.5, .03]); for (let i = 0; i < 8; i++) { const dv = new T.Vector3((Math.random() - .5) * 1.4, Math.random() * .35, 0).multiplyScalar(ws * .5); const m = fx(GLOW, q0, ws * .16, .6, (u, mm, f) => { mm.position.copy(f.p0).addScaledVector(dv, u); mm.material.opacity = .7 * (1 - u); }); m.material.color.set(0xd8c8a0); } }
     else if (a === 'claw') { const q = p.clone().add(fq.set(d * ws * (.12 + .1 * cn), ws * (.1 - .1 * cn), .02)); fx(d < 0 ? FLIP(CLAW) : CLAW, q, ws * (1.05 - .12 * cn), .8, (u, m, f) => { const g0 = u < .15 ? .6 + u * 2.6 : 1; m.material.opacity = u < .15 ? u / .15 : 1 - (u - .15) / .85; m.scale.setScalar(f.s * g0); }, -d * (.25 + (cn % 2 ? -.5 : 0))); }
     else if (a === 'peck') { fx(GLOW, p, ws * .45, .3, (u, m) => { m.material.opacity = 1 - u; m.material.color.set(0xfff0b0); }); fx(RINGT, p, ws * .2, .3, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.5 + 1.5 * u)); }); } }
   function fMagic(p, ws) { fx(GLOW, p, ws * .9, .8, (u, m, f) => { m.material.opacity = Math.sin(u * Math.PI); m.scale.setScalar(f.s * (.5 + u)); }); fx(RINGT, p, ws * .5, .8, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.4 + 2.4 * u)); });
-    for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2, dv = new T.Vector3(Math.cos(an), Math.sin(an), 0).multiplyScalar(ws * (.7 + Math.random() * .5)); const sp = fx(GLOW, p, ws * .13, .9, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dv, u); m.material.opacity = 1 - u; }); sp.material.color = new T.Color(i % 2 ? 0x9fd8ff : 0xd8a8ff); } }
+    for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2, dv = new T.Vector3(Math.cos(an), Math.sin(an), 0).multiplyScalar(ws * (.7 + Math.random() * .5)); const sp = fx(GLOW, p, ws * .13, .9, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dv, u); m.material.opacity = 1 - u; }); sp.material.color = new T.Color(i % 2 ? 0xffb15f : 0xffb24b); } }
   function fUpd(g, k, st, t, dt, ph, wv, vx, air, act) {
     const body = g.children[0]; if (!body || !body.isSprite) return; const bw = body.userData.w;
     if (vx > .15 * sc) st.d = 1; else if (vx < -.15 * sc) st.d = -1; const d = st.d || 1, sg = d * FACE[k], ws = g.getWorldScale(fq).x * FH;
@@ -615,7 +615,7 @@ export function start(fig, ready, opt = {}) {
         if (st.trail) { const n = Math.max(1, Math.min(5, Math.round(Math.abs(ang - (q.la ?? ang)) / .12))); for (let j = 1; j <= n; j++) fGhost(w, g, (q.la ?? ang) + (ang - (q.la ?? ang)) * j / n); } q.la = ang; continue; }
       if (w.name === 'fcwing') { const lx = q.x0 * sg, ly = q.y1, fa = st.flap ? .9 * (.5 + .5 * Math.sin(t * 26)) : .06 * Math.sin(t * 3); w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, .01); faceMap(w, sg < 0); w.center.x = sg < 0 ? 1 - q.cx : q.cx; w.material.rotation = rot - sg * fa; continue; }
       if (w.name !== 'fwing') continue; const lx = q.x0 * sg, ly = q.y1;
-      w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, -.01); const f = Math.cos(t * fr + q.side + (q.far ? .5 : 0)); faceMap(w, sg < 0); w.center.x = sg < 0 ? 1 - q.cx : q.cx; w.scale.x = q.w * (1 - fl * .3 * (.5 + .5 * f)); w.material.rotation = rot + sg * q.side * fl * .32 * f; }
+      w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, -.01); const f = Math.cos(t * fr + q.side + (q.far ? .5 : 0)); faceMap(w, sg < 0); w.center.x = sg < 0 ? 1 - q.cx : q.cx; w.scale.x = q.w * (1 - fl * .1 * (.5 + .5 * f)); w.material.rotation = rot + sg * q.side * fl * .36 * f; }
   }
   let fDir = 1; const fSt = {};
   if (FANT) window.__kkFantPos = () => { const v = bot.getWorldPosition(new T.Vector3()).project(cam), r = R.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
@@ -648,10 +648,10 @@ export function start(fig, ready, opt = {}) {
   const stars = [[phone ? 420 : 900, .1, .95, 80, 30, -12, 22], [phone ? 150 : 320, .17, .85, 80, 30, -12, 22], [phone ? 120 : 260, .045, .9, 30, 12, -4, 8]].map(([n, sz, op, W, Hh, z0, zr]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * W, -1 + Math.random() * Hh, z0 - Math.random() * zr); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xffe6cc, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
   const NEB = [radial([[0, 'rgba(200,80,20,.32)'], [1, 'rgba(200,80,20,0)']]), radial([[0, 'rgba(255,140,40,.24)'], [1, 'rgba(255,140,40,0)']])];
   [[-9, 9, -22, 18, 0], [10, 12, -24, 22, 1], [2, 16, -26, 16, 0], [13, 4, -20, 14, 0], [-13, 4, -20, 12, 1], [5, 6, -18, 10, 1]].forEach(([x, y, z, sz, k]) => { const m = spr(NEB[k], sz, .55); m.position.set(x, y, z); S.add(m); });
-  const POLE = tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(200,230,255,.8)'); g.addColorStop(1, 'rgba(120,180,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    x.globalCompositeOperation = 'lighter'; [[0, 64, 128, 64], [64, 0, 64, 128]].forEach(([a, b, c, d]) => { const l = x.createLinearGradient(a, b, c, d); l.addColorStop(0, 'rgba(180,220,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(180,220,255,0)'); x.fillStyle = l; if (a === 0) x.fillRect(0, 62.5, 128, 3); else x.fillRect(62.5, 0, 3, 128); }); });
+  const POLE = tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,188,120,.8)'); g.addColorStop(1, 'rgba(255,147,72,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    x.globalCompositeOperation = 'lighter'; [[0, 64, 128, 64], [64, 0, 64, 128]].forEach(([a, b, c, d]) => { const l = x.createLinearGradient(a, b, c, d); l.addColorStop(0, 'rgba(255,180,108,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,180,108,0)'); x.fillStyle = l; if (a === 0) x.fillRect(0, 62.5, 128, 3); else x.fillRect(62.5, 0, 3, 128); }); });
   const poles = [[-12, 6.5], [-7, 7.8], [-2.6, 4.4], [1.8, 7.2], [6, 5], [10.5, 7.6], [13, 3.8], [-10, 3.2], [3.4, 2.9], [-1, 8.2], [-5, 2.6], [8.5, 2.4]].map(([x, y], i) => { const m = spr(POLE, .42 + (i % 3) * .1, 1); m.userData.s = m.scale.x; m.position.set(x, y, -16 - (i % 4)); m.userData.p = i * 1.7; S.add(m); return m; });
-  const shoot = new T.Sprite(new T.SpriteMaterial({ map: tex(128, 8, (x) => { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(180,230,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 2, 128, 4); }), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+  const shoot = new T.Sprite(new T.SpriteMaterial({ map: tex(128, 8, (x) => { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(255,188,108,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 2, 128, 4); }), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
   shoot.scale.set(3, .06, 1); shoot.userData.y = 12; S.add(shoot); let shootAt = 3, shootDir = 1;
   const wrap = fig.closest('.ag-figwrap') || fig;
   const D = 9, ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), hit = new T.Vector3();
@@ -722,7 +722,7 @@ export function start(fig, ready, opt = {}) {
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
   const thr = spr(GLOW, .5, 0); bot.add(thr); if (FANT) thr.visible = false; thr.position.set(0, -.78, 0);
   const burst = spr(GLOW, 1, 0); S.add(burst);
-  const ringB = new T.Mesh(new T.RingGeometry(.9, 1, 64), ADD(0x9fe4ff, 0)); S.add(ringB);
+  const ringB = new T.Mesh(new T.RingGeometry(.9, 1, 64), ADD(0xffba5f, 0)); S.add(ringB);
   const sparks = Array.from({ length: 14 }, () => { const m = spr(GLOW, .12, 0); m.userData.d = new T.Vector3(); S.add(m); return m; });
   function setForm(f, t) { if (f === form) return; prev = form; form = f; mt = 0; burstAt = t; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.6 + Math.random())); }
   const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -798,7 +798,7 @@ export function start(fig, ready, opt = {}) {
   let clones = [], cloneEnd = -1, allT0 = -99, revealAt = -99, splitDone = true;
   const orb = G(); S.add(orb);
   const orbCore = spr(GLOW, 1, 0), orbHalo = spr(GLOW, 2.4, 0); orb.add(orbHalo, orbCore);
-  const orbBall = new T.Mesh(new T.SphereGeometry(.5, 32, 24), ADD(0xbfeeff, 0)); orb.add(orbBall);
+  const orbBall = new T.Mesh(new T.SphereGeometry(.5, 32, 24), ADD(0xffc372, 0)); orb.add(orbBall);
   const fRings = [], fFl = [];
   if (FANT) { orbBall.material.color.set(0xffb070); orbHalo.material.map = FIREG; orbHalo.material.needsUpdate = true;
     const mm = new T.MeshPhysicalMaterial({ color: 0xd8dde6, metalness: 1, roughness: .18, clearcoat: 1, transparent: true, opacity: 0 });

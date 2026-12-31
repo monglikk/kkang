@@ -1827,3 +1827,17 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full .ag-figwrap::before { background: radial-gradient(closest-side, rgba(255, 130, 50, .18), rgba(255, 130, 50, .05) 62%, transparent) !important; }
 .ag-full .ag-say { background: linear-gradient(160deg, rgba(48, 24, 10, .88), rgba(14, 8, 5, .92)); border-color: rgba(255, 170, 90, .45); box-shadow: 0 0 26px rgba(255, 130, 40, .16), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .ag-full .ag-bottom, .ag-full.has3d .ag-bottom { background: linear-gradient(180deg, transparent, rgba(8, 5, 4, .7)); }
+
+/* 아래쪽 황금 띠 2줄 (위쪽과 같은 모양: 윗줄 오른쪽, 아랫줄 왼쪽으로 흐름) */
+.kk-gold.b { top: auto; bottom: 0; }
+.kk-gold.b > i.r { top: auto; bottom: 15px; }
+.kk-gold.b > i.l { top: auto; bottom: 6px; }
+.ag-full .ag-bottom { padding-bottom: max(clamp(28px, 5vh, 56px), env(safe-area-inset-bottom)); }
+@media (max-height: 520px) { .ag-full.ag-full .ag-bottom { padding-bottom: max(22px, env(safe-area-inset-bottom)) !important; } .kk-gold.b > i.r { bottom: 8px; } .kk-gold.b > i.l { bottom: 2px; } .ag-full .ag-in input, .ag-full .ag-mic, .ag-full .ag-ib.send { height: 38px !important; } .ag-full .ag-ib.send { width: 38px !important; } }
+
+/* 에이전트 단추 · 입력칸도 황금 · 숯불 색 */
+.ag-full .ag-chips button, .ag-full .ag-chip { background: rgba(30, 16, 6, .72) !important; border-color: rgba(255, 176, 80, .38) !important; color: #FFE9C8 !important; }
+.ag-full .ag-chips button:hover, .ag-full .ag-chip:hover { border-color: rgba(255, 196, 110, .75) !important; }
+.ag-full .ag-top .ag-ib, .ag-full .ag-ib:not(.send) { background: rgba(30, 16, 6, .72) !important; border-color: rgba(255, 176, 80, .38) !important; color: #FFE2B8 !important; }
+.ag-full .ag-in input { background: rgba(22, 12, 5, .78) !important; border-color: rgba(255, 176, 80, .45) !important; color: #FFF3E2 !important; }
+.ag-full .ag-in input::placeholder { color: #C9A27A !important; }

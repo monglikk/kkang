@@ -51,7 +51,7 @@
   const BG = `<div class="st-bg" aria-hidden="true"><i class="st-glow"></i><i class="st-grid"></i><i class="st-sparks"></i></div>`;
   const CLOCK = `<div class="st-clock" role="timer" aria-live="off"><div class="st-time"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="st-date" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div>`;
   /* ② 관리자 첫 화면 */
-  const GOLD = `<div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div>`;
+  const GOLD = `<div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div><div class="kk-gold b" aria-hidden="true"><i class="r"></i><i class="l"></i></div>`;
   const DASH = () => `${BG}${GOLD}
     <header class="st-top">
       <div class="st-hello">
