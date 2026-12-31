@@ -66,7 +66,7 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
-  /* ── 본체 v7: 소방 AI 로봇 — 하얀 둥근 로봇이 소방 헬멧 · 방화복을 입고, 파란 빛 고리(허브) 가운데 서 있다.
+  /* ── 본체 v8: 귀여운 하얀 AI 로봇(통통한 두께감) — 파란 빛 고리(허브) 가운데 서 있다.
      둘레의 업무 아이콘(대화 · 일정 · 메일 · 문서 · 사진)이 빛 선으로 이어진다. 마디: 목(150,150) · 어깨(104|196,162) · 팔꿈치(…,204) · 엉덩이(134|166,252) · 무릎(…,300).
      상태는 .ag-fig 의 class(think · speak · wave · emo-*)로만 바뀐다. 움직임은 transform · opacity 만 써서 휴대폰에서도 가볍다 */
   function coreHTML() {
@@ -78,19 +78,21 @@ const KKAgent = (() => {
     const IC = { chat: '<path d="M4 5h16v11H9l-5 4Z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', doc: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', law: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0Zm14 0-2.5 6a3 3 0 0 0 5 0Z"/>' };
     const NODES = [[40, 84, 'chat'], [260, 84, 'cal'], [18, 210, 'mail'], [282, 210, 'doc'], [52, 338, 'pic'], [248, 338, 'law']];
     const wires = NODES.map(([x, y], n) => { const a = Math.atan2(y - 200, x - 150), [sx, sy] = P(150, 200, 140, a); return `<path class="rb-wire" style="--d:${n * .35}s" d="M${sx} ${sy}L${x} ${y}"/>`; }).join('');
-    const F = (id) => `fill="url(#${id})"`;
+    /* 통통한 두께: 각 부분을 한 번 더 어둡게 아래 · 오른쪽으로 비켜 그려(옆면) 그 위에 하얀 면을 얹는다 */
+    const W = 'fill="url(#cbW)"', Sd = 'class="cb-side"';
+    const part = (tag, attrs, dx = 3, dy = 4) => `<${tag} ${Sd} ${attrs} transform="translate(${dx} ${dy})"/><${tag} class="cb-face" ${attrs} ${W}/>`;
     const arm = (s, sx, dir) => `<g class="hb-arm${s}"><g class="hb-tilt" transform="rotate(${dir * 10} ${sx} 162)">
-        <rect class="rb-coat" x="${sx - 10}" y="156" width="20" height="52" rx="10" ${F('rbC')}/><path class="rb-band" d="M${sx - 10} 190h20"/>
-        <g class="hb-fore${s}"><rect class="rb-coat" x="${sx - 9}" y="200" width="18" height="40" rx="9" ${F('rbC')}/><path class="rb-band" d="M${sx - 9} 226h18"/><rect class="rb-glove" x="${sx - 10}" y="234" width="20" height="18" rx="9"/></g></g></g>`;
-    const leg = (s, hx) => `<g class="hb-thigh${s}"><rect class="rb-coat" x="${hx - 12}" y="244" width="24" height="60" rx="11" ${F('rbC')}/>
-        <g class="hb-shin${s}"><rect class="rb-coat" x="${hx - 11}" y="292" width="22" height="50" rx="10" ${F('rbC')}/><path class="rb-band" d="M${hx - 11} 318h22"/><path class="rb-boot" d="M${hx - 13} 338h26c5 0 8 4 8 9v6h-42v-6c0-5 3-9 8-9Z"/><path class="rb-sole" d="M${hx - 13} 353h34"/></g></g>`;
+        ${part('rect', `x="${sx - 13}" y="154" width="26" height="56" rx="13"`)}<circle class="cb-joint" cx="${sx}" cy="162" r="9"/>
+        <g class="hb-fore${s}">${part('rect', `x="${sx - 12}" y="198" width="24" height="46" rx="12"`)}<circle class="cb-joint" cx="${sx}" cy="204" r="7"/>${part('circle', `cx="${sx}" cy="250" r="14"`, 2, 3)}<path class="cb-hl" d="M${sx - 7} 244a8 8 0 0 1 6-5"/></g></g></g>`;
+    const leg = (s, hx) => `<g class="hb-thigh${s}">${part('rect', `x="${hx - 15}" y="242" width="30" height="64" rx="15"`)}
+        <g class="hb-shin${s}">${part('rect', `x="${hx - 14}" y="294" width="28" height="48" rx="14"`)}<circle class="cb-joint" cx="${hx}" cy="300" r="7"/>${part('rect', `x="${hx - 19}" y="334" width="38" height="22" rx="11"`, 2, 3)}<path class="cb-sole" d="M${hx - 13} 357h26"/></g></g>`;
     return `<div class="ag-fig ag-core ag-hb ag-rb" aria-hidden="true"><svg viewBox="0 0 300 410">
       <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#BDF4FF"/><stop offset=".7" stop-color="#3FA8FF" stop-opacity=".5"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
         <radialGradient id="rbHub" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#2A7BFF" stop-opacity="0"/><stop offset=".86" stop-color="#3FA8FF" stop-opacity=".22"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
         <radialGradient id="rbW" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E6EEF8"/><stop offset="1" stop-color="#A9B9CF"/></radialGradient>
         <linearGradient id="rbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#060B18"/></linearGradient>
         <linearGradient id="rbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F4A"/><stop offset=".5" stop-color="#15181F"/><stop offset="1" stop-color="#05070A"/></linearGradient>
-        <linearGradient id="rbC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B98F4E"/><stop offset=".45" stop-color="#E6C68C"/><stop offset="1" stop-color="#B98F4E"/></linearGradient></defs>
+        <radialGradient id="cbW" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EEF3FA"/><stop offset="1" stop-color="#B9C7DA"/></radialGradient></defs>
       <g class="rb-hubg">
         <circle cx="150" cy="200" r="150" fill="url(#rbHub)"/>
         ${wires}
@@ -102,9 +104,8 @@ const KKAgent = (() => {
       <g class="hb-all">
         ${leg('L', 134)}${leg('R', 166)}
         <g class="hb-torso">
-          <path class="rb-coat" d="M112 156c10-6 24-9 38-9s28 3 38 9c6 4 9 10 9 17l-3 62c-1 10-5 17-12 19h-64c-7-2-11-9-12-19l-3-62c0-7 3-13 9-17Z" ${F('rbC')}/>
-          <path class="rb-collar" d="M128 150l22 14 22-14"/><path class="rb-zip" d="M150 164v88"/>
-          <path class="rb-band" d="M106 224h88"/><path class="rb-band" d="M108 240h84"/>
+          ${part('path', 'd="M150 148c-32 0-52 14-54 38l-2 40c0 20 22 32 56 32s56-12 56-32l-2-40c-2-24-22-38-54-38Z"', 4, 5)}
+          <path class="cb-hl" d="M112 172c6-9 16-14 28-16"/><path class="cb-belt" d="M100 236c30 10 70 10 100 0"/>
           <g class="ac-bars">${bars}</g>
           <g class="ac-core"><circle class="ac-glow" cx="150" cy="196" r="20" fill="url(#acG)"/><circle class="rb-coreR" cx="150" cy="196" r="11"/>
             <path class="ac-fire" d="M150 187c3.4 3.9 6 7.2 6 11.2a6 6 0 0 1-12 0c0-2.4 1-4 2.4-5.4 0 2 1 3 2 3.3-.3-3.3 0-6 1.6-9.1Z"/></g>
@@ -112,17 +113,16 @@ const KKAgent = (() => {
         </g>
         <g class="hb-head">
           <rect class="rb-neck" x="140" y="138" width="20" height="16" rx="6"/>
-          <circle class="rb-ear" cx="88" cy="98" r="12"/><circle class="rb-ear" cx="212" cy="98" r="12"/>
-          <rect class="rb-skull" x="88" y="46" width="124" height="100" rx="46" ${F('rbW')}/>
-          <rect class="rb-face" x="102" y="66" width="96" height="66" rx="30" ${F('rbV')}/>
-          <path class="rb-shine" d="M112 76c6-5 14-7 24-7"/>
-          <g class="hb-eyes"><rect class="hb-eye rb-eye" x="124" y="86" width="16" height="20" rx="8"/><rect class="hb-eye rb-eye" x="160" y="86" width="16" height="20" rx="8"/></g>
-          <path class="rb-smile" d="M138 116c7 6 17 6 24 0"/>
-          <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="117" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
-          <path class="rb-helm" d="M84 76c0-34 30-54 66-54s66 20 66 54c-18-7-42-11-66-11s-48 4-66 11Z" ${F('rbH')}/>
-          <path class="rb-hband" d="M92 62c10-4 18-6 24-7l2 14c-8 1-17 3-26 6ZM208 62c-10-4-18-6-24-7l-2 14c8 1 17 3 26 6Z"/>
-          <path class="rb-ridge" d="M146 22h8v-8c0-3-8-3-8 0Z"/><path class="rb-brim" d="M78 80c22-9 48-13 72-13s50 4 72 13"/>
-          <path class="rb-emb" d="M150 34l7 5-2.5 8.5h-9L143 39Z"/><path class="rb-embw" d="M138 40c4 1 6 3 7 5M162 40c-4 1-6 3-7 5"/>
+          <path class="cb-ant" d="M150 46V26"/><circle class="cb-antb" cx="150" cy="22" r="7"/>
+          ${part('circle', 'cx="84" cy="98" r="15"', 2, 3)}${part('circle', 'cx="216" cy="98" r="15"', 2, 3)}<circle class="cb-ear" cx="84" cy="98" r="8"/><circle class="cb-ear" cx="216" cy="98" r="8"/>
+          ${part('rect', 'x="86" y="42" width="128" height="106" rx="50"', 4, 5)}
+          <path class="cb-hl" d="M104 64c10-10 24-15 40-16"/>
+          <rect class="rb-face" x="100" y="62" width="100" height="70" rx="32" fill="url(#rbV)"/>
+          <path class="rb-shine" d="M112 74c6-5 14-7 24-7"/>
+          <g class="hb-eyes"><rect class="hb-eye rb-eye" x="122" y="82" width="18" height="24" rx="9"/><rect class="hb-eye rb-eye" x="160" y="82" width="18" height="24" rx="9"/></g>
+          <ellipse class="cb-cheek" cx="114" cy="114" rx="7" ry="4"/><ellipse class="cb-cheek" cx="186" cy="114" rx="7" ry="4"/>
+          <path class="rb-smile" d="M137 114c7 7 19 7 26 0"/>
+          <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="116" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
         </g>
         ${arm('L', 104, 1)}${arm('R', 196, -1)}
       </g>
@@ -135,14 +135,14 @@ const KKAgent = (() => {
   const pose = (c, ms) => { if (!fig) return; fig.classList.add(c); if (ms) { clearTimeout(pose[c]); pose[c] = setTimeout(() => fig.classList.remove(c), ms); } };
   function wave() { pose('wave', 2600); }
   /* 가만히 있을 때 가끔 하는 몸짓 — 한 바퀴 돌기 · 점프 · 만세 · 두리번 */
-  const EMO = { spin: 1600, jump: 1300, cheer: 1800, peek: 2400, sit: 4000, dance: 3200, run: 2800, salute: 2400 };
+  const EMO = { spin: 1600, jump: 1300, cheer: 1800, peek: 2400, sit: 4000, dance: 3200, run: 2800, salute: 2400, flip: 1500, bounce: 1800 };
   let emoT = 0, emoLast = '';
   function emote(k) {
     if (!fig || fig.hidden || !panel || panel.hidden) return;
     if (!k) { if (/\b(speak|think|wave|emo-)/.test(fig.className) || document.hidden) return; const ks = Object.keys(EMO).filter(x => x !== emoLast); k = ks[Math.floor(Math.random() * ks.length)]; }
     emoLast = k; fig.classList.add('emo-' + k); setTimeout(() => fig.classList.remove('emo-' + k), EMO[k]);
   }
-  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 5000 + Math.random() * 4000); }
+  function emoLoop() { clearTimeout(emoT); emoT = setTimeout(() => { emote(); emoLoop(); }, 3500 + Math.random() * 3000); }
   /* 눈이 손가락 · 마우스를 따라본다 */
   function look(e) { if (!fig || fig.hidden) return; const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, x = (e.touches ? e.touches[0].clientX : e.clientX) - cx, y = (e.touches ? e.touches[0].clientY : e.clientY) - cy, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 300);
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
@@ -159,9 +159,10 @@ const KKAgent = (() => {
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
+      <div class="ag-chips ag-chips-top" id="agChips"></div>
       <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
         <div class="ag-talk"><div class="ag-prev" id="agPrev"></div><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
-      <div class="ag-bottom"><div class="ag-chips" id="agChips"></div>
+      <div class="ag-bottom">
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
       <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
