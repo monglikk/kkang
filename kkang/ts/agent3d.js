@@ -11,12 +11,13 @@ export function start(fig) {
   let R;
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'low-power' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
-  fig.appendChild(cv); fig.classList.add('is3d');
+  const host = fig.closest('.ag-full') || fig; host.insertBefore(cv, host.querySelector('.ag-bg') ? host.querySelector('.ag-bg').nextSibling : host.firstChild); host.classList.add('has3d'); fig.classList.add('is3d');
   const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75));
   R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
   R.setClearColor(0x081c40, 1);
-  const S = new T.Scene(); S.fog = new T.Fog(0x081c40, 7, 16);
+  const S = new T.Scene(); S.fog = new T.Fog(0x081c40, 11, 26);
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(100, 118, 0, 128, 128, 190); g.addColorStop(0, '#0B2452'); g.addColorStop(.45, '#071a3c'); g.addColorStop(1, '#020812'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; S.background = bt; }
   const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55;
   const cam = new T.PerspectiveCamera(34, 1, .1, 60);
 
@@ -45,7 +46,7 @@ export function start(fig) {
   };
 
   /* ── 바닥 ── */
-  const floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x07152f, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x07152f, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
   const gridM = new T.LineBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -12; i <= 12; i++) { gp.push(i * .55, .002, -6, i * .55, .002, 6); gp.push(-7, .002, i * .5, 7, .002, i * .5); }
   S.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM));
@@ -156,18 +157,54 @@ export function start(fig) {
     const er = new T.Mesh(new T.TorusGeometry(.065, .014, 10, 32), eyeM); er.rotation.y = Math.PI / 2; er.position.set(sx * .495, .32, 0); head.add(er);
   }
   const mouth = G(0, .19, .395); head.add(mouth); const mbars = [0, 1, 2, 3, 4].map(n => { const b = new T.Mesh(new T.BoxGeometry(.018, .04, .005), eyeM); b.position.x = (n - 2) * .032; mouth.add(b); return b; }); mouth.visible = false;
-  const scanTex = tex(8, 256, (x) => { for (let i = 0; i < 256; i += 6) { x.fillStyle = 'rgba(150,230,255,.10)'; x.fillRect(0, i, 8, 1.5); } }); scanTex.wrapT = T.RepeatWrapping;
-  const holoLines = new T.Mesh(new T.PlaneGeometry(1.2, 1.6), new T.MeshBasicMaterial({ map: scanTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); holoLines.position.set(0, 0, .6); bot.add(holoLines);
 
-  /* ── 화면 크기 맞추기 ── */
-  const FIT = { cx: 0, cy: 1.75, w: 4.4, h: 3.75 };
+  /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
+  const base = new T.Group(); [...S.children].forEach(o => { if (o !== bot && o !== key && !o.isHemisphereLight) base.add(o); }); S.add(base);
+  const wrap = fig.closest('.ag-figwrap') || fig;
+  const D = 9, ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), hit = new T.Vector3();
+  let SW = 1, SH = 1, sc = 1;
+  const toWorld = (px, py, z = 0) => { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; return ray.ray.intersectPlane(plane, hit) ? hit.clone() : new T.Vector3(); };
   function resize() {
-    const w = Math.max(1, cv.clientWidth), h = Math.max(1, cv.clientHeight); R.setSize(w, h, false);
-    cam.aspect = w / h; const vt = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
-    const d = Math.max(FIT.h / 2 / vt, FIT.w / 2 / (vt * cam.aspect)) + .6;
-    cam.position.set(FIT.cx, FIT.cy + .55, d); cam.lookAt(FIT.cx, FIT.cy - .12, 0); cam.updateProjectionMatrix();
+    const host = cv.parentElement, hr = host.getBoundingClientRect(); SW = Math.max(1, cv.clientWidth); SH = Math.max(1, cv.clientHeight); R.setSize(SW, SH, false);
+    cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
+    const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
+    sc = Math.max(.25, Math.min((a.y - b.y) / 3.6, (wr.x - wl.x) / 5.6));
+    base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc);
   }
-  const ro = new ResizeObserver(resize); ro.observe(cv); resize();
+  const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); resize();
+
+  /* ── 날아다니기: 고리에서 쉬다가 → 화면 여기저기 몇 군데를 돌고 → 돌아온다. 생각 · 말할 때는 곧장 집으로 ── */
+  const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
+  const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
+  let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0;
+  const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .62), z); v.y = Math.max(base.position.y + .8 * sc, v.y); return v; };
+  const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
+  const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
+  function fly(t, dt, busy) {
+    if (busy && mode !== 'home') { mode = 'back'; wps = []; }
+    if (mode === 'home' && !busy && t > until) { mode = 'fly'; wps = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, pick); until = t + 3; }
+    let tgt = home();
+    if (mode === 'fly') { tgt = wps[0]; if (pos.distanceTo(tgt) < .35 * sc || t > until) { wps.shift(); until = t + 3; if (!wps.length) mode = 'back'; } }
+    if (mode === 'back' && pos.distanceTo(tgt) < .08 * sc) { mode = 'home'; until = t + 5 + Math.random() * 4; }
+    const k = mode === 'home' ? 6 : 2.6, dmp = mode === 'home' ? 5 : 2.2;
+    vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
+    const mx = 4.5 * sc; if (vel.length() > mx) vel.setLength(mx);
+    pos.addScaledVector(vel, dt);
+    const sp = vel.length() / mx, fast = mode !== 'home' ? Math.min(1, sp * 2) : 0;
+    const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0;
+    heading = L(heading, want, 1 - Math.exp(-dt * 4));
+    bot.rotation.set(Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)), heading, -vel.x * .14 / sc);
+    // 빛 꼬리 · 발밑 추진 빛
+    if (fast > .15 && t - tAt > .035) { tAt = t; const m = trail[ti++ % trail.length]; m.position.copy(pos).add(new T.Vector3(0, -.55 * sc, 0)); m.userData.t = t; m.scale.setScalar(.22 * sc); }
+    trail.forEach(m => { const a = t - (m.userData.t ?? -9); m.material.opacity = Math.max(0, .8 - a * 1.4); m.scale.setScalar(Math.max(.01, (.22 - a * .15) * sc)); });
+    thr.material.opacity = .25 + fast * .7;
+    return mode === 'home' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) : Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * .5;
+  }
+  /* 화면 어디서든 깡이를 누르면 대답한다 */
+  const scr = new T.Vector3();
+  const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) fig.click(); };
+  cv.parentElement.addEventListener('pointerdown', onTap);
 
   /* ── 움직임 ── */
   const ease = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2, bump = p => Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
@@ -200,24 +237,23 @@ export function start(fig) {
       case 'bounce': y += Math.abs(Math.sin(p * Math.PI * 4)) * .35; sc = 1 + .06 * Math.cos(p * Math.PI * 8); break;
     }
     const s = 1 - Math.exp(-dt * 10), sF = emo === 'spin' || emo === 'flip' ? 1 : s;
-    bot.position.y = BASE + sm('y', y, s); bot.position.x = sm('x', x, s);
+    off.set(sm('x', x, s), sm('y', y, s), 0);
     body.rotation.x = sm('rx', rx, sF); body.rotation.y = sm('ry', ry, sF); body.rotation.z = sm('rz', rz, s); body.scale.setScalar(sm('sc', sc, s));
     head.rotation.x = sm('hx', hx, s); head.rotation.y = sm('hy', hy, s); head.rotation.z = sm('hz', hz, s);
     hands[0].rotation.z = sm('hl', hL, s); hands[1].rotation.z = sm('hr', hR, s);
     if (t > blinkAt) blinkAt = t + 2.5 + Math.random() * 3;
     const bl = Math.max(0, 1 - Math.abs(t - (blinkAt - .12)) / .08); eyes.forEach(o => { o.scale.y = 1 - bl * .85; });
     mouth.visible = speak; if (speak) mbars.forEach((o, n) => { o.scale.y = .4 + Math.abs(Math.sin(t * 14 + n * 1.3)) * 1.6; });
-    scanTex.offset.y = -t * .15; holoLines.material.opacity = Math.sin(t * 37) > .97 ? .3 : 1;
     return think;
   }
-  function animate(t, think) {
+  function animate(t, think, near) {
     const f = think ? 3 : 1;
     ticks.rotation.z = -t * .08 * f; segRing.rotation.z = t * .35 * f; segRing2.rotation.z = Math.PI * 1.45 + t * .35 * f; dots.rotation.z = t * .12 * f; outer.rotation.z = -t * .05;
     sweep.rotation.z = -t * 1.6 * f;
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const top = Math.max(.1, bot.position.y - .78); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
+    const lp = base.worldToLocal(bot.position.clone()), top = Math.max(.1, lp.y - .78); beam.material.opacity = .55 * near; core.material.opacity *= near; coreW.material.opacity = .35 * near; motes.forEach(m => m.visible = near > .3); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
@@ -231,9 +267,10 @@ export function start(fig) {
     const now = performance.now() / 1000, dt = Math.min(.05, now - last); last = now;
     const panelEl = fig.closest('.ag-full');
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
-    const think = pose(now, dt); animate(now, think);
+    const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
+    bot.position.copy(pos).addScaledVector(off, sc); animate(now, think, near);
     R.render(S, cam);
   }
   frame();
-  return { stop() { cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); cv.remove(); fig.classList.remove('is3d'); } };
+  return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); cv.remove(); fig.classList.remove('is3d'); } };
 }

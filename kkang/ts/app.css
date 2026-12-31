@@ -1742,3 +1742,7 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full .ag-bottom { padding-bottom: max(clamp(22px, 5vh, 56px), env(safe-area-inset-bottom)); }
 @media (max-height: 520px) { .ag-full .ag-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
 .ag-full { background: radial-gradient(ellipse at 38% 46%, #0A2048 0%, #081C40 34%, #051230 62%, #020812 100%); }
+/* 3D 날아다니기: 그림판을 대화창 전체 바탕에 깔고, 글 · 단추는 그 위에 */
+.ag-full > canvas.ag-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; -webkit-mask-image: none; mask-image: none; }
+.ag-full.has3d > .ag-top, .ag-full.has3d > .ag-chips, .ag-full.has3d > .ag-scene, .ag-full.has3d > .ag-bottom { z-index: 2; }
+.ag-full.has3d .ag-bottom { background: linear-gradient(180deg, transparent, rgba(2, 8, 18, .5)); }
