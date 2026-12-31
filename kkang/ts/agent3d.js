@@ -6,8 +6,8 @@ import * as T from './vendor/three/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
-export function start(fig) {
-  const cv = document.createElement('canvas'); cv.className = 'ag-3d';
+export function start(fig, ready) {
+  const cv = document.createElement('canvas'); cv.className = 'ag-3d'; cv.style.opacity = '0'; cv.style.transition = 'opacity .35s';
   let R;
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'low-power' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
@@ -79,7 +79,7 @@ export function start(fig) {
   const sweep = new T.Mesh(new T.RingGeometry(.95, 1.16, 64, 1, 0, Math.PI / 3), new T.MeshBasicMaterial({ map: tex(64, 4, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(150,230,255,0)'); g.addColorStop(1, 'rgba(150,230,255,.5)'); x.fillStyle = g; x.fillRect(0, 0, 64, 4); }), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide })); hub.add(sweep);
 
   /* ── 아이콘 노드(둥근 유리판 + 빛 테 + 그림) ── */
-  const PATH = { mail: 'M3 5.5h18v13H3ZM3.5 6.5l8.5 7 8.5-7', doc: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', fire: 'M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z',
+  const PATH = { smile: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M8.3 14.2c1.9 2.3 5.5 2.3 7.4 0M9 9.4v1M15 9.4v1', mail: 'M3 5.5h18v13H3ZM3.5 6.5l8.5 7 8.5-7', doc: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6', fire: 'M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z',
     chk: 'M4 4h16v16H4ZM8 12l3 3 5-6', ppl: 'M12 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14 14.5c3.5-.5 6.5 1.5 6.5 4.5', gear: 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1', ok: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M8 12l3 3 5-6' };
   const iconTex = (k, col) => tex(128, 128, (x) => { x.translate(28, 28); x.scale(3, 3); x.strokeStyle = col; x.lineWidth = 1.7; x.lineCap = x.lineJoin = 'round'; x.shadowColor = col; x.shadowBlur = 4; x.stroke(new Path2D(PATH[k])); });
   const ICON = {
@@ -103,11 +103,12 @@ export function start(fig) {
     g.userData.set(hot); nodes.push(g); return g;
   };
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
-  const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('mail', [-1.62, 1.72, .05])];
+  const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, .45]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
   const FK = ['robot', 'heli', 'truck'];
-  const flowN = FK.map((k, i) => node(k, [-.95 + i * .95, .36, 1.05], .25, i === 0));
-  [0, 1].forEach(i => { const g = G(-.475 + i * .95, .36, 1.06); S.add(g); const sh = new T.Shape(); sh.moveTo(-.16, -.01); sh.lineTo(.08, -.01); sh.lineTo(.08, -.04); sh.lineTo(.16, 0); sh.lineTo(.08, .04); sh.lineTo(.08, .01); sh.lineTo(-.16, .01); g.add(new T.Mesh(new T.ShapeGeometry(sh), ADD(0x9fdcff, .7))); });
+  const flowN = FK.map((k, i) => node(k, [-.66 + i * .66, 3.86, .1], .22, i === 0));
+  flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
+  { const g = new T.Mesh(new T.PlaneGeometry(1.32, .006), ADD(0x9fdcff, .5)); g.position.set(0, 3.86, .08); S.add(g); }
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -120,7 +121,7 @@ export function start(fig) {
   wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
   wire([[-.2, 3.22, .05], [-1.3, 3.22, -.3], [-1.7, 3.1, -.5]]); wire([[.2, 3.22, .05], [1.3, 3.22, -.3], [1.75, 3.15, -.5]]);
   wire([[-1.62, 1.52, .05], [-1.7, 1.25, -.1], [-2.0, 1.2, -.25]]); wire([[1.62, 1.52, .05], [1.7, 1.25, -.1], [2.0, 1.2, -.25]]);
-  [-.95, 0, .95].forEach(x => wire([[x * .45, .02, .5], [x * .8, .02, .8], [x, .14, 1.05]], 0x8fe1ff));
+  wire([[0, 3.42, .05], [0, 3.64, .08]]); wire([[0, .54, 0], [0, .44, .4]]);
 
   /* ── 유리 화면 4장 ── */
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
@@ -128,7 +129,7 @@ export function start(fig) {
   const folderTex = (name, w, h) => { const draw = (x) => {
     x.clearRect(0, 0, w, h);
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(120,190,255,.16)'); g.addColorStop(1, 'rgba(60,120,255,.06)'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 26); x.fill();
-    x.strokeStyle = 'rgba(150,220,255,.75)'; x.lineWidth = 3; x.stroke();
+    x.strokeStyle = 'rgba(150,220,255,.22)'; x.lineWidth = 2; x.stroke();
     // 폴더 그림 + 이름
     x.save(); x.translate(30, 30); x.fillStyle = 'rgba(255,196,90,.95)'; x.shadowColor = 'rgba(255,170,60,.8)'; x.shadowBlur = 10;
     x.beginPath(); x.moveTo(0, 8); x.lineTo(22, 8); x.lineTo(28, 15); x.lineTo(60, 15); x.lineTo(60, 52); x.lineTo(0, 52); x.closePath(); x.fill(); x.restore();
@@ -147,8 +148,8 @@ export function start(fig) {
     const t = folderTex(name, 420, Math.round(420 * h / w));
     const g = G(...pos); g.rotation.y = ry; S.add(g);
     g.add(new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false })));
-    const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
-    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .5, blending: T.AdditiveBlending, toneMapped: false })));
+    const halo = new T.Mesh(new T.PlaneGeometry(w * 1.25, h * 1.25), new T.MeshBasicMaterial({ map: SOFT, transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); halo.position.z = -.02; g.add(halo);
+    g.add(new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w, h)), new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .14, blending: T.AdditiveBlending, toneMapped: false })));
     panels.push({ g, y: pos[1], p: Math.random() * 6 });
   };
   panel('공문서작성', [-2.35, 3.0, -.7], .38, 1.15, .95); panel('법령', [2.35, 3.0, -.7], -.38, 1.15, .95);
@@ -162,7 +163,7 @@ export function start(fig) {
   const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
   const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
-  const BASE = 1.58;
+  const BASE = 1.72, K = 1.5;
   const bot = G(0, BASE, .15); S.add(bot);
   bot.rotation.order = 'YZX';
   const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
@@ -237,9 +238,12 @@ export function start(fig) {
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   const base = new T.Group(); [...S.children].forEach(o => { if (o !== bot && o !== key && !o.isHemisphereLight) base.add(o); }); S.add(base);
-  const stars = [[phone ? 260 : 520, .07, .9], [phone ? 90 : 180, .13, .7]].map(([n, sz, op]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * 70, -2 + Math.random() * 30, -14 - Math.random() * 16); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xdbeaff, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
+  const stars = [[phone ? 420 : 900, .1, .95, 80, 30, -12, 22], [phone ? 150 : 320, .17, .85, 80, 30, -12, 22], [phone ? 120 : 260, .045, .9, 30, 12, -4, 8]].map(([n, sz, op, W, Hh, z0, zr]) => { const p = []; for (let i = 0; i < n; i++) p.push((Math.random() - .5) * W, -1 + Math.random() * Hh, z0 - Math.random() * zr); const m = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.PointsMaterial({ map: GLOW, color: 0xdbeaff, size: sz, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); S.add(m); return m; });
   const NEB = [radial([[0, 'rgba(90,70,220,.35)'], [1, 'rgba(90,70,220,0)']]), radial([[0, 'rgba(30,120,255,.3)'], [1, 'rgba(30,120,255,0)']])];
-  [[-9, 9, -22, 18, 0], [10, 12, -24, 22, 1], [2, 16, -26, 16, 0]].forEach(([x, y, z, sz, k]) => { const m = spr(NEB[k], sz, .55); m.position.set(x, y, z); S.add(m); });
+  [[-9, 9, -22, 18, 0], [10, 12, -24, 22, 1], [2, 16, -26, 16, 0], [13, 4, -20, 14, 0], [-13, 4, -20, 12, 1], [5, 6, -18, 10, 1]].forEach(([x, y, z, sz, k]) => { const m = spr(NEB[k], sz, .55); m.position.set(x, y, z); S.add(m); });
+  const POLE = tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(200,230,255,.8)'); g.addColorStop(1, 'rgba(120,180,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    x.globalCompositeOperation = 'lighter'; [[0, 64, 128, 64], [64, 0, 64, 128]].forEach(([a, b, c, d]) => { const l = x.createLinearGradient(a, b, c, d); l.addColorStop(0, 'rgba(180,220,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(180,220,255,0)'); x.fillStyle = l; if (a === 0) x.fillRect(0, 62.5, 128, 3); else x.fillRect(62.5, 0, 3, 128); }); });
+  const poles = [[-12, 6.5], [-7, 7.8], [-2.6, 4.4], [1.8, 7.2], [6, 5], [10.5, 7.6], [13, 3.8], [-10, 3.2], [3.4, 2.9], [-1, 8.2], [-5, 2.6], [8.5, 2.4]].map(([x, y], i) => { const m = spr(POLE, .9 + (i % 3) * .25, 1); m.position.set(x, y, -16 - (i % 4)); m.userData.p = i * 1.7; S.add(m); return m; });
   const shoot = new T.Sprite(new T.SpriteMaterial({ map: tex(128, 8, (x) => { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(180,230,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 2, 128, 4); }), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
   shoot.scale.set(3, .06, 1); shoot.userData.y = 12; S.add(shoot); let shootAt = 3, shootDir = 1;
   const wrap = fig.closest('.ag-figwrap') || fig;
@@ -262,8 +266,8 @@ export function start(fig) {
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
-    sc = Math.max(.25, Math.min((a.y - b.y) / 3.6, (wr.x - wl.x) / 5.6));
-    base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc);
+    sc = Math.max(.25, Math.min((a.y - b.y) / 4.05, (wr.x - wl.x) / 5.6));
+    base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc * K);
     base.updateMatrixWorld(true); pushTalk(hr);
   }
   const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); resize();
@@ -271,7 +275,7 @@ export function start(fig) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36, floorY = () => base.position.y + TH * sc;
+  const TH = .36, floorY = () => base.position.y + TH * sc * K;
   const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + .35 * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
   let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
@@ -315,7 +319,7 @@ export function start(fig) {
       if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
       else if (form === 'heli' && !wps.length) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
       if (form === 'heli') { rz = -Math.min(.4, hv / mx * .6) + .04 * Math.sin(t * 2); rx = .05 * Math.sin(t * 1.3); }
-      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .95 * sc); }); }
+      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .95 * sc * K); }); }
     }
     bot.rotation.set(rx, heading, rz);
     // 변신(줄었다 커지며 빙글, 빛 터짐)
@@ -341,11 +345,11 @@ export function start(fig) {
   [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['truck', '소방차', '소방차 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
-  function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.25 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
+  function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
   const fplane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   /* 화면 어디서든 깡이를 누르면 대답한다 */
   const scr = new T.Vector3();
-  const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) return fig.click();
+  const onTap = e => { if (e.target.closest('button, input, a, textarea, .ag-say, .ag-prev, .ag-you, .ag-chips, .ag-hist, .ag-bottom, .ag-top')) return; const hr = cv.getBoundingClientRect(); scr.copy(bot.position).project(cam); const x = (scr.x + 1) / 2 * SW + hr.left, y = (1 - scr.y) / 2 * SH + hr.top; const edge = bot.position.clone().add(new T.Vector3(0, .7 * sc * K, 0)).project(cam); const rad = Math.abs(edge.y - scr.y) / 2 * SH * 1.3; if (Math.hypot(e.clientX - x, e.clientY - y) < rad) return fig.click();
     if (!lock || e.target.closest('.ag-forms')) return; const px = e.clientX - hr.left, py = e.clientY - hr.top;
     if (lock === 'heli') { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
     else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; wps = [v]; }
@@ -399,15 +403,16 @@ export function start(fig) {
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const lp = base.worldToLocal(bot.position.clone()), top = Math.max(.1, lp.y - .78); beam.material.opacity = .55 * near; core.material.opacity *= near; coreW.material.opacity = .35 * near; motes.forEach(m => m.visible = near > .3); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
+    const lp = base.worldToLocal(bot.position.clone()), top = Math.max(.1, lp.y - .78 * K); beam.material.opacity = .55 * near; core.material.opacity *= near; coreW.material.opacity = .35 * near; motes.forEach(m => m.visible = near > .3); beam.scale.y = core.scale.y = coreW.scale.y = top; beam.position.y = core.position.y = coreW.position.y = top / 2;
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.set(Math.cos(u.a + t) * u.r * (1 - q), q * top, Math.sin(u.a + t) * u.r * (1 - q)); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
-    { const ci = Math.floor(t / 3) % 3; clock.forEach((n, i) => n.userData.set(i === ci)); }
+    { const ci = Math.floor(t / 3) % 4; clock.forEach((n, i) => n.userData.set(i === ci)); }
     { const cur = lock || (mode === 'home' || mode === 'back' ? 'robot' : form); flowN.forEach((n, i) => n.userData.set(FK[i] === cur)); }
     nodes.forEach(n => { n.userData.pop = Math.max(0, n.userData.pop - .04); const hot = n.userData.hot ? 1.08 : 1; n.scale.setScalar(hot + .18 * Math.sin(n.userData.pop * Math.PI)); });
     panels.forEach(p => { p.g.position.y = p.y + .05 * Math.sin(t * 1.1 + p.p); });
     hubBack.material.opacity = .75 + .2 * Math.sin(t * 2.3);
+    stars[2].material.opacity = .7 + .25 * Math.sin(t * 2.3 + 2); poles.forEach(m => { const v = .7 + .3 * Math.sin(t * 2.2 + m.userData.p); m.material.opacity = v; m.material.rotation = .1 * Math.sin(t * .4 + m.userData.p); });
     stars[0].material.opacity = .75 + .2 * Math.sin(t * 1.7); stars[1].material.opacity = .5 + .4 * Math.sin(t * 2.9 + 1);
     if (t > shootAt + 1.4) { shootAt = t + 4 + Math.random() * 6; shootDir = Math.random() < .5 ? -1 : 1; shoot.userData.y = 8 + Math.random() * 8; }
     { const q = (t - shootAt) / 1.2; if (q >= 0 && q <= 1) { shoot.position.set(shootDir * (-18 + q * 36), shoot.userData.y - q * 5, -20); shoot.material.rotation = shootDir > 0 ? -.14 : Math.PI + .14; shoot.material.opacity = Math.sin(q * Math.PI); } else shoot.material.opacity = 0; }
@@ -421,6 +426,7 @@ export function start(fig) {
     placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
     bot.position.copy(pos).addScaledVector(off, sc); animate(now, think, near);
     R.render(S, cam);
+    if (cv.style.opacity === '0') { cv.style.opacity = '1'; ready && ready(); }
   }
   frame();
   return { stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };

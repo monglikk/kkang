@@ -1769,3 +1769,5 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 @media (max-width: 560px), (max-height: 520px) { .ag-full.has3d .ag-form span { font-size: 11px; top: calc(100% + 2px); } }
 @media (min-aspect-ratio: 1/1) { .ag-full.has3d .ag-talk { margin-left: var(--ag-push, 0px); } }
 @media (max-height: 520px) { .ag-full.has3d .ag-form span { display: none; } }
+/* 세로 화면: 위 변신 단추가 바로가기 줄과 겹치지 않게 조금 내리고, 장면을 키움 */
+@media (max-aspect-ratio: 1/1) { .ag-full.has3d:not(.has-prev) .ag-figwrap { height: min(46dvh, 80vmin); margin-top: 26px; } .ag-full.has3d.has-prev .ag-figwrap { margin-top: 22px; } }

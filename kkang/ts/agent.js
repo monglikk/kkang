@@ -174,7 +174,8 @@ const KKAgent = (() => {
     const fw = document.createElement('div'); fw.innerHTML = coreHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     /* 진짜 3D 본체(WebGL) — 안 되면 그대로 SVG 그림 */
-    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => m.start(fig)).catch(() => { }); } catch (e) { }
+    panel.classList.add('ag-wait3d'); const done3d = () => panel && panel.classList.remove('ag-wait3d'); setTimeout(done3d, 8000);
+    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => { const r = m.start(fig, done3d); if (!r) done3d(); }).catch(done3d); } catch (e) { done3d(); }
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
@@ -385,5 +386,7 @@ const KKAgent = (() => {
     const dd = say(html + `<div class="ag-acts">${acts.map((a, i) => a.deck ? '' : `<button class="ag-act" data-act="${i}">${E(a.t)}</button>`).join('')}</div>`, chipsHome(), `${n}건 찾았어요. ${first}`);
     dd._acts = acts;
   }
+  /* 3D 본체 파일을 미리 받아 둔다(처음 열 때 예전 그림이 먼저 보이지 않게) */
+  try { const pre = () => { try { import(new URL('ts/agent3d.js', document.baseURI).href).catch(() => { }); } catch (e) { } }; if ('requestIdleCallback' in window) requestIdleCallback(pre, { timeout: 4000 }); else setTimeout(pre, 2500); } catch (e) { }
   return { mount, open, emote };
 })();
