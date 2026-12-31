@@ -66,65 +66,74 @@ const KKAgent = (() => {
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
   let fig = null, waveT = 0;
-  /* ── 본체 v9: 은색 금속 AI 로봇 — 크롬 몸 · 동그랗게 빛나는 파란 눈 · 가슴 에너지 핵. 뒤에는 도는 홀로그램 지구본과 빛나는 업무 아이콘, 바닥에는 소용돌이 빛.
-     마디: 목(150,150) · 어깨(104|196,162) · 팔꿈치(…,204) · 엉덩이(134|166,252) · 무릎(…,300). 상태는 .ag-fig 의 class 로만 바뀐다(transform · opacity 만 움직임) */
+  /* ── 본체 v10: 동글동글한 AI 로봇(팔다리 없음) — 둥근 머리 · 달걀 몸통이 빛 고리 안에 둥실 떠 있다. 빛 · 그림자로 공처럼 도톰하게.
+     뒤에는 PC 모니터 같은 유리 화면(대화 · 일정 · 문서)이 빛 선으로 이어지고, 아래에 빛기둥 · 받침 · 업무 흐름 아이콘 줄.
+     상태는 .ag-fig 의 class 로만 바뀐다(transform · opacity 만 움직임) */
   function coreHTML() {
     const P = (cx, cy, r, a) => [(cx + r * Math.cos(a)).toFixed(1), (cy + r * Math.sin(a)).toFixed(1)];
-    let bars = '';
-    for (let n = 0; n < 16; n++) { const a = n * 22.5 * Math.PI / 180, [x1, y1] = P(150, 198, 25, a), [x2, y2] = P(150, 198, 30, a); bars += `<line style="--d:${(n % 4) * .08}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-    const node = (x, y, ic, d, hot) => `<g class="rb-node${hot ? ' hot' : ''}" style="--d:${d}s"><circle class="rb-nglow" cx="${x}" cy="${y}" r="26"/><rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="10"/><g class="rb-ic" transform="translate(${x - 9} ${y - 9}) scale(.75)">${ic}</g></g>`;
-    const IC = { chat: '<path d="M4 5h16v11H9l-5 4Z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', doc: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>', law: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0Zm14 0-2.5 6a3 3 0 0 0 5 0Z"/>', fire: '<path d="M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z"/>' };
-    const NODES = [[36, 70, 'chat', 0], [264, 70, 'cal', 1], [14, 190, 'mail', 0], [286, 190, 'doc', 0], [40, 316, 'pic', 1], [260, 316, 'law', 0], [150, 8, 'fire', 1]];
-    const wires = NODES.map(([x, y], n) => { const a = Math.atan2(y - 190, x - 150), [sx, sy] = P(150, 190, 118, a); return `<path class="rb-wire" style="--d:${n * .3}s" d="M${sx} ${sy}L${x} ${y}"/>`; }).join('');
-    let mer = ''; for (let n = 0; n < 6; n++) mer += `<ellipse class="gl-m" style="--d:${(-n * 1.5).toFixed(1)}s" cx="150" cy="190" rx="112" ry="112"/>`;
-    let lat = ''; for (const [y, rx] of [[190, 112], [150, 104], [230, 104], [112, 78], [268, 78]]) lat += `<ellipse cx="150" cy="${y}" rx="${rx}" ry="${(rx * .16).toFixed(1)}"/>`;
-    /* 금속 두께: 각 부분을 어둡게 비켜 한 번 더 그려(옆면) 그 위에 크롬 면을 얹는다 */
-    const part = (tag, attrs, dx = 3, dy = 4, g = 'mtC') => `<${tag} class="mt-side" ${attrs} transform="translate(${dx} ${dy})"/><${tag} class="mt-face" ${attrs} fill="url(#${g})"/>`;
-    const arm = (s, sx, dir) => `<g class="hb-arm${s}"><g class="hb-tilt" transform="rotate(${dir * 10} ${sx} 162)">
-        ${part('rect', `x="${sx - 12}" y="154" width="24" height="56" rx="12"`)}<path class="mt-trim" d="M${sx - 12} 176h24"/><circle class="mt-joint" cx="${sx}" cy="162" r="10"/>
-        <g class="hb-fore${s}">${part('rect', `x="${sx - 11}" y="198" width="22" height="46" rx="11"`)}<path class="mt-trim" d="M${sx - 11} 228h22"/><circle class="mt-joint" cx="${sx}" cy="204" r="7"/>
-          ${part('rect', `x="${sx - 12}" y="238" width="24" height="22" rx="9"`, 2, 3)}<path class="mt-fing" d="M${sx - 6} 258v6M${sx} 259v7M${sx + 6} 258v6"/></g></g></g>`;
-    const leg = (s, hx) => `<g class="hb-thigh${s}">${part('rect', `x="${hx - 14}" y="242" width="28" height="64" rx="13"`)}<path class="mt-trim" d="M${hx - 14} 270h28"/>
-        <g class="hb-shin${s}">${part('rect', `x="${hx - 13}" y="294" width="26" height="48" rx="12"`)}<circle class="mt-joint" cx="${hx}" cy="300" r="7"/><path class="mt-trim" d="M${hx - 13} 322h26"/>
-          ${part('path', `d="M${hx - 17} 340h34c4 0 6 4 6 8v8h-46v-8c0-4 2-8 6-8Z"`, 2, 3)}<path class="cb-sole" d="M${hx - 15} 357h30"/></g></g>`;
-    return `<div class="ag-fig ag-core ag-hb ag-rb ag-mt" aria-hidden="true"><svg viewBox="0 0 300 410">
-      <defs><radialGradient id="acG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#BDF4FF"/><stop offset=".7" stop-color="#2FA0FF" stop-opacity=".55"/><stop offset="1" stop-color="#2FA0FF" stop-opacity="0"/></radialGradient>
-        <radialGradient id="glF" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#1E6BFF" stop-opacity=".05"/><stop offset=".95" stop-color="#4FB4FF" stop-opacity=".22"/><stop offset="1" stop-color="#4FB4FF" stop-opacity="0"/></radialGradient>
-        <linearGradient id="mtC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7D8898"/><stop offset=".18" stop-color="#DDE3EA"/><stop offset=".38" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#AEB8C6"/><stop offset=".82" stop-color="#E7ECF2"/><stop offset="1" stop-color="#6E7989"/></linearGradient>
-        <radialGradient id="mtH" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#D7DEE7"/><stop offset=".8" stop-color="#9AA5B5"/><stop offset="1" stop-color="#6E7989"/></radialGradient>
-        <linearGradient id="rbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#03070F"/></linearGradient>
-        <radialGradient id="mtE" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#8FF0FF"/><stop offset=".7" stop-color="#1EA0FF"/><stop offset="1" stop-color="#1E6BFF" stop-opacity="0"/></radialGradient></defs>
+    let ticks = '';
+    for (let n = 0; n < 60; n++) { const a = n * 6 * Math.PI / 180, [x1, y1] = P(150, 168, 92, a), [x2, y2] = P(150, 168, n % 5 ? 89 : 85, a); ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    const IC = { mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', doc: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', fire: '<path d="M12 3c4 4.5 7 8.2 7 12a7 7 0 0 1-14 0c0-2.8 1.2-4.8 2.8-6.4 0 2.4 1.2 3.6 2.4 4-.4-4 0-7 1.8-9.6Z"/>',
+      chk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>', ppl: '<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14 14.5c3.5-.5 6.5 1.5 6.5 4.5"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', ok: '<circle cx="12" cy="12" r="8.5"/><path d="m8 12 3 3 5-6"/>' };
+    const ic = (x, y, k, s = .75) => `<g class="rb-ic" transform="translate(${(x - 12 * s).toFixed(1)} ${(y - 12 * s).toFixed(1)}) scale(${s})">${IC[k]}</g>`;
+    const node = (x, y, k, d) => `<g class="rb-node" style="--d:${d}s"><circle class="rb-nglow" cx="${x}" cy="${y}" r="24"/><circle class="bt-nc" cx="${x}" cy="${y}" r="16"/>${ic(x, y, k)}</g>`;
+    const bars = (x, y, w, n, gap = 8) => Array.from({ length: n }, (_, m) => `<rect x="${x}" y="${y + m * gap}" width="${(w * [1, .8, .92, .6, .85, .7][m % 6]).toFixed(1)}" height="3" rx="1.5"/>`).join('');
+    const panel = (cls, x, y, w, h, inner, d) => `<g class="bt-pan ${cls}" style="--d:${d}s"><rect class="bt-pg" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><rect class="bt-pbar" x="${x}" y="${y}" width="${w}" height="10" rx="5"/><circle class="bt-pdot" cx="${x + 7}" cy="${y + 5}" r="2"/><g class="bt-ptx">${inner}</g></g>`;
+    const flow = [['chk', 66], ['ppl', 122], ['gear', 178], ['ok', 234]];
+    return `<div class="ag-fig ag-core ag-hb ag-rb ag-bt" aria-hidden="true"><svg viewBox="0 0 300 410">
+      <defs>
+        <radialGradient id="btHead" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E9EFF7"/><stop offset=".8" stop-color="#AFBED3"/><stop offset="1" stop-color="#7C8CA6"/></radialGradient>
+        <radialGradient id="btBody" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E3EAF4"/><stop offset=".85" stop-color="#9FB0C8"/><stop offset="1" stop-color="#6F809C"/></radialGradient>
+        <radialGradient id="btVis" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#22355C"/><stop offset=".7" stop-color="#0A1328"/><stop offset="1" stop-color="#03070F"/></radialGradient>
+        <radialGradient id="btEye" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#A6F6FF"/><stop offset="1" stop-color="#22B4FF"/></radialGradient>
+        <radialGradient id="btHub" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#2A7BFF" stop-opacity="0"/><stop offset=".9" stop-color="#3FA8FF" stop-opacity=".28"/><stop offset="1" stop-color="#3FA8FF" stop-opacity="0"/></radialGradient>
+        <radialGradient id="btSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <linearGradient id="btBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE1FF" stop-opacity=".0"/><stop offset=".3" stop-color="#8FE1FF" stop-opacity=".55"/><stop offset="1" stop-color="#4FB4FF" stop-opacity=".9"/></linearGradient></defs>
       <g class="rb-hubg">
-        <g class="gl"><circle cx="150" cy="190" r="114" fill="url(#glF)"/><g class="gl-lat">${lat}</g><g class="gl-mer">${mer}</g><circle class="gl-rim" cx="150" cy="190" r="114"/></g>
-        ${wires}
-        ${NODES.map(([x, y, ic, hot], n) => node(x, y, IC[ic], n * .3, hot)).join('')}
-        <g class="mt-floor"><ellipse class="fl1" cx="150" cy="362" rx="140" ry="26"/><ellipse class="fl2" cx="150" cy="362" rx="108" ry="19"/><ellipse class="fl3" cx="150" cy="362" rx="74" ry="13"/></g>
+        ${panel('pl1', 6, 16, 84, 58, `<rect class="bt-chat" x="14" y="32" width="46" height="9" rx="4.5"/><rect class="bt-chat me" x="38" y="46" width="44" height="9" rx="4.5"/><rect class="bt-chat" x="14" y="60" width="34" height="8" rx="4"/>`, 0)}
+        ${panel('pr1', 210, 12, 86, 78, `${bars(218, 30, 22, 6)}<rect class="bt-tag a" x="246" y="29" width="42" height="6" rx="3"/><rect class="bt-tag b" x="252" y="45" width="34" height="6" rx="3"/><rect class="bt-tag" x="246" y="61" width="40" height="6" rx="3"/>`, .8)}
+        <g transform="skewY(6)">${panel('pl2', 2, 200, 68, 104, `<rect class="bt-tag a" x="10" y="218" width="30" height="7" rx="3"/>${bars(10, 232, 50, 8)}`, 1.6)}</g>
+        <g transform="skewY(-6)">${panel('pr2', 230, 236, 68, 104, `<rect class="bt-tag a" x="238" y="254" width="30" height="7" rx="3"/>${bars(238, 268, 50, 8)}`, 2.4)}</g>
+        <path class="rb-wire" style="--d:0s" d="M150 76V44M150 44H90V60"/><path class="rb-wire" style="--d:.3s" d="M150 44H210V52"/>
+        <path class="rb-wire" style="--d:.6s" d="M58 168H70M42 168H30V214"/><path class="rb-wire" style="--d:.9s" d="M242 168H230M258 168H270V214"/>
+        <circle cx="150" cy="168" r="104" fill="url(#btHub)"/>
+        <g class="ac-r1">${ticks}</g>
+        <g class="bt-ring"><circle cx="150" cy="168" r="78"/></g>
+        <g class="ac-r2"><circle cx="150" cy="168" r="70" pathLength="100" stroke-dasharray="22 5 10 5 26 8 6 18"/></g>
+        ${node(150, 30, 'fire', 0)}${node(50, 168, 'mail', .4)}${node(250, 168, 'doc', .8)}
+        <path class="bt-beam" d="M146 262h8l14 72h-36Z" fill="url(#btBeam)"/>
+        <g class="mt-floor"><ellipse class="fl1" cx="150" cy="334" rx="96" ry="16"/><ellipse class="fl2" cx="150" cy="334" rx="66" ry="11"/><ellipse class="fl3" cx="150" cy="334" rx="38" ry="6.5"/></g>
+        <g class="bt-flow">${flow.map(([k, x], n) => `${n ? `<path class="bt-arw" d="M${x - 40} 386h22m-5-4 5 4-5 4"/>` : ''}<g class="bt-fn${n === 3 ? ' hot' : ''}" style="--d:${n * .5}s"><circle cx="${x}" cy="386" r="16"/>${ic(x, 386, k, .72)}</g>`).join('')}</g>
       </g>
-      <g class="hb-all">
-        ${leg('L', 134)}${leg('R', 166)}
+      <ellipse class="bt-shadow" cx="150" cy="258" rx="40" ry="7" fill="url(#btSh)"/>
+      <g class="hb-all"><g class="bt-float">
         <g class="hb-torso">
-          ${part('path', 'd="M150 148c-30 0-50 10-54 30l-4 44c0 22 24 36 58 36s58-14 58-36l-4-44c-4-20-24-30-54-30Z"', 4, 5, 'mtH')}
-          <path class="mt-trim" d="M104 168c14-8 30-11 46-11s32 3 46 11"/><path class="mt-trim" d="M100 236c30 10 70 10 100 0"/><path class="mt-pl" d="M150 226v30M118 222c-4-14-4-30 0-44M182 222c4-14 4-30 0-44"/>
-          <g class="ac-bars">${bars}</g>
-          <g class="ac-core"><circle class="mt-coreO" cx="150" cy="198" r="23"/><circle class="ac-glow" cx="150" cy="198" r="21" fill="url(#acG)"/><circle class="mt-coreR" cx="150" cy="198" r="15"/><circle class="mt-coreR2" cx="150" cy="198" r="9"/>
-            <path class="ac-fire" d="M150 191.5c2.6 3 4.6 5.5 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.8.8-3.1 1.8-4.1 0 1.5.8 2.3 1.5 2.5-.2-2.5 0-4.6 1.3-7Z"/></g>
-          <g class="ac-ping"><circle cx="150" cy="198" r="28"/></g>
+          <path class="bt-side" d="M150 176c-30 0-46 16-46 38 0 22 20 38 46 38s46-16 46-38c0-22-16-38-46-38Z" transform="translate(2 4)"/>
+          <path class="bt-shell" d="M150 176c-30 0-46 16-46 38 0 22 20 38 46 38s46-16 46-38c0-22-16-38-46-38Z" fill="url(#btBody)"/>
+          <ellipse class="bt-pod" cx="104" cy="212" rx="10" ry="17" fill="url(#btBody)"/><ellipse class="bt-pod" cx="196" cy="212" rx="10" ry="17" fill="url(#btBody)"/>
+          <path class="bt-rim" d="M108 222c4 16 20 26 42 26s38-10 42-26"/>
+          <ellipse class="bt-hl" cx="132" cy="192" rx="12" ry="6" transform="rotate(-24 132 192)"/>
+          <g class="ac-core"><circle class="bt-core" cx="150" cy="214" r="9"/><circle class="ac-glow" cx="150" cy="214" r="5"/></g>
+          <g class="ac-ping"><circle cx="150" cy="214" r="16"/></g>
         </g>
         <g class="hb-head">
-          <rect class="mt-neck" x="138" y="136" width="24" height="18" rx="5"/><path class="mt-trim" d="M138 142h24M138 148h24"/>
-          ${part('circle', 'cx="90" cy="98" r="15"', 2, 3)}${part('circle', 'cx="210" cy="98" r="15"', 2, 3)}<circle class="mt-ear" cx="90" cy="98" r="9"/><circle class="mt-ear" cx="210" cy="98" r="9"/>
-          ${part('rect', 'x="94" y="48" width="112" height="96" rx="40"', 4, 5, 'mtH')}
-          <path class="cb-hl" d="M110 66c8-8 20-12 34-13"/>
-          <rect class="rb-face" x="104" y="66" width="92" height="62" rx="26" fill="url(#rbV)"/><rect class="mt-faceR" x="104" y="66" width="92" height="62" rx="26"/>
-          <path class="rb-shine" d="M114 76c6-5 14-7 24-7"/>
-          <g class="hb-eyes"><g class="hb-eye"><circle class="mt-eglow" cx="130" cy="96" r="15"/><circle cx="130" cy="96" r="11" fill="url(#mtE)"/><circle class="mt-eR" cx="130" cy="96" r="11"/><circle class="mt-ehl" cx="126" cy="92" r="2.4"/></g>
-            <g class="hb-eye"><circle class="mt-eglow" cx="170" cy="96" r="15"/><circle cx="170" cy="96" r="11" fill="url(#mtE)"/><circle class="mt-eR" cx="170" cy="96" r="11"/><circle class="mt-ehl" cx="166" cy="92" r="2.4"/></g></g>
-          <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="116" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
+          <rect class="bt-side" x="96" y="88" width="108" height="92" rx="44" transform="translate(2 4)"/>
+          <circle class="bt-ear" cx="96" cy="134" r="12" fill="url(#btBody)"/><circle class="bt-earL" cx="94" cy="134" r="6"/>
+          <circle class="bt-ear" cx="204" cy="134" r="12" fill="url(#btBody)"/><circle class="bt-earL" cx="206" cy="134" r="6"/>
+          <rect class="bt-shell" x="96" y="88" width="108" height="92" rx="44" fill="url(#btHead)"/>
+          <rect class="bt-vis" x="108" y="104" width="84" height="56" rx="26" fill="url(#btVis)"/>
+          <rect class="bt-visR" x="108" y="104" width="84" height="56" rx="26"/>
+          <path class="bt-vshine" d="M118 116c6-6 14-8 24-8"/>
+          <ellipse class="bt-hl" cx="122" cy="98" rx="14" ry="5" transform="rotate(-14 122 98)"/>
+          <g class="hb-eyes"><g class="hb-eye"><rect class="bt-eglow" x="124" y="118" width="20" height="24" rx="10"/><rect x="128" y="122" width="12" height="16" rx="6" fill="url(#btEye)"/></g>
+            <g class="hb-eye"><rect class="bt-eglow" x="156" y="118" width="20" height="24" rx="10"/><rect x="160" y="122" width="12" height="16" rx="6" fill="url(#btEye)"/></g></g>
+          <g class="hb-mouth">${[0, 1, 2, 3, 4].map(n => `<rect style="--d:${[0, .1, .2, .05, .15][n]}s" x="${141 + n * 4}" y="147" width="2.4" height="2.4" rx="1.2"/>`).join('')}</g>
         </g>
-        ${arm('L', 104, 1)}${arm('R', 196, -1)}
-      </g>
+      </g></g>
     </svg><span class="rb-say" id="agBubble"></span></div>`;
   }
+
 
 
 

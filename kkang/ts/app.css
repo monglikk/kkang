@@ -1502,3 +1502,58 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-mt.speak .mt-eglow { animation: mtEye .5s ease-in-out infinite alternate; } @keyframes mtEye { to { opacity: .6; } }
 .ag-full .ag-pad { opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .ag-mt .gl-m, .ag-mt .mt-floor ellipse, .ag-mt .mt-coreR { animation: none !important; } }
+
+/* 에이전트 본체 v10 — 동글동글 입체 로봇 · 유리 모니터 화면 · 업무 흐름 */
+.ag-bt .bt-side { fill: #4A5A75; }
+.ag-bt .bt-shell { stroke: rgba(255, 255, 255, .7); stroke-width: .8; }
+.ag-bt .bt-pod { stroke: rgba(255, 255, 255, .5); stroke-width: .6; }
+.ag-bt .bt-rim { stroke: #6FD3FF; stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
+.ag-bt .bt-hl { fill: #FFFFFF; opacity: .85; }
+.ag-bt .bt-core { fill: #0B1F44; stroke: #6FD3FF; stroke-width: 2; }
+.ag-bt .ac-glow { fill: #8FF0FF; }
+.ag-bt .ac-ping circle { stroke: #8FE1FF; fill: none; }
+.ag-bt .bt-ear { stroke: rgba(255, 255, 255, .6); stroke-width: .6; } .ag-bt .bt-earL { fill: #4FC3FF; }
+.ag-bt .bt-visR { fill: none; stroke: #3AA6FF; stroke-width: 1.4; stroke-opacity: .7; }
+.ag-bt .bt-vshine { stroke: rgba(255, 255, 255, .25); stroke-width: 3; stroke-linecap: round; }
+.ag-bt .bt-eglow { fill: #22B4FF; opacity: .35; }
+.ag-bt .hb-eye { transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
+.ag-bt .hb-mouth rect { fill: #BDF4FF; opacity: 0; } .ag-bt.speak .hb-mouth rect { opacity: .9; }
+.ag-bt.speak .bt-eglow { animation: mtEye .5s ease-in-out infinite alternate; }
+.ag-bt .bt-shadow { animation: btSh 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes btSh { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.8); opacity: .55; } }
+.ag-bt .bt-float { animation: btFloat 3.4s ease-in-out infinite; }
+@keyframes btFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.ag-bt .ac-r1 { stroke: rgba(110, 190, 255, .55); stroke-width: 1; transform-origin: 150px 168px; }
+.ag-bt .ac-r2 { stroke: #8FE1FF; stroke-width: 2.4; stroke-linecap: round; transform-origin: 150px 168px; }
+.ag-bt .bt-ring circle { fill: none; stroke: #3FA8FF; stroke-width: 3.4; }
+.ag-bt .rb-wire { stroke: rgba(120, 200, 255, .6); fill: none; }
+.ag-bt .bt-nc { fill: rgba(8, 26, 64, .9); stroke: #6FC6FF; stroke-width: 1.6; }
+.ag-bt .rb-nglow { fill: #2F8CFF; opacity: .18; }
+.ag-bt .rb-ic { stroke: #CFEFFF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; transform-box: view-box; transform-origin: 0 0; }
+.ag-bt .bt-pan { animation: btPan 4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes btPan { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+.ag-bt .bt-pg { fill: rgba(16, 40, 86, .62); stroke: rgba(120, 200, 255, .55); stroke-width: 1; }
+.ag-bt .bt-pbar { fill: rgba(80, 160, 255, .25); } .ag-bt .bt-pdot { fill: #6FD3FF; }
+.ag-bt .bt-ptx rect { fill: rgba(190, 225, 255, .45); }
+.ag-bt .bt-ptx .bt-chat { fill: rgba(120, 190, 255, .55); } .ag-bt .bt-ptx .bt-chat.me { fill: rgba(140, 120, 255, .7); }
+.ag-bt .bt-ptx .bt-tag { fill: rgba(80, 200, 255, .65); } .ag-bt .bt-ptx .bt-tag.a { fill: rgba(110, 140, 255, .85); } .ag-bt .bt-ptx .bt-tag.b { fill: rgba(255, 150, 80, .85); }
+.ag-bt .bt-beam { animation: btBeam 2.4s ease-in-out infinite; } @keyframes btBeam { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.ag-bt .bt-fn circle { fill: rgba(8, 26, 64, .9); stroke: #6FC6FF; stroke-width: 1.6; }
+.ag-bt .bt-fn.hot circle { stroke: #FFA860; } .ag-bt .bt-fn.hot .rb-ic { stroke: #FFE2C4; }
+.ag-bt .bt-fn { animation: btFn 2s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes btFn { 0%, 100% { opacity: .7; } 25% { opacity: 1; } }
+.ag-bt .bt-arw { stroke: rgba(140, 210, 255, .8); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ag-bt.think .ac-r2 { animation-duration: 1.4s; } .ag-bt.think .rb-wire { animation-duration: .5s; } .ag-bt.think .bt-fn { animation-duration: .8s; }
+/* 마디 기준점(팔다리 없음) */
+.ag-bt .hb-all { transform-origin: 150px 252px; } .ag-bt .hb-head { transform-origin: 150px 176px; } .ag-bt .hb-torso { transform-origin: 150px 252px; }
+.ag-bt.emo-spin .hb-all, .ag-bt.emo-flip .hb-all { transform-origin: 150px 176px; }
+.ag-bt.emo-sit .hb-all { animation: btSit 4s ease-in-out; } @keyframes btSit { 0%, 100% { transform: translateY(0) scale(1); } 15%, 85% { transform: translateY(14px) scale(1.04, .94); } }
+.ag-bt.wave .hb-all { animation: btWave 1.2s ease-in-out 2; } @keyframes btWave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.ag-bt.emo-dance .hb-all { animation: btWave .8s ease-in-out 4; }
+.ag-bt.emo-run .hb-all, .ag-bt.emo-cheer .hb-all { animation: hbHop .4s ease-in-out 5; }
+.ag-bt.emo-salute .hb-head, .ag-bt.emo-peek .hb-head { animation: cbHead 1.2s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) { .ag-bt .bt-float, .ag-bt .bt-pan, .ag-bt .bt-fn, .ag-bt .bt-beam { animation: none !important; } }
+/* v10: 머리 · 몸이 떨어지지 않게 — 몸짓은 전체(hb-all)로만, 고개 갸웃만 따로 */
+.ag-bt[class*="emo-"] .hb-head, .ag-bt[class*="emo-"] .hb-torso, .ag-bt.wave .hb-head, .ag-bt.think .hb-head { animation: none; }
+.ag-bt.emo-salute .hb-head, .ag-bt.emo-peek .hb-head, .ag-bt.think .hb-head { animation: cbHead 1.6s ease-in-out 2; }
+.ag-bt .bt-beam { opacity: .6; }
