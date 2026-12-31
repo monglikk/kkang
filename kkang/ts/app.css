@@ -1656,3 +1656,69 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 /* 고리가 가운데(150,168)를 기준으로 돌게 바로잡기 */
 .ag-bt .rb-hubg .ac-r1 { stroke: rgba(150, 220, 255, .6); transform-origin: 150px 168px; }
 .ag-bt .rb-hubg .ac-r2 { stroke: #C9B8FF; stroke-width: 2.6; transform-origin: 150px 168px; }
+
+/* 에이전트 본체 v11 — 은빛 로봇 · 홀로그램 그래프 화면 · 밝은 배경 */
+.ag-full { background: linear-gradient(180deg, #EEF3F6 0%, #DDE7EC 52%, #F4E9EF 58.5%, #FFFFFF 59.5%, #DDF3F6 60.5%, #C9D8DF 100%); color: #13232E; }
+.ag-full .ag-bg .ag-grid, .ag-full .ag-bg .ag-dust, .ag-full .ag-bg .ag-logo, .ag-full .ag-pad, .ag-full .ag-figwrap::before { display: none !important; }
+.ag-full .ag-glow { background: radial-gradient(ellipse 60% 6% at 55% 59.5%, rgba(255, 255, 255, .95), rgba(255, 190, 220, .35) 55%, transparent 100%) !important; }
+.ag-full .ag-who b, .ag-full .ag-who { color: #13232E; } .ag-full .ag-who small { color: #E8641E; } .ag-full #agSt { color: #4A5B66; }
+.ag-full .ag-ib { background: rgba(255, 255, 255, .7); border-color: rgba(30, 60, 80, .18); color: #13232E; }
+.ag-full .ag-say { background: rgba(255, 255, 255, .72); border-color: rgba(60, 150, 170, .35); color: #13232E; box-shadow: 0 8px 30px rgba(40, 80, 100, .14); }
+.ag-full .ag-prev { background: rgba(255, 255, 255, .5); border-color: rgba(60, 150, 170, .25); color: #33444F; }
+.ag-full .ag-chip { background: rgba(255, 255, 255, .72); border-color: rgba(30, 60, 80, .2); color: #13232E; }
+.ag-full .ag-in input { background: rgba(255, 255, 255, .85); border-color: rgba(30, 60, 80, .22); color: #13232E; } .ag-full .ag-in input::placeholder { color: #6A7A84; }
+.ag-full .ag-bottom { background: linear-gradient(180deg, transparent, rgba(200, 216, 223, .7)); }
+.ag-sv svg { height: 104%; }
+.ag-sv .sv-side { fill: #5E7380; } .ag-sv .sv-face { stroke: rgba(255, 255, 255, .7); stroke-width: .7; }
+.ag-sv .sv-joint { fill: #2A3640; } .ag-sv .sv-band { fill: #2A3640; } .ag-sv .sv-fing { fill: #C5D3DA; stroke: #7F95A2; stroke-width: .8; }
+.ag-sv .sv-hl { stroke: #FFFFFF; stroke-width: 4; stroke-linecap: round; opacity: .9; }
+.ag-sv .sv-chest { fill: rgba(255, 255, 255, .35); stroke: rgba(120, 145, 158, .5); stroke-width: 1; }
+.ag-sv .sv-logo { fill: #7F95A2; font: 800 7px/1 system-ui, sans-serif; letter-spacing: 1px; }
+.ag-sv .sv-core { fill: #BFF8FF; stroke: #5FD6E4; stroke-width: 2; animation: btLz 1.6s ease-in-out infinite; }
+.ag-sv .sv-vshine { stroke: rgba(255, 255, 255, .22); stroke-width: 3; stroke-linecap: round; }
+.ag-sv .sv-eglow { fill: #8FF6FF; opacity: .4; }
+.ag-sv .hb-eye { transform-box: fill-box; transform-origin: center; animation: ahBlink 5s infinite; }
+.ag-sv .hb-mouth rect { fill: #CFFBFF; opacity: 0; } .ag-sv.speak .hb-mouth rect { opacity: .9; } .ag-sv.speak .sv-eglow { animation: mtEye .5s ease-in-out infinite alternate; }
+.ag-sv .sv-earR { fill: none; stroke: #7FF0FF; stroke-width: 2.4; } .ag-sv .sv-earL { fill: #BFF8FF; }
+.ag-sv .bt-shadow { animation: btSh 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* 홀로그램 화면 */
+.ag-sv .sv-glow { fill: none; stroke: #7FE6EE; stroke-width: 8; opacity: .25; }
+.ag-sv .sv-glass { stroke: none; } .ag-sv .sv-edge { fill: none; stroke: rgba(255, 255, 255, .95); stroke-width: 1.4; }
+.ag-sv .sv-txt rect { fill: rgba(70, 150, 165, .5); }
+.ag-sv .sv-chk rect { fill: rgba(255, 255, 255, .3); stroke: #E9FFFF; stroke-width: 1.6; } .ag-sv .sv-chk path { stroke: #FFFFFF; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ag-sv .sv-chk { transform-box: fill-box; transform-origin: center; animation: svPop 3.6s ease-in-out infinite; } .ag-sv .sv-chk.b { animation-delay: 1.4s; }
+@keyframes svPop { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } }
+.ag-sv .sv-gear circle, .ag-sv .sv-gear path { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 2; stroke-linecap: round; }
+.ag-sv .sv-gear.g2 circle { stroke-dasharray: 5 3; }
+.ag-sv .sv-gear { transform-box: fill-box; transform-origin: center; animation: acSpin 8s linear infinite; }
+.ag-sv .sv-bar { fill: url(#svBar); stroke: rgba(255, 255, 255, .8); stroke-width: .8; transform-box: fill-box; transform-origin: 50% 100%; animation: svBar 4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes svBar { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.82); } 60% { transform: scaleY(1.05); } }
+.ag-sv .sv-lineW { fill: none; stroke: #7FF0FF; stroke-width: 8; opacity: .3; stroke-linejoin: round; }
+.ag-sv .sv-line { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; animation: svDraw 4s ease-in-out infinite; }
+@keyframes svDraw { 0% { stroke-dashoffset: 100; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: .4; } }
+.ag-sv .sv-arrow { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: btLz 1.2s ease-in-out infinite; }
+.ag-sv .sv-pt { fill: #FFFFFF; stroke: #5FD6E4; stroke-width: 1.5; }
+.ag-sv .sv-shine { fill: rgba(255, 255, 255, .45); animation: svShine 5s ease-in-out infinite; }
+@keyframes svShine { 0%, 60% { transform: translateX(0); opacity: 0; } 65% { opacity: 1; } 100% { transform: translateX(190px); opacity: 0; } }
+.ag-sv .sv-scr { animation: svFloat 5s ease-in-out infinite; } @keyframes svFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.ag-sv.think .sv-line { animation-duration: 1.4s; } .ag-sv.think .sv-gear { animation-duration: 2s; } .ag-sv.think .sv-bar { animation-duration: 1.2s; }
+/* 마디 기준점 */
+.ag-sv .hb-all { transform-origin: 104px 330px; } .ag-sv .hb-head { transform-origin: 104px 182px; } .ag-sv .hb-torso { transform-origin: 104px 272px; }
+.ag-sv .hb-armL { transform-origin: 62px 200px; } .ag-sv .hb-armR { transform-origin: 146px 200px; }
+.ag-sv .hb-foreL { transform-origin: 62px 228px; } .ag-sv .hb-foreR { transform-origin: 146px 228px; }
+.ag-sv .hb-thighL { transform-origin: 86px 272px; } .ag-sv .hb-thighR { transform-origin: 122px 272px; }
+.ag-sv .hb-shinL { transform-origin: 86px 294px; } .ag-sv .hb-shinR { transform-origin: 122px 294px; }
+.ag-sv .hb-tilt { transform-origin: 0 0; }
+.ag-sv.emo-sit .hb-all { animation: btSit 4s ease-in-out; }
+.ag-sv.emo-spin .hb-all { animation: cbSpin 1.6s ease-in-out; transform-origin: 104px 260px; }
+.ag-sv.emo-flip .hb-all { animation: cbFlip 1.5s cubic-bezier(.4, .1, .3, 1); transform-origin: 104px 230px; }
+.ag-sv.emo-bounce .hb-all { animation: btHop2 .4s ease-in-out 4; }
+.ag-sv.emo-dance .hb-all { animation: btDance 3.2s ease-in-out; }
+.ag-sv.emo-run .hb-all { animation: btZip 2.8s ease-in-out; }
+.ag-sv:not(.think):not(.speak):not(.wave):not([class*="emo-"]) .hb-head { animation: cbHead 5s ease-in-out infinite; }
+.ag-sv:not([class*="emo-"]) .hb-foreR { animation: svPoint 2.4s ease-in-out infinite; } @keyframes svPoint { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) { .ag-sv .sv-line, .ag-sv .sv-bar, .ag-sv .sv-gear, .ag-sv .sv-shine, .ag-sv .sv-scr, .ag-sv .sv-chk { animation: none !important; } }
+/* v11 손보기: 보내기 단추는 주황 그대로 · 인사는 가리키던 손을 흔들기 · 귀는 어두운 헤드폰처럼(눈과 헷갈리지 않게) */
+.ag-full .ag-ib.send { background: linear-gradient(135deg, #FF9A3C, #F0581E); border-color: transparent; color: #fff; }
+.ag-sv.wave .hb-armR { animation: none; transform: rotate(-12deg); } .ag-sv.wave .hb-foreR { animation: hbWave .45s ease-in-out infinite alternate; }
+.ag-sv .sv-earR { stroke: #6FB9C4; stroke-width: 1.4; opacity: .7; } .ag-sv .sv-earL { fill: #3C4B55; }
