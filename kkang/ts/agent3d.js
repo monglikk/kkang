@@ -102,6 +102,9 @@ export function start(fig, ready, opt = {}) {
     truckbot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 12l-5-8 9 6M35 12l5-8-9 6" fill="#3A3F4A" stroke="#3A3F4A" stroke-width="2" stroke-linejoin="round"/><path d="M13 20a11 11 0 0 1 22 0v14H13z" fill="#22252C"/><rect x="17" y="21" width="14" height="3" rx="1.2" fill="#FF3B30"/><path d="M10 34h28l-4 10H14z" fill="#2A1036"/><path d="M41 6L27 40" stroke="#6A5AE0" stroke-width="3.4" stroke-linecap="round"/></svg>',
     demon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 14C10 12 8 6 11 3c0 5 3 7 7 8M32 14c6-2 8-8 5-11 0 5-3 7-7 8" fill="#D8CCB0"/><path d="M6 22l10-4v14zM42 22l-10-4v14z" fill="#4A0F14"/><ellipse cx="24" cy="22" rx="9" ry="10" fill="#7A1F1F"/><circle cx="20.5" cy="20" r="1.8" fill="#FF3B30"/><circle cx="27.5" cy="20" r="1.8" fill="#FF3B30"/><path d="M21 28h6l-3 7z" fill="#D8CCB0"/><path d="M15 33h18v11H15z" fill="#5A1616"/></svg>',
     heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 22L6 8l4 16zM26 20L40 4l-4 18z" fill="#E07A3A" stroke="#9E3A18" stroke-width="1"/><ellipse cx="22" cy="28" rx="11" ry="7" fill="#C9472A"/><ellipse cx="22" cy="31" rx="8" ry="3.5" fill="#F0C27A"/><path d="M31 25l7-5 6 3-6 5z" fill="#C9472A"/><circle cx="39" cy="22.5" r="1.3" fill="#FFE27A"/><path d="M11 28C6 32 6 38 2 40" stroke="#C9472A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+    delf: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 22L3 14l9 4M38 22l7-8-9 4" fill="#E6D2C4"/><circle cx="24" cy="24" r="13" fill="#E6D2C4"/><path d="M11 22c0-10 6-15 13-15s13 5 13 15l-4-6-3 5-3-7-3 7-3-7-3 7-3-5z" fill="#DFE4EC"/><ellipse cx="19" cy="26" rx="2.4" ry="3.2" fill="#3AD08A"/><ellipse cx="29" cy="26" rx="2.4" ry="3.2" fill="#3AD08A"/><path d="M13 36c4 4 18 4 22 0v8H13z" fill="#6A2A8A"/><path d="M6 44l8-10M42 44l-8-10" stroke="#E8EEF5" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    spart: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="20" r="14" fill="#F2EDE0"/><ellipse cx="18.5" cy="20" rx="4" ry="4.8" fill="#0C0F16"/><ellipse cx="29.5" cy="20" rx="4" ry="4.8" fill="#0C0F16"/><circle cx="18.5" cy="20.5" r="1.3" fill="#FF3B30"/><circle cx="29.5" cy="20.5" r="1.3" fill="#FF3B30"/><path d="M22.5 27h3l-1.5 2.4z" fill="#0C0F16"/><rect x="17" y="31" width="14" height="5" rx="2" fill="#F2EDE0"/><path d="M19.5 31v5M22 31v5M24.5 31v5M27 31v5" stroke="#0C0F16" stroke-width=".8"/><circle cx="9" cy="38" r="6" fill="#7A5A34" stroke="#8A8A90" stroke-width="1.4"/><path d="M38 28v18" stroke="#9A8A7A" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    cock: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="24" r="13" fill="#FAFAFA"/><circle cx="18" cy="9" r="3.4" fill="#E0302A"/><circle cx="22.5" cy="8" r="3.6" fill="#E0302A"/><circle cx="27" cy="9.5" r="3.2" fill="#E0302A"/><circle cx="18" cy="23" r="2.2" fill="#3A2A1A"/><circle cx="27" cy="23" r="2.2" fill="#3A2A1A"/><path d="M20 27h6l-3 5z" fill="#FFB42A"/><ellipse cx="23" cy="34" rx="2" ry="3" fill="#E0302A"/><path d="M34 30c6 2 9 6 10 12-4-3-7-4-10-4" fill="#3A9A5A"/><path d="M17 37v6M27 37v6" stroke="#FFB42A" stroke-width="2"/></svg>',
     merge: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14l-4-9 9 6M36 14l4-9-9 6" fill="#9A8A70"/><path d="M8 22c0-8 7-12 16-12s16 4 16 12v8c0 6-7 10-16 10S8 36 8 30z" fill="#6B5A46"/><circle cx="17" cy="23" r="2.4" fill="#FFB13D"/><circle cx="31" cy="23" r="2.4" fill="#FFB13D"/><path d="M15 33c5 3 13 3 18 0" stroke="#2B2218" stroke-width="2.4" fill="none"/><path d="M18 33l1.5 3M24 34v3M30 33l-1.5 3" stroke="#EEE" stroke-width="1.4"/><path d="M4 30l4-2M44 30l-4-2" stroke="#9A8A70" stroke-width="2"/></svg>',
     all: '<svg viewBox="0 0 48 48" aria-hidden="true"><g opacity=".6"><path d="M6 18l3 4 3-6 3 6 3-4-2 8H8z" fill="#F2C14E"/><path d="M30 18l3 4 3-6 3 6 3-4-2 8h-8z" fill="#F2C14E"/></g><path d="M14 16l4 5 3-9 3 9 3-9 3 9 4-5-3 11H17z" fill="#F2C14E" stroke="#B8862B" stroke-width="1"/><path d="M24 30v12M19 38l5 4 5-4" stroke="#FFB13D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   });
@@ -123,10 +126,11 @@ export function start(fig, ready, opt = {}) {
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
   const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
-  const FK = FANT ? ['robot', 'truck', 'dog', 'helibot', 'truckbot', 'demon', 'heli', 'all', 'merge'] : ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
-  const flowN = FK.map((k, i) => node(k, [(i - (FK.length - 1) / 2) * .66, 4.22, .1], .22, i === 0));
+  const FR = FANT ? .19 : .22, FS = FANT ? .5 : .66;
+  const FK = FANT ? ['robot', 'truck', 'dog', 'helibot', 'delf', 'truckbot', 'demon', 'heli', 'spart', 'cock', 'all', 'merge'] : ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
+  const flowN = FK.map((k, i) => node(k, [(i - (FK.length - 1) / 2) * FS, 4.22, .1], FR, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry((FK.length - 1) * .66, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry((FK.length - 1) * FS, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -371,7 +375,7 @@ export function start(fig, ready, opt = {}) {
     for (const x of [-.42, 0, .42]) { const tg = spr(GLOW, .3, .35); tg.position.set(x, -.44, .43); st.add(tg); }
   }
   const stR = spr(REDG, .3, 1), stB = spr(BLUEG, .3, 1); stR.position.set(.2, .92, .1); stB.position.set(.45, .92, .1); st.add(stR, stB);
-  let FANTF = null; const CL = FANT ? ['truck', 'dog', 'helibot', 'truckbot', 'demon', 'heli'] : ['heli', 'helibot', 'truck', 'truckbot', 'dog'];
+  let FANTF = null; const CL = FANT ? ['truck', 'dog', 'helibot', 'delf', 'truckbot', 'demon', 'heli', 'spart', 'cock'] : ['heli', 'helibot', 'truck', 'truckbot', 'dog'];
   /* ── 판타지 에이전트: 군주 · 기사 · 요정 · 마법사 · 흑기사 · 마왕 · 작은 용 · 거대한 땅의 용 (직접 디자인) ── */
   const PARTS = {}; let fph = 0, wizOrb = null, lordIn = null, lordHead = null, lordArms = null;
   if (FANT) {
@@ -381,95 +385,146 @@ export function start(fig, ready, opt = {}) {
     const PURG = radial([[0, 'rgba(240,220,255,1)'], [.3, 'rgba(150,80,255,.6)'], [1, 'rgba(110,40,220,0)']]);
     const add = (g, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
     const cape = (g, mat, y, h, r0, r1) => add(g, new T.CylinderGeometry(r0, r1, h, 20, 1, true, Math.PI * .62, Math.PI * .76), Object.assign(mat.clone(), { side: T.DoubleSide }), 0, y, 0);
-    function hum(o) {
-      const g = G(), arms = [];
-      if (!o.robe) for (const sx of [-1, 1]) { const leg = G(sx * .11, -.26, 0); leg.name = 'tleg'; leg.userData.s = sx; add(leg, new T.CapsuleGeometry(.07, .26, 6, 12), o.bottom, 0, -.18, 0); add(leg, new RoundedBoxGeometry(.15, .12, .22, 2, .04), o.boots, 0, -.42, .03); g.add(leg); }
-      else { add(g, new T.ConeGeometry(.36, .82, 24, 1, true), Object.assign(o.top.clone(), { side: T.DoubleSide }), 0, -.38, 0); add(g, new T.TorusGeometry(.35, .022, 8, 32), gold, 0, -.77, 0, Math.PI / 2); }
-      add(g, new RoundedBoxGeometry(.36, .44, .25, 3, .08), o.top, 0, 0, 0);
-      add(g, new T.BoxGeometry(.38, .06, .27), o.belt || dkb, 0, -.17, 0);
-      for (const sx of [-1, 1]) { const arm = G(sx * .24, .17, 0); arm.name = 'tarm'; arm.userData.s = -sx; add(arm, new T.CapsuleGeometry(.06, .24, 6, 12), o.arm || o.top, 0, -.17, 0); add(arm, new T.SphereGeometry(.06, 14, 10), o.hand || skin, 0, -.37, 0); arm.rotation.z = sx * .12; g.add(arm); arms.push(arm); }
-      const head = G(0, .38, 0); g.add(head); add(head, new T.SphereGeometry(.15, 24, 18), o.face || skin);
-      if (o.eyes !== false) for (const sx of [-1, 1]) { const e = add(head, new T.SphereGeometry(.022, 10, 8), o.eye || eyeD, sx * .052, .01, .135); if (o.blink) eyes.push(e); }
-      return { g, head, arms };
+    /* 큰 머리 · 큰 눈 · 짧은 몸의 피규어(2등신) 모양. 반짝이는 비닐 재질 */
+    const V = (c, o = {}) => M(c, 0, .32, 1, Object.assign({ clearcoatRoughness: .12, sheen: .3 }, o));
+    const CH = 1.25, white = new T.MeshBasicMaterial({ color: 0xffffff }), pupil = V(0x0c0f16, { roughness: .1 }), blushM = new T.MeshBasicMaterial({ color: 0xff8a9a, transparent: true, opacity: .45 }), mouthM = V(0x7a2a2a);
+    const sph = (r, a = 0, b = Math.PI * 2, c = 0, d = Math.PI) => new T.SphereGeometry(r, 40, 30, a, b, c, d);
+    function face(head, o) { // 큰 눈(홍채 · 눈동자 · 반짝임) · 볼 · 입
+      for (const sx of [-1, 1]) { const e = G(sx * .105, -.02, .262); e.rotation.y = sx * .32; head.add(e);
+        add(e, sph(.064), V(o.iris || 0x3a7bd5), 0, 0, 0).scale.set(.78, 1.08, .32); add(e, sph(.04), pupil, 0, -.006, .012).scale.set(.78, 1.08, .32);
+        add(e, sph(.017), white, .018 * sx, .03, .024); add(e, sph(.009), white, -.016 * sx, -.022, .024); if (o.lash !== false) add(e, new T.TorusGeometry(.055, .008, 6, 16, Math.PI * .8), pupil, 0, .012, .012, 0, 0, Math.PI * .1).scale.set(.85, 1, .3);
+        eyes.push(e); add(head, new T.CircleGeometry(.04, 20), blushM, sx * .18, -.1, .24, 0, sx * .55); }
+      if (o.girl) { add(head, new T.TorusGeometry(.03, .009, 6, 14, Math.PI), V(0xe0506a), 0, -.13, .282, 0, 0, Math.PI); for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) add(head, new T.BoxGeometry(.012, .035, .006), pupil, sx * (.14 + k * .018), .055 - k * .004, .245 - k * .01, 0, sx * .4, -sx * (.5 + k * .3)); }
+      else add(head, new T.TorusGeometry(.028, .007, 6, 14, Math.PI), mouthM, 0, -.13, .282, 0, 0, Math.PI);
+      if (o.fang) add(head, new T.ConeGeometry(.01, .025, 6), white, .015, -.145, .283, Math.PI);
     }
-    // 1. 군주(기본): 붉은 왕의 옷 · 금관 · 망토 · 홀
+    function hair(head, mat, o = {}) { // 머리 위 덮개 · 뒷머리 · (긴 머리) 옆머리 · 앞머리
+      add(head, sph(.318, 0, Math.PI * 2, 0, Math.PI * .4), mat, 0, .012, 0);
+      add(head, sph(.322, Math.PI, Math.PI, 0, Math.PI * (o.long ? .86 : .7)), mat, 0, 0, -.004);
+      for (let k = -2; k <= 2; k++) add(head, new T.ConeGeometry(.07, .16, 10), mat, k * .075, .2 - Math.abs(k) * .02, .23 - Math.abs(k) * .03, -2.5 + Math.abs(k) * .05, 0, k * .18);
+      if (o.long) for (const sx of [-1, 1]) { add(head, new T.CapsuleGeometry(.075, .3, 8, 14), mat, sx * .25, -.2, -.02, 0, 0, sx * .1); add(head, new T.CapsuleGeometry(.12, .25, 8, 14), mat, sx * .12, -.3, -.2, .25); }
+    }
+    function spiky(head, mat) { // 삐죽삐죽한 머리 + 위로 솟은 한 가닥
+      hair(head, mat);
+      for (let k = 0; k < 9; k++) { const a = -1.2 + k * .3; add(head, new T.ConeGeometry(.075, .22, 10), mat, Math.sin(a) * .25, .2 + Math.cos(a) * .06, -.05 - Math.abs(Math.sin(a)) * .05, -.5, 0, -a * .9); }
+      for (let k = 0; k < 5; k++) { const a = -1 + k * .5; add(head, new T.ConeGeometry(.08, .24, 10), mat, Math.sin(a) * .2, .05, -.25, -1.9, 0, a * .4); }
+      add(head, new T.TorusGeometry(.06, .016, 8, 16, Math.PI * 1.4), mat, .02, .36, .02, 0, 0, .6);
+    }
+    function hum(o) { // 2등신 몸
+      const g = G(), arms = [], body = G(); body.scale.setScalar(CH); g.add(body);
+      if (!o.robe) for (const sx of [-1, 1]) { const leg = G(sx * .085, -.36, 0); leg.name = 'tleg'; leg.userData.s = sx; add(leg, new T.CapsuleGeometry(.07, .08, 8, 14), o.bottom, 0, -.06, 0); add(leg, sph(.085, 0, Math.PI * 2, 0, Math.PI / 2), o.boots, 0, -.13, .02).scale.set(1, .9, 1.35); body.add(leg); }
+      else { add(body, new T.ConeGeometry(.27, .42, 28, 1, true), Object.assign(o.top.clone(), { side: T.DoubleSide }), 0, -.36, 0); add(body, new T.TorusGeometry(.265, .02, 8, 32), gold, 0, -.565, 0, Math.PI / 2); }
+      add(body, sph(.2), o.top, 0, -.22, 0).scale.set(1, 1.05, .85);
+      add(body, new T.TorusGeometry(.17, .025, 8, 28), o.belt || dkb, 0, -.3, 0, Math.PI / 2).scale.set(1, .85, 1);
+      for (const sx of [-1, 1]) { const arm = G(sx * .19, -.1, 0); arm.name = 'tarm'; arm.userData.s = -sx; add(arm, new T.CapsuleGeometry(.055, .1, 8, 12), o.arm || o.top, 0, -.08, 0); add(arm, sph(.062), o.hand || skin, 0, -.17, 0); arm.rotation.z = sx * .35; body.add(arm); arms.push(arm); }
+      const head = G(0, .2, 0); body.add(head); add(head, sph(.3), o.face || skin).scale.set(1, .96, .96);
+      if (o.ears !== false && !o.helm) for (const sx of [-1, 1]) add(head, sph(.05), o.face || skin, sx * .29, -.03, 0).scale.set(.5, 1, .8);
+      if (o.eyes !== false) face(head, o);
+      return { g, head, arms, body };
+    }
+    // 1. 군주(기본): 갈색 머리 · 큰 금관 · 붉은 왕의 옷 · 흰 털 깃 · 망토 · 홀
     const lordG = G(); bot.add(lordG); lordIn = G(); lordG.add(lordIn);
-    { const roy = M(0x9e1b2a, .05, .55, .3), L = hum({ top: roy, bottom: M(0x1f2a44), boots: M(0x3a2618), belt: gold, blink: true }); lordIn.add(L.g); lordHead = L.head; lordArms = L.arms;
-      const cr = G(0, .13, 0); L.head.add(cr); add(cr, new T.CylinderGeometry(.12, .13, .07, 24, 1, true), Object.assign(gold.clone(), { side: T.DoubleSide }));
-      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(cr, new T.ConeGeometry(.024, .08, 8), gold, Math.sin(a) * .125, .07, Math.cos(a) * .125); }
-      add(cr, new T.SphereGeometry(.022, 10, 8), M(0xd8242c, .2, .1, 1), 0, 0, .13);
-      add(L.head, new T.SphereGeometry(.152, 20, 14), M(0x4a3020, 0, .8), 0, .03, -.03).scale.set(1, .8, .95);
-      add(L.head, new T.ConeGeometry(.07, .12, 12), M(0x4a3020, 0, .8), 0, -.12, .1, Math.PI);
-      cape(lordIn, roy, -.14, .9, .27, .44); add(lordIn, new T.TorusGeometry(.2, .055, 10, 24), M(0xf4f0e8, 0, .9), 0, .22, 0, Math.PI / 2);
-      add(lordIn, new T.CircleGeometry(.06, 20), gold, 0, .06, .128);
-      const sc2 = G(0, -.37, .05); L.arms[1].add(sc2); add(sc2, new T.CylinderGeometry(.018, .018, .6, 8), gold, 0, .05, 0); add(sc2, new T.SphereGeometry(.05, 16, 12), M(0x4aa8ff, .2, .05, 1), 0, .37, 0); const gl = spr(GLOW, .3, .9); gl.position.y = .37; sc2.add(gl); }
-    // 2. 기사: 은빛 갑옷 · 깃털 투구 · 방패 · 검 (옆을 보고 걷는다)
+    { const roy = V(0xb3202f), L = hum({ top: V(0x1f3a7a), arm: V(0x1f3a7a), bottom: V(0x2a2f44), boots: V(0x3a2618), belt: gold, iris: 0xd8303a, fang: true }); lordIn.add(L.g); lordHead = L.head; lordArms = L.arms;
+      spiky(L.head, V(0xe03a2a));
+      const cr = G(0, .3, -.06); cr.scale.setScalar(.85); L.head.add(cr); add(cr, new T.CylinderGeometry(.16, .17, .1, 28, 1, true), Object.assign(gold.clone(), { side: T.DoubleSide }));
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; add(cr, new T.ConeGeometry(.032, .11, 8), gold, Math.sin(a) * .162, .1, Math.cos(a) * .162); add(cr, sph(.018), gold, Math.sin(a) * .162, .16, Math.cos(a) * .162); }
+      add(cr, sph(.032), V(0xd8242c, { roughness: .05 }), 0, 0, .17); for (const sx of [-1, 1]) add(cr, sph(.022), V(0x3a8bff, { roughness: .05 }), sx * .11, 0, .125);
+      cape(L.body, roy, -.25, .5, .2, .32); add(L.body, new T.TorusGeometry(.15, .05, 12, 28), V(0xf7f3ea, { roughness: .9, clearcoat: 0 }), 0, -.1, 0, Math.PI / 2);
+      add(L.body, sph(.035), gold, 0, -.18, .17); add(L.body, new T.BoxGeometry(.03, .16, .01), gold, 0, -.26, .168);
+      const sc2 = G(0, -.17, .04); L.arms[1].add(sc2); add(sc2, new T.CylinderGeometry(.016, .016, .42, 10), gold, 0, .08, 0); add(sc2, sph(.05), V(0x4aa8ff, { roughness: .03 }), 0, .32, 0); add(sc2, new T.TorusGeometry(.05, .01, 6, 16), gold, 0, .32, 0); const gl = spr(GLOW, .3, .9); gl.position.y = .32; sc2.add(gl); }
+    // 2. 기사: 금발 긴 머리 · 은빛 갑옷(파랑 · 금 장식) · 망토 · 검 · 작은 방패 (옆을 보고 걷는다)
     const knightG = G(); bot.add(knightG);
-    { const L = hum({ top: steel, bottom: steel, boots: M(0x5a6270, .9, .3), arm: steel, belt: brown, hand: steel, face: steel, eyes: false }); L.g.rotation.y = Math.PI / 2; knightG.add(L.g);
-      add(L.head, new T.BoxGeometry(.17, .025, .03), eyeD, 0, .02, .145); add(L.head, new T.ConeGeometry(.05, .3, 10), M(0xd8242c, 0, .7), 0, .17, -.06, -.6);
-      add(L.g, new T.BoxGeometry(.3, .36, .02), M(0x24489c, 0, .6), 0, -.02, .13); add(L.g, new T.BoxGeometry(.05, .2, .025), gold, 0, 0, .14); add(L.g, new T.BoxGeometry(.16, .05, .025), gold, 0, .04, .14);
-      const sh = G(0, -.3, .1); L.arms[0].add(sh); add(sh, new RoundedBoxGeometry(.26, .34, .04, 2, .05), M(0x24489c, .2, .4, .6)); add(sh, new T.TorusGeometry(.13, .012, 6, 24), steel, 0, 0, .025).scale.set(1, 1.25, 1); add(sh, new T.CircleGeometry(.05, 16), gold, 0, .02, .026);
-      const sw = G(0, -.37, .04); L.arms[1].add(sw); add(sw, new T.BoxGeometry(.045, .012, .62), M(0xeef3f8, 1, .12), 0, 0, .34); add(sw, new T.BoxGeometry(.18, .03, .03), gold, 0, 0, .03); add(sw, new T.CylinderGeometry(.018, .018, .1, 8), brown, 0, 0, -.03, Math.PI / 2); }
-    // 3. 요정: 초록 옷 · 금발 · 뾰족한 귀 · 활 · 화살통 (옆을 보고 걷는다)
+    { const arm = V(0xdfe6ee, { metalness: .6, roughness: .2 }), blu = V(0x2a5bd7), L = hum({ top: blu, bottom: V(0x2b3550), boots: arm, arm, hand: arm, belt: gold, iris: 0x3a7bd5 }); L.g.rotation.y = Math.PI / 2; knightG.add(L.g);
+      hair(L.head, V(0xf5cf4a)); for (let k = 0; k < 5; k++) add(L.head, new T.ConeGeometry(.07, .2, 10), V(0xf5cf4a), -.16 + k * .08, .26, -.08, -.7, 0, -.5 + k * .25);
+      for (const sx of [-1, 1]) add(L.body, sph(.09), arm, sx * .18, -.07, 0).scale.set(1.1, .7, 1);
+      add(L.body, new T.BoxGeometry(.05, .14, .012), blu, 0, -.2, .172); add(L.body, new T.BoxGeometry(.12, .035, .012), gold, 0, -.17, .173);
+      cape(L.body, blu, -.27, .42, .19, .28);
+      const sw = G(0, -.17, .03); L.arms[1].add(sw); add(sw, new T.BoxGeometry(.04, .012, .5), V(0xf4f8fc, { metalness: .9, roughness: .08 }), 0, 0, .3); add(sw, new T.BoxGeometry(.03, .016, .48), ADD(0x9fdcff, .35), 0, .006, .3); add(sw, new T.BoxGeometry(.16, .03, .03), gold, 0, 0, .05); add(sw, sph(.022), V(0x3a8bff), 0, 0, .05);
+      const sh = G(0, -.15, .07); L.arms[0].add(sh); add(sh, sph(.12, 0, Math.PI * 2, 0, Math.PI / 2), blu, 0, 0, 0, Math.PI / 2).scale.set(1, .35, 1.15); add(sh, new T.TorusGeometry(.115, .012, 6, 28), gold, 0, 0, .035).scale.set(1, 1.15, 1); add(sh, sph(.03), gold, 0, 0, .045); }
+    // 3. 요정: 연두빛 긴 머리 · 큰 뾰족 귀 · 초록 옷 · 꽃 장식 · 활 (옆을 보고 걷는다)
     const elfG = G(); bot.add(elfG);
-    { const L = hum({ top: M(0x2f7d46, 0, .6), bottom: M(0x6b4a2a, 0, .7), boots: brown, belt: brown }); L.g.rotation.y = Math.PI / 2; elfG.add(L.g);
-      const hair = M(0xf2d27a, .1, .5, .3); add(L.head, new T.SphereGeometry(.16, 20, 14), hair, 0, .03, -.03).scale.set(1, .95, 1); add(L.head, new RoundedBoxGeometry(.26, .38, .08, 2, .04), hair, 0, -.14, -.1);
-      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.03, .14, 8), skin, sx * .16, .04, 0, 0, 0, -sx * 1.2);
-      const bow = G(0, -.37, .05); L.arms[0].add(bow); add(bow, new T.TorusGeometry(.28, .013, 6, 28, Math.PI), brown, 0, 0, 0, 0, Math.PI / 2, Math.PI / 2); add(bow, new T.BoxGeometry(.004, .56, .004), M(0xeeeeee), 0, 0, 0);
-      add(L.g, new T.CylinderGeometry(.06, .05, .38, 12), brown, .08, .06, -.17, .3, 0, -.25); for (let i = 0; i < 3; i++) add(L.g, new T.ConeGeometry(.02, .07, 6), M(0xf4f4f4), .12 + i * .02, .27, -.24 + i * .01);
-      cape(L.g, M(0x245e36, 0, .7), -.12, .7, .24, .34); }
-    // 4. 마법사: 보라 옷 · 뾰족 모자 · 흰 수염 · 빛나는 지팡이 (떠다닌다)
+    { const grn = V(0x7ccf8a), L = hum({ top: grn, arm: skin, bottom: skin, boots: V(0xf4f4f4), belt: V(0xc89a4a), iris: 0x3a9bff, ears: false, girl: true }); L.g.rotation.y = Math.PI / 2; elfG.add(L.g);
+      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.055, .26, 12), skin, sx * .31, .04, -.02, 0, 0, -sx * 1.25);
+      hair(L.head, V(0xffd84a), { long: true }); for (const sx of [-1, 1]) add(L.head, new T.CapsuleGeometry(.07, .5, 8, 14), V(0xffd84a), sx * .3, -.42, -.12, .15, 0, sx * .12);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; add(L.head, sph(.022), V(0xffc0d8), -.17 + Math.cos(a) * .03, .2 + Math.sin(a) * .03, .18); } add(L.head, sph(.018), V(0xffe27a), -.17, .2, .19);
+      add(L.body, new T.ConeGeometry(.21, .16, 20, 1, true), Object.assign(grn.clone(), { side: T.DoubleSide }), 0, -.36, 0);
+      const bow = G(0, -.17, .05); L.arms[0].add(bow); add(bow, new T.TorusGeometry(.22, .014, 8, 30, Math.PI), V(0x8a5a2b), 0, 0, 0, 0, Math.PI / 2, Math.PI / 2); add(bow, new T.BoxGeometry(.004, .44, .004), white, 0, 0, 0); add(bow, sph(.025), V(0xffc0d8), 0, .22, 0);
+      add(L.body, new T.CylinderGeometry(.05, .045, .26, 14), V(0x8a5a2b), .06, -.13, -.16, .35, 0, -.3); for (let k = 0; k < 3; k++) add(L.body, new T.ConeGeometry(.02, .06, 6), V(0xf06a8a), .1 + k * .025, .02, -.22 + k * .01); }
+    // 4. 마법사: 검은 긴 머리 여자 · 보라 옷 · 금 장식 · 빛나는 지팡이 (떠다닌다)
     const wizG = G(); bot.add(wizG);
-    { const pur = M(0x5b2a8c, .05, .6, .3), L = hum({ robe: true, top: pur }); wizG.add(L.g);
-      add(L.head, new T.CylinderGeometry(.27, .27, .02, 28), pur, 0, .1, 0); add(L.head, new T.ConeGeometry(.17, .44, 24), pur, 0, .33, -.02, -.15); add(L.head, new T.CylinderGeometry(.172, .172, .04, 24, 1, true), gold, 0, .13, 0);
-      for (let i = 0; i < 4; i++) add(L.head, new T.SphereGeometry(.016, 8, 6), M(0xffe27a, 0, .3, 0, { emissive: 0xffd24a, emissiveIntensity: 1 }), Math.sin(i * 1.6) * .12, .2 + i * .05, Math.cos(i * 1.6) * .12);
-      add(L.head, new T.ConeGeometry(.12, .3, 14), M(0xf4f4f4, 0, .9), 0, -.17, .08, Math.PI);
-      const st2 = G(0, -.37, .05); L.arms[1].add(st2); add(st2, new T.CylinderGeometry(.02, .024, 1.05, 8), brown, 0, .1, 0); add(st2, new T.SphereGeometry(.07, 18, 14), M(0x7fe6ff, .1, .05, 1, { emissive: 0x3fb8ff, emissiveIntensity: .8 }), 0, .66, 0); wizOrb = spr(GLOW, .5, .9); wizOrb.position.y = .66; st2.add(wizOrb);
+    { const pur = V(0x6a35b0), L = hum({ robe: true, top: pur, arm: skin, iris: 0x2fc6c6, girl: true }); wizG.add(L.g);
+      const hr = V(0x2a1a24); hair(L.head, hr, { long: true }); for (const sx of [-1, 1]) add(L.head, new T.CapsuleGeometry(.1, .55, 8, 14), hr, sx * .27, -.42, -.1, .1, 0, sx * .1); add(L.head, new T.CapsuleGeometry(.16, .5, 8, 14), hr, 0, -.42, -.24, .2);
+      add(L.head, new T.TorusGeometry(.3, .014, 6, 32, Math.PI), gold, 0, .06, .01, -Math.PI / 2 + .35); add(L.head, new T.OctahedronGeometry(.03), V(0xb07aff, { roughness: .05 }), 0, .2, .26);
+      for (const sx of [-1, 1]) add(L.head, sph(.02), gold, sx * .29, -.08, .02);
+      add(L.body, new T.TorusGeometry(.12, .02, 8, 24), gold, 0, -.08, 0, Math.PI / 2);
+      const st2 = G(0, -.17, .05); L.arms[1].add(st2); add(st2, new T.CylinderGeometry(.016, .02, .8, 10), V(0x3a2a4a), 0, .2, 0); add(st2, new T.TorusGeometry(.075, .012, 8, 24), gold, 0, .64, 0); add(st2, sph(.06), V(0xd08aff, { emissive: 0x9a4aff, emissiveIntensity: .9, roughness: .02 }), 0, .64, 0); wizOrb = spr(PURG, .6, .9); wizOrb.position.y = .64; st2.add(wizOrb);
       const fl = spr(PURG, .9, .5); fl.position.y = -.82; wizG.add(fl); }
-    // 5. 흑기사: 검은 갑옷 · 뿔 투구 · 붉은 눈빛 · 큰 검 · 해진 망토
+    // 9. 다크엘프: 은빛 머리 · 뾰족 귀 · 검은 옷 · 보랏빛 목도리 · 쌍단검 (옆을 보고 걷는다)
+    const deG = G(); bot.add(deG);
+    { const blk = V(0x262434), L = hum({ top: blk, arm: blk, bottom: blk, boots: V(0x15151c), belt: V(0x5a4a6a), face: V(0xe6d2c4), iris: 0x3ad08a, ears: false }); L.g.rotation.y = Math.PI / 2; deG.add(L.g);
+      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.05, .24, 12), V(0xe6d2c4), sx * .31, .04, -.02, 0, 0, -sx * 1.25);
+      spiky(L.head, V(0xdfe4ec));
+      add(L.body, new T.TorusGeometry(.14, .05, 10, 24), V(0x6a2a8a), 0, -.08, 0, Math.PI / 2); add(L.body, new T.BoxGeometry(.08, .3, .02), V(0x6a2a8a), .05, -.2, -.17, .2);
+      for (const a of L.arms) { const d = G(0, -.17, .03); a.add(d); add(d, new T.BoxGeometry(.03, .01, .28), V(0xe8eef5, { metalness: .9, roughness: .1 }), 0, 0, .16); add(d, new T.BoxGeometry(.02, .012, .26), ADD(0x9a6aff, .5), 0, .005, .16); add(d, new T.BoxGeometry(.1, .02, .02), V(0x5a4a6a), 0, 0, .03); } }
+    // 10. 스파토이: 커다란 해골 머리 · 뼈 몸 · 둥근 방패 · 녹슨 칼 (옆을 보고 걷는다)
+    const spG = G(); bot.add(spG);
+    { const bone = V(0xf2ede0, { roughness: .45 }), L = hum({ top: V(0x6a5a46), arm: bone, hand: bone, bottom: bone, boots: V(0x4a3a2a), face: bone, eyes: false, ears: false }); L.g.rotation.y = Math.PI / 2; spG.add(L.g);
+      for (const sx of [-1, 1]) { add(L.head, sph(.075), pupil, sx * .105, 0, .245).scale.set(1, 1.15, .5); add(L.head, sph(.016), eyeR, sx * .1, -.005, .29); const g5 = spr(REDG, .12, .9); g5.position.set(sx * .1, 0, .31); L.head.add(g5); }
+      add(L.head, new T.ConeGeometry(.03, .05, 3), pupil, 0, -.085, .285, Math.PI); add(L.head, new RoundedBoxGeometry(.2, .07, .06, 2, .02), bone, 0, -.2, .2); for (let k = -3; k <= 3; k++) add(L.head, new T.BoxGeometry(.006, .06, .01), pupil, k * .026, -.2, .232);
+      for (let k = 0; k < 3; k++) add(L.body, new T.TorusGeometry(.13 - k * .02, .014, 6, 20, Math.PI), bone, 0, -.14 - k * .055, .06, 0, 0, Math.PI);
+      const sh = G(0, -.15, .07); L.arms[0].add(sh); add(sh, new T.CylinderGeometry(.14, .14, .03, 24), V(0x7a5a34), 0, 0, 0, Math.PI / 2); add(sh, new T.TorusGeometry(.14, .015, 6, 24), V(0x8a8a90, { metalness: .8 }), 0, 0, .018); add(sh, sph(.035), V(0x8a8a90, { metalness: .8 }), 0, 0, .03);
+      const sw = G(0, -.17, .03); L.arms[1].add(sw); add(sw, new T.BoxGeometry(.045, .012, .42), V(0x9a8a7a, { metalness: .7, roughness: .5 }), 0, 0, .25); add(sw, new T.BoxGeometry(.13, .025, .025), V(0x6a5a46), 0, 0, .04); }
+    // 11. 코카트리스: 하얀 닭 머리 · 빨간 볏 · 노란 부리 · 작은 날개 · 초록 용 꼬리 (옆을 보고 걷는다)
+    const ckG = G(); bot.add(ckG); const ck = G(); ck.rotation.y = Math.PI / 2; ck.scale.setScalar(CH); ckG.add(ck);
+    { const wh = V(0xfafafa, { roughness: .6, clearcoat: .6 }), redc = V(0xe0302a), yel = V(0xffb42a), sc4 = V(0x3a9a5a);
+      const hd = G(0, .16, .02); ck.add(hd); add(hd, sph(.27), wh).scale.set(1, 1.05, .95); face(hd, { iris: 0x3a2a1a, lash: false });
+      for (let k = 0; k < 4; k++) add(hd, sph(.06 - k * .006), redc, 0, .27 - k * .015, .08 - k * .07); add(hd, new T.ConeGeometry(.07, .14, 16), yel, 0, -.09, .32, Math.PI / 2).scale.set(1.2, 1, .7); add(hd, sph(.045), redc, 0, -.19, .25).scale.set(.8, 1.3, .6);
+      add(ck, sph(.2), wh, 0, -.24, 0).scale.set(1, 1, 1.1);
+      for (const sx of [-1, 1]) { const w = G(sx * .19, -.2, -.02); w.name = 'wingZ'; w.userData.s = sx; ck.add(w); add(w, sph(.1), wh, sx * .04, 0, 0).scale.set(.45, .9, 1.2);
+        const lg = G(sx * .08, -.4, .02); lg.name = 'tleg'; lg.userData.s = sx; ck.add(lg); add(lg, new T.CylinderGeometry(.018, .018, .1, 8), yel, 0, -.04, 0); for (const a of [-.5, 0, .5]) add(lg, new T.BoxGeometry(.016, .012, .07), yel, Math.sin(a) * .02, -.09, .03, 0, a, 0); }
+      const tl = G(0, -.25, -.18); tl.name = 'tailY'; ck.add(tl); add(tl, new T.ConeGeometry(.08, .4, 14), sc4, 0, .04, -.17, -1.75); for (let k = 0; k < 3; k++) add(tl, new T.ConeGeometry(.025, .06, 6), V(0x9ad06a), 0, .1 - k * .01, -.08 - k * .1); }
+    // 5. 흑기사: 둥근 검은 투구 · 붉게 빛나는 눈 · 큰 뿔 · 어깨 갑옷 · 보랏빛 큰 검 · 해진 망토
     const dkG = G(); bot.add(dkG);
-    { const blk = M(0x22252c, .85, .3, .6), L = hum({ top: blk, bottom: blk, boots: M(0x15171c, .8, .4), arm: blk, hand: blk, face: blk, belt: M(0x5a1020), eyes: false }); L.g.scale.setScalar(1.12); dkG.add(L.g);
-      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.04, .24, 10), M(0x3a3f4a, .8, .3), sx * .14, .14, 0, 0, 0, -sx * .7);
-      add(L.head, new T.BoxGeometry(.15, .028, .02), eyeR, 0, .02, .148); const eg = spr(REDG, .3, .9); eg.position.set(0, .02, .17); L.head.add(eg);
-      for (const a of L.arms) add(a, new T.ConeGeometry(.06, .16, 8), M(0x3a3f4a, .8, .3), 0, .06, 0);
-      cape(L.g, M(0x2a1036, 0, .8), -.18, 1, .26, .5);
-      const gs = G(0, -.37, .04); L.arms[1].add(gs); add(gs, new T.BoxGeometry(.065, .016, .9), M(0x3a3f4a, .95, .25), 0, 0, .48); add(gs, new T.BoxGeometry(.02, .02, .88), ADD(0x9a6aff, .9), 0, .012, .48); add(gs, new T.BoxGeometry(.22, .035, .04), M(0x5a1020, .6, .4), 0, 0, .03);
-      const au = spr(PURG, 1.6, .35); au.position.y = 0; dkG.add(au); }
-    // 6. 마왕: 염소 뿔 · 붉은 몸 · 박쥐 날개 · 삼지창 (난다)
+    { const blk = V(0x23262e, { metalness: .5, roughness: .25 }), L = hum({ top: blk, bottom: blk, boots: V(0x15171c), arm: blk, hand: blk, face: blk, belt: V(0x7a1020), eyes: false, helm: true }); L.g.scale.setScalar(1.12); dkG.add(L.g);
+      for (const sx of [-1, 1]) { add(L.head, new T.TorusGeometry(.14, .035, 10, 20, Math.PI * .9), V(0x5a5f6a, { metalness: .6 }), sx * .2, .18, -.02, 0, sx * Math.PI / 2, sx > 0 ? 0 : Math.PI).scale.set(1, 1.3, 1);
+        add(L.head, sph(.05), eyeR, sx * .1, -.01, .27).scale.set(1.3, .55, .4); const eg = spr(REDG, .2, .95); eg.position.set(sx * .1, -.01, .3); L.head.add(eg); }
+      add(L.head, new T.BoxGeometry(.03, .26, .02), V(0x7a1020), 0, .12, .265, -.45); for (let k = 0; k < 4; k++) add(L.head, new T.BoxGeometry(.16, .012, .01), pupil, 0, -.12 - k * .025, .265);
+      for (const a of L.arms) { add(a, sph(.09), V(0x3a3f4a, { metalness: .6 }), 0, .02, 0).scale.set(1.2, .8, 1); add(a, new T.ConeGeometry(.035, .1, 8), V(0x5a5f6a), 0, .1, 0); }
+      cape(L.body, V(0x3a1450), -.3, .55, .2, .36);
+      const gs = G(0, -.17, .03); L.arms[1].add(gs); add(gs, new T.BoxGeometry(.06, .014, .72), V(0x3a3f4a, { metalness: .95, roughness: .2 }), 0, 0, .4); add(gs, new T.BoxGeometry(.02, .02, .7), ADD(0xb07aff, .95), 0, .012, .4); add(gs, new T.BoxGeometry(.2, .035, .04), V(0x7a1020), 0, 0, .04); add(gs, sph(.025), eyeR, 0, 0, .04);
+      const au = spr(PURG, 1.6, .35); dkG.add(au); }
+    // 6. 마왕: 붉은 얼굴 · 말린 염소 뿔 · 노란 눈 · 송곳니 · 박쥐 날개 · 삼지창 (난다)
     const demG = G(); bot.add(demG);
-    { const dsk = M(0x7a1f1f, .1, .55, .3), L = hum({ top: dsk, bottom: M(0x3a2218, 0, .9), boots: M(0x111111, .3, .5), arm: dsk, hand: dsk, face: dsk, eyes: false }); demG.add(L.g);
-      const horn = M(0xd8ccb0, .1, .4, .4); for (const sx of [-1, 1]) { const h = add(L.head, new T.TorusGeometry(.1, .028, 8, 18, Math.PI * 1.25), horn, sx * .12, .1, -.03, 0, sx * Math.PI / 2, 0); h.scale.set(1, 1, 1); }
-      add(L.head, new RoundedBoxGeometry(.12, .08, .1, 2, .03), dsk, 0, -.05, .12); add(L.head, new T.ConeGeometry(.04, .12, 8), M(0x2a1a12), 0, -.16, .1, Math.PI);
-      for (const sx of [-1, 1]) { add(L.head, new T.SphereGeometry(.025, 10, 8), eyeR, sx * .055, .03, .13); const g2 = spr(REDG, .18, .9); g2.position.set(sx * .055, .03, .15); L.head.add(g2); }
-      const wm = new T.MeshStandardMaterial({ color: 0x4a0f14, roughness: .7, side: T.DoubleSide });
-      for (const sx of [-1, 1]) { const w = G(sx * .12, .12, -.13); w.name = 'wingZ'; w.userData.s = sx; demG.add(w); const sh2 = new T.Shape(); sh2.moveTo(0, 0); sh2.lineTo(.75, .42); sh2.lineTo(.7, .05); sh2.lineTo(.55, -.2); sh2.lineTo(.38, -.08); sh2.lineTo(.22, -.28); sh2.lineTo(.08, -.1); sh2.lineTo(0, 0);
-        const m = add(w, new T.ShapeGeometry(sh2), wm); m.scale.x = sx; m.rotation.y = -sx * .35; add(w, new T.CylinderGeometry(.012, .012, .86, 6), M(0x2a0a0c), sx * .37, .21, 0, 0, 0, -sx * 1.07).rotation.y = -sx * .35; }
-      const tr = G(0, -.37, .05); L.arms[1].add(tr); add(tr, new T.CylinderGeometry(.016, .016, 1, 8), M(0x2b2b30, .8, .3), 0, .1, 0); for (const x of [-.06, 0, .06]) add(tr, new T.ConeGeometry(.018, .14, 6), M(0x2b2b30, .8, .3), x, .66, 0);
-      add(L.g, new T.CylinderGeometry(.02, .006, .5, 6), dsk, 0, -.3, -.15, -.9); }
-    // 7. 작은 용: 주황빛 몸 · 날개 · 꼬리 (옆을 보고 난다)
-    const drkG = G(); bot.add(drkG);
-    { const sc3 = M(0xc9472a, .2, .45, .5), bel = M(0xf0c27a, 0, .6), hornM = M(0xf2e6c8, .1, .4);
-      add(drkG, new T.CapsuleGeometry(.16, .42, 8, 18), sc3, 0, 0, 0, 0, 0, Math.PI / 2).scale.set(1, 1, .9);
-      add(drkG, new T.CapsuleGeometry(.12, .36, 8, 16), bel, .02, -.07, 0, 0, 0, Math.PI / 2);
-      add(drkG, new T.CylinderGeometry(.07, .11, .34, 14), sc3, .32, .13, 0, 0, 0, -.9);
-      const hd = G(.5, .27, 0); drkG.add(hd); add(hd, new RoundedBoxGeometry(.2, .14, .15, 2, .05), sc3); add(hd, new RoundedBoxGeometry(.17, .08, .11, 2, .03), sc3, .14, -.03, 0);
-      for (const sz of [-1, 1]) { add(hd, new T.ConeGeometry(.025, .16, 8), hornM, -.07, .1, sz * .05, 0, 0, .9); add(hd, new T.SphereGeometry(.02, 8, 6), eyeY, .06, .03, sz * .07); const g3 = spr(GLOW, .1, .8); g3.position.set(.07, .03, sz * .08); hd.add(g3); }
-      for (let i = 0; i < 4; i++) add(drkG, new T.ConeGeometry(.035, .09, 6), hornM, .2 - i * .14, .17 - i * .01, 0);
-      const tl = G(-.3, 0, 0); tl.name = 'tailY'; drkG.add(tl); add(tl, new T.ConeGeometry(.09, .55, 12), sc3, -.27, 0, 0, 0, 0, Math.PI / 2); add(tl, new T.ConeGeometry(.06, .12, 3), hornM, -.56, 0, 0, 0, 0, Math.PI / 2);
-      const wm = new T.MeshStandardMaterial({ color: 0xe07a3a, roughness: .6, side: T.DoubleSide });
-      for (const sz of [-1, 1]) { const w = G(.06, .12, sz * .08); w.name = 'wingX'; w.userData.s = sz; if (sz < 0) w.scale.z = -1; drkG.add(w); const sh3 = new T.Shape(); sh3.moveTo(0, 0); sh3.lineTo(.18, .75); sh3.lineTo(-.08, .62); sh3.lineTo(-.22, .7); sh3.lineTo(-.3, .45); sh3.lineTo(-.42, .42); sh3.lineTo(-.25, 0); sh3.lineTo(0, 0); add(w, new T.ShapeGeometry(sh3), wm, 0, 0, 0, Math.PI / 2); }
-      for (const x of [.15, -.15]) add(drkG, new T.CylinderGeometry(.03, .025, .16, 8), sc3, x, -.18, 0); }
-    // 8. 거대한 땅의 용(합체): 바위 몸 · 등 가시 · 큰 뿔 · 네 다리
-    const eaG = G(); bot.add(eaG); const ea = G(); ea.scale.setScalar(1.35); eaG.add(ea);
-    { const rock = M(0x6b5a46, .1, .85, .1), moss = M(0x4f6b3a, 0, .9), hornM = M(0x9a8a70, .1, .6);
-      add(ea, new T.SphereGeometry(.55, 28, 20), rock, 0, .1, -.05).scale.set(1, .72, 1.3); add(ea, new T.SphereGeometry(.45, 24, 16), M(0x8a7458, 0, .8), 0, -.04, .05).scale.set(.9, .5, 1.1);
-      for (let i = 0; i < 6; i++) add(ea, new T.ConeGeometry(.07 + (i < 3 ? .03 : 0), .26, 6), i % 2 ? moss : hornM, 0, .48 - Math.abs(i - 2) * .02, .45 - i * .2);
-      const hd = G(0, .34, .72); ea.add(hd); add(hd, new RoundedBoxGeometry(.42, .3, .45, 3, .1), rock); add(hd, new RoundedBoxGeometry(.34, .12, .3, 2, .05), rock, 0, -.15, .12);
-      for (const sx of [-1, 1]) { add(hd, new T.ConeGeometry(.06, .4, 10), hornM, sx * .16, .22, -.14, -.9, 0, -sx * .35); add(hd, new T.SphereGeometry(.035, 10, 8), eyeY, sx * .12, .05, .21); const g4 = spr(GLOW, .2, .9); g4.position.set(sx * .12, .05, .24); hd.add(g4); }
-      for (const x of [-.09, -.03, .03, .09]) add(hd, new T.ConeGeometry(.015, .05, 6), M(0xf4f0e8), x, -.1, .27, Math.PI);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lg = G(sx * .38, -.1, sz * .4); lg.name = 'tleg'; lg.userData.s = sx * sz; ea.add(lg); add(lg, new T.CylinderGeometry(.13, .15, .55, 12), rock, 0, -.3, 0); add(lg, new RoundedBoxGeometry(.26, .1, .32, 2, .03), M(0x3a3026, .1, .8), 0, -.6, .04); for (const x of [-.07, 0, .07]) add(lg, new T.ConeGeometry(.025, .07, 6), M(0xf4f0e8), x, -.6, .21, Math.PI / 2); }
-      const tl = G(0, 0, -.7); tl.name = 'tailY'; ea.add(tl); add(tl, new T.ConeGeometry(.26, .95, 14), rock, 0, 0, -.42, -Math.PI / 2); for (let i = 0; i < 3; i++) add(tl, new T.ConeGeometry(.04, .14, 6), moss, 0, .2 - i * .06, -.15 - i * .25); }
-    FANTF = { robot: lordG, truck: knightG, dog: elfG, helibot: wizG, truckbot: dkG, demon: demG, heli: drkG, station: eaG };
+    { const dsk = V(0xc0392b), L = hum({ top: V(0x2a1a2e), bottom: V(0x3a2218), boots: V(0x111111), arm: dsk, hand: dsk, face: dsk, iris: 0xffc23a, lash: false }); demG.add(L.g);
+      const horn = V(0xf0e4c8); for (const sx of [-1, 1]) { add(L.head, new T.TorusGeometry(.12, .045, 12, 24, Math.PI * 1.3), horn, sx * .2, .16, -.02, 0, sx * Math.PI / 2, sx > 0 ? -.4 : Math.PI + .4); add(L.head, new T.ConeGeometry(.03, .06, 8), white, sx * .04, -.15, .27, Math.PI); }
+      hair(L.head, V(0x2a1a2e)); add(L.head, new T.ConeGeometry(.05, .14, 10), V(0x2a1a2e), 0, -.33, .15, Math.PI);
+      const wm = V(0x5a1020, { side: T.DoubleSide, clearcoat: .4 });
+      for (const sx of [-1, 1]) { const w = G(sx * .12, .02, -.15); w.name = 'wingZ'; w.userData.s = sx; demG.add(w); const sh2 = new T.Shape(); sh2.moveTo(0, 0); sh2.quadraticCurveTo(.4, .5, .72, .42); sh2.quadraticCurveTo(.62, .2, .66, .02); sh2.quadraticCurveTo(.5, .02, .45, -.16); sh2.quadraticCurveTo(.32, -.05, .22, -.22); sh2.quadraticCurveTo(.12, -.06, 0, 0);
+        const m = add(w, new T.ShapeGeometry(sh2, 12), wm); m.scale.set(sx * .9, .9, .9); m.rotation.y = -sx * .35; }
+      const tr = G(0, -.17, .05); L.arms[1].add(tr); add(tr, new T.CylinderGeometry(.015, .015, .8, 8), V(0x3a3a44, { metalness: .8 }), 0, .2, 0); for (const x of [-.055, 0, .055]) add(tr, new T.ConeGeometry(.018, .12, 6), gold, x, .64, 0); add(tr, new T.BoxGeometry(.13, .02, .02), gold, 0, .58, 0);
+      const tl = G(0, -.35, -.15); tl.name = 'tailY'; L.body.add(tl); add(tl, new T.CylinderGeometry(.018, .01, .34, 8), dsk, 0, -.05, -.12, -1.1); add(tl, new T.ConeGeometry(.05, .08, 3), dsk, 0, -.12, -.27, -1.6); }
+    // 7. 작은 용: 둥근 아기 용 · 큰 눈 · 작은 뿔 · 크림색 배 · 짧은 날개 · 꼬리 (옆을 보고 난다)
+    const drkG = G(); bot.add(drkG); const drk = G(); drk.rotation.y = Math.PI / 2; drk.scale.setScalar(CH); drkG.add(drk);
+    { const org = V(0xf08a3a), bel = V(0xffe0a8), hornM = V(0xfff2d8);
+      const hd = G(0, .16, .04); drk.add(hd); add(hd, sph(.27), org).scale.set(1, .92, .95); add(hd, sph(.15), org, 0, -.08, .18).scale.set(1.15, .8, 1); for (const sx of [-1, 1]) { add(hd, sph(.016), pupil, sx * .05, -.06, .32); add(hd, new T.ConeGeometry(.04, .13, 10), hornM, sx * .12, .25, -.05, -.4, 0, -sx * .3); add(hd, new T.ConeGeometry(.05, .1, 3), org, sx * .25, .08, -.04, 0, 0, -sx * 1.2); }
+      face(hd, { iris: 0x2fbf6a }); add(hd, sph(.2, 0, Math.PI * 2, 0, Math.PI * .35), V(0xd8642a), 0, .04, -.03);
+      add(drk, sph(.19), org, 0, -.24, 0).scale.set(1, 1.05, .95); add(drk, sph(.15), bel, 0, -.25, .07).scale.set(.95, 1.05, .7);
+      for (const sx of [-1, 1]) { const lg = G(sx * .09, -.4, .02); lg.name = 'tleg'; lg.userData.s = sx; drk.add(lg); add(lg, sph(.065), org, 0, -.03, 0).scale.set(1, .9, 1.2); for (const x of [-.025, .025]) add(lg, new T.ConeGeometry(.012, .03, 6), hornM, x, -.06, .07, Math.PI / 2);
+        const ar = G(sx * .16, -.18, .07); ar.name = 'tarm'; ar.userData.s = -sx; drk.add(ar); add(ar, new T.CapsuleGeometry(.035, .05, 6, 10), org, 0, -.04, 0); }
+      for (let k = 0; k < 4; k++) add(drk, new T.ConeGeometry(.03, .07, 6), hornM, 0, .16 - k * .14, -.2 - (k ? .02 : -.04) + (k > 1 ? .02 : 0)).position.set(0, .42 - k * .16, -.22 + (k === 0 ? .06 : 0));
+      const wm = V(0xffb36a, { side: T.DoubleSide, clearcoat: .5 });
+      for (const sx of [-1, 1]) { const w = G(sx * .1, -.12, -.12); w.name = 'wingZ'; w.userData.s = sx; drk.add(w); const sh3 = new T.Shape(); sh3.moveTo(0, 0); sh3.quadraticCurveTo(.22, .34, .42, .3); sh3.quadraticCurveTo(.36, .14, .4, .02); sh3.quadraticCurveTo(.26, .04, .22, -.1); sh3.quadraticCurveTo(.12, .0, 0, 0); const m = add(w, new T.ShapeGeometry(sh3, 12), wm); m.scale.x = sx; m.rotation.y = -sx * .4; }
+      const tl = G(0, -.34, -.16); tl.name = 'tailY'; drk.add(tl); add(tl, new T.ConeGeometry(.08, .34, 14), org, 0, -.02, -.15, -1.9); add(tl, new T.ConeGeometry(.05, .08, 3), hornM, 0, .02, -.32, -1.9); }
+    // 8. 거대한 땅의 용(합체): 바위 무늬 · 큰 머리 · 큰 뿔 · 노란 눈 · 등 가시 · 네 다리
+    const eaG = G(); bot.add(eaG); const ea = G(); ea.scale.setScalar(1.6); eaG.add(ea);
+    { const rock = V(0x7a6448, { roughness: .55, clearcoat: .5 }), moss = V(0x5f8a46), bel = V(0xc8b088), hornM = V(0xf0e4c8);
+      add(ea, sph(.4), rock, 0, -.12, -.12).scale.set(1, .8, 1.2); add(ea, sph(.3), bel, 0, -.18, .06).scale.set(.9, .75, 1);
+      const hd = G(0, .2, .2); ea.add(hd); add(hd, sph(.32), rock).scale.set(1.1, .92, .95); add(hd, sph(.2), rock, 0, -.1, .2).scale.set(1.2, .72, 1); for (const sx of [-1, 1]) { add(hd, sph(.02), pupil, sx * .07, -.06, .39); add(hd, new T.ConeGeometry(.06, .3, 12), hornM, sx * .2, .3, -.08, -.5, 0, -sx * .45); add(hd, new T.ConeGeometry(.022, .05, 6), white, sx * .08, -.19, .34, Math.PI); }
+      face(hd, { iris: 0xffb13d, lash: false });
+      for (let k = 0; k < 5; k++) add(ea, new T.ConeGeometry(.06 - k * .006, .16, 6), k % 2 ? moss : hornM, 0, .22 - k * .045, -.05 - k * .14);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lg = G(sx * .24, -.36, sz * .2 - .08); lg.name = 'tleg'; lg.userData.s = sx * sz; ea.add(lg); add(lg, new T.CapsuleGeometry(.09, .06, 8, 14), rock, 0, -.05, 0); add(lg, sph(.1, 0, Math.PI * 2, 0, Math.PI / 2), V(0x4a3a2a), 0, -.13, .03).scale.set(1, .7, 1.2); for (const x of [-.045, 0, .045]) add(lg, new T.ConeGeometry(.016, .04, 6), hornM, x, -.13, .14, Math.PI / 2); }
+      const tl = G(0, -.2, -.5); tl.name = 'tailY'; ea.add(tl); add(tl, new T.ConeGeometry(.16, .5, 16), rock, 0, -.04, -.22, -1.85); for (let k = 0; k < 3; k++) add(tl, new T.ConeGeometry(.03, .08, 6), moss, 0, .06 - k * .03, -.1 - k * .14); }
+    FANTF = { robot: lordG, truck: knightG, dog: elfG, helibot: wizG, delf: deG, truckbot: dkG, demon: demG, heli: drkG, spart: spG, cock: ckG, station: eaG };
     for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
   }
   function animParts(P, t, ph, wv) {
@@ -545,8 +600,8 @@ export function start(fig, ready, opt = {}) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36 * .83 / .95, GH = FANT ? { truck: .75, dog: .75, truckbot: .84, station: 1.01 } : { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
-  const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog' || f === 'station';
+  const TH = .36 * .83 / .95, GH = FANT ? { truck: .61, dog: .61, delf: .61, spart: .61, cock: .62, truckbot: .69, station: .78 } : { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
+  const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon', GROUND = f => !!FORMS[f] && f !== 'robot' && !AIR(f);
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
@@ -555,7 +610,7 @@ export function start(fig, ready, opt = {}) {
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
   /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
-  const DIM = FANT ? { truck: [.45, .25, -.75, .8], dog: [.4, .3, -.75, .8], truckbot: [.55, .5, -.84, .9], station: [.8, 1.4, -1.01, .8] } : { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75], station: [.8, .45, -1.02, 1.6] };
+  const DIM = FANT ? { truck: [.45, .3, -.61, .8], dog: [.45, .3, -.61, .8], delf: [.45, .3, -.61, .8], spart: [.45, .3, -.61, .8], cock: [.45, .3, -.62, .75], truckbot: [.55, .5, -.69, .9], station: [.7, 1.3, -.78, 1.1] } : { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75], station: [.8, .45, -1.02, 1.6] };
   const truckFits = (v, f = form) => { const u = sc * K, lo = yLow() + .02, [hx, hz, y0, y1] = DIM[f] || DIM.truck; for (const dx of [-1, 1]) for (const dz of [-hz, hz]) for (const dy of [y0, y1]) { const q = new T.Vector3(v.x + dx * hx * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
   const pickFloor = (f = form, from = pos) => { let side = from.x > base.position.x + PX * sc ? -1 : 1; if (Math.random() < .25) side = -side;
     const pl = new T.Plane(new T.Vector3(0, 1, 0), -floorY(f)), hz = new T.Vector3(0, floorY(f), base.position.z - 2.5 * sc).project(cam), yTop = Math.max(.35, (1 - hz.y) / 2), yBot = (1 - yLow()) / 2;
@@ -592,7 +647,7 @@ export function start(fig, ready, opt = {}) {
     const car = GROUND(form), walker = form === 'truckbot' || form === 'station';
     const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = (FANT && (form === 'truck' || form === 'dog') ? 1.9 : form === 'station' ? 1.3 : walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (FANT && GROUND(form) && !walker ? 1.9 : form === 'station' ? 1.3 : walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
     if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
     if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
@@ -643,12 +698,22 @@ export function start(fig, ready, opt = {}) {
   const orb = G(); S.add(orb);
   const orbCore = spr(GLOW, 1, 0), orbHalo = spr(GLOW, 2.4, 0); orb.add(orbHalo, orbCore);
   const orbBall = new T.Mesh(new T.SphereGeometry(.5, 32, 24), ADD(0xbfeeff, 0)); orb.add(orbBall);
+  const FIREG = radial([[0, 'rgba(255,245,220,1)'], [.25, 'rgba(255,140,50,.75)'], [.6, 'rgba(220,40,20,.3)'], [1, 'rgba(160,20,10,0)']]);
+  const fRings = [], fFl = [];
+  if (FANT) { orbBall.material.color.set(0xffb070); orbHalo.material.map = FIREG; orbHalo.material.needsUpdate = true;
+    const mm = new T.MeshPhysicalMaterial({ color: 0xd8dde6, metalness: 1, roughness: .18, clearcoat: 1, transparent: true, opacity: 0 });
+    [[.62, .03], [.74, .022], [.86, .035]].forEach(([r, w], i) => { const m = new T.Mesh(new T.TorusGeometry(r, w, 12, 64), mm.clone()); m.rotation.set(i * .9, i * .5, 0); orb.add(m); fRings.push(m);
+      for (let k = 0; k < 6; k++) { const n = new T.Mesh(new T.BoxGeometry(.05, .02, .09), m.material); const a = k / 6 * Math.PI * 2; n.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); n.rotation.z = a; m.add(n); } });
+    for (let k = 0; k < 22; k++) { const f = spr(FIREG, .5, 0); f.userData = { a: Math.random() * 6.28, r: .7 + Math.random() * .7, y: (Math.random() - .5) * 1.2, s: .6 + Math.random() * 1.2, z: .5 + Math.random() * .9 }; orb.add(f); fFl.push(f); } }
   const orbSp = Array.from({ length: 22 }, (_, i) => { const m = spr(GLOW, .16, 0); m.userData = { a: Math.random() * 6.28, b: Math.random() * 6.28, s: 1.5 + Math.random() * 2.5, r: .5 + Math.random() * .7 }; orb.add(m); return m; });
   function orbShow(t, v, pull) { orb.position.copy(bot.position); orb.scale.setScalar(sc * K * .9); orb.visible = v > .002;
     if (!orb.visible) return; const tw = .85 + .15 * Math.sin(t * 23);
     orbCore.material.opacity = v * tw; orbCore.scale.setScalar(.6 + .5 * v); orbHalo.material.opacity = .55 * v; orbHalo.scale.setScalar(1.6 + .9 * v + .15 * Math.sin(t * 7));
     orbBall.material.opacity = .32 * v; orbBall.scale.setScalar(.5 + .55 * v);
-    orbSp.forEach((m, i) => { const u = m.userData, a = u.a + t * u.s, r = u.r * (.35 + .65 * pull); m.position.set(Math.cos(a) * Math.cos(u.b + t) * r, Math.sin(u.b + t * .7) * r * .8, Math.sin(a) * Math.cos(u.b + t) * r); m.material.opacity = v * (Math.sin(t * 13 + i) > 0 ? 1 : .35); m.scale.setScalar(.1 + .1 * Math.abs(Math.sin(t * 9 + i))); }); }
+    orbSp.forEach((m, i) => { const u = m.userData, a = u.a + t * u.s, r = u.r * (.35 + .65 * pull); m.position.set(Math.cos(a) * Math.cos(u.b + t) * r, Math.sin(u.b + t * .7) * r * .8, Math.sin(a) * Math.cos(u.b + t) * r); m.material.opacity = v * (Math.sin(t * 13 + i) > 0 ? 1 : .35); m.scale.setScalar(.1 + .1 * Math.abs(Math.sin(t * 9 + i))); });
+    if (FANT) { fRings.forEach((m, i) => { m.material.opacity = Math.min(1, v * 1.4); m.rotation.x += .02 * (i + 1); m.rotation.y -= .015 * (i + 1.5); m.scale.setScalar(.6 + .4 * v); });
+      fFl.forEach((f, i) => { const u = f.userData, a = u.a + t * u.s, r = u.r * (.5 + .5 * pull) * (1 + .15 * Math.sin(t * 3 + i)); f.position.set(Math.cos(a) * r, u.y + .2 * Math.sin(t * 2 + i), Math.sin(a) * r * .6); f.material.opacity = v * (.55 + .35 * Math.sin(t * 7 + i)); f.material.rotation = a; f.scale.setScalar(u.z * (.8 + .4 * Math.sin(t * 5 + i))); });
+      orbCore.scale.setScalar(.8 + .7 * v); } }
   function spawnClones(t) {
     clones.forEach(c => S.remove(c.g)); clones = [];
     allT0 = t; splitDone = false; revealAt = -99; cloneEnd = t + 1 + 10; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.8 + Math.random()));
@@ -708,10 +773,10 @@ export function start(fig, ready, opt = {}) {
     if (k === 'robot' || k === 'all') { setForm('robot', t); mode = 'back'; if (k === 'all') spawnClones(t); }
     else { setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; }
     mark(); }
-  (FANT ? [['robot', '군주', '군주 깡이'], ['truck', '기사', '기사 깡이'], ['dog', '요정', '요정 깡이'], ['helibot', '마법사', '마법사 깡이'], ['truckbot', '흑기사', '흑기사 깡이'], ['demon', '마왕', '염소뿔 마왕 깡이'], ['heli', '작은용', '작은 용 깡이'], ['all', '전부', '분신술: 모든 모습 나오기'], ['merge', '합체', '합체: 거대한 땅의 용(전부 나왔을 때)']] : [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기'], ['merge', '합체', '합체: 소방서 로봇 깡이(전부 나왔을 때)']]).forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  (FANT ? [['robot', '군주', '군주 깡이'], ['truck', '기사', '기사 깡이'], ['dog', '요정', '요정 깡이'], ['helibot', '마법사', '마법사 깡이'], ['delf', '다크엘프', '다크엘프 깡이'], ['truckbot', '흑기사', '흑기사 깡이'], ['demon', '마왕', '염소뿔 마왕 깡이'], ['heli', '작은용', '작은 용 깡이'], ['spart', '스파토이', '스파토이(해골 전사) 깡이'], ['cock', '코카트리스', '코카트리스 깡이'], ['all', '전부', '분신술: 모든 모습 나오기'], ['merge', '합체', '합체: 거대한 땅의 용(전부 나왔을 때)']] : [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기'], ['merge', '합체', '합체: 소방서 로봇 깡이(전부 나왔을 때)']]).forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
-  function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
+  function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(FR * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
   const fplane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   /* 화면 어디서든 깡이를 누르면 대답한다 */
   const scr = new T.Vector3();
