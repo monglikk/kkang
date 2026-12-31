@@ -47,7 +47,7 @@ export function start(fig, ready) {
 
   /* ── 바닥 ── */
   const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x040c20, metalness: .6, roughness: .45 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
-  const gridM = new T.LineDashedMaterial({ color: 0x4f94ff, dashSize: .035, gapSize: .085, transparent: true, opacity: .38, blending: T.AdditiveBlending, depthWrite: false });
+  const gridM = new T.LineDashedMaterial({ color: 0x4f94ff, dashSize: .035, gapSize: .085, transparent: true, opacity: .17, blending: T.AdditiveBlending, depthWrite: false });
   const gp = []; for (let i = -80; i <= 80; i++) gp.push(i * .55, .002, -40, i * .55, .002, 34); for (let i = -80; i <= 68; i++) gp.push(-44, .002, i * .5, 44, .002, i * .5);
   const grid = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(gp, 3)), gridM); grid.computeLineDistances(); S.add(grid);
   const fpool = new T.Mesh(new T.CircleGeometry(2.6, 64), new T.MeshBasicMaterial({ map: SOFT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); fpool.rotation.x = -Math.PI / 2; fpool.position.y = .004; S.add(fpool);
@@ -163,7 +163,7 @@ export function start(fig, ready) {
   const visor = new T.MeshPhysicalMaterial({ color: 0x03060c, metalness: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x1b2433, metalness: .6, roughness: .3, clearcoat: .6 });
   const eyeM = new T.MeshBasicMaterial({ color: 0x9ff4ff, toneMapped: false });
-  const LIFT = .8, BASE = 1.72 + LIFT, K = 1.75;
+  const LIFT = 1.4, BASE = 1.72 + LIFT, K = 2;
   const bot = G(0, BASE, .15); S.add(bot);
   bot.rotation.order = 'YZX';
   const robotG = G(); bot.add(robotG); const body = G(0, 0, 0); robotG.add(body);
@@ -195,7 +195,7 @@ export function start(fig, ready) {
   const decal = (g, w, h, x, y, z) => { for (const sz of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: T119, transparent: true, depthWrite: false })); m.position.set(x, y, z * sz); if (sz < 0) m.rotation.y = Math.PI; g.add(m); } };
   const faceEyes = (g, x, y, gap) => { for (const sz of [-1, 1]) { const e = new T.Mesh(new T.CapsuleGeometry(.035, .05, 6, 12), eyeM); e.position.set(x, y, sz * gap); e.scale.x = .4; g.add(e); eyes.push(e); const gl = spr(GLOW, .24, .85); gl.position.set(x + .03, y, sz * gap); g.add(gl); } };
   // 소방헬기
-  const heliG = G(); bot.add(heliG); const heli = G(); heli.scale.setScalar(.95); heliG.add(heli);
+  const heliG = G(); bot.add(heliG); const heli = G(); heli.scale.setScalar(.83); heliG.add(heli);
   { const cab = new T.Mesh(new T.SphereGeometry(.42, 40, 28), red); cab.scale.set(1.3, .85, .8); heli.add(cab);
     const belly = new T.Mesh(new T.SphereGeometry(.42, 40, 28), shell); belly.scale.set(1.2, .5, .76); belly.position.y = -.15; heli.add(belly);
     const wind = new T.Mesh(new T.SphereGeometry(.3, 32, 24), visor); wind.scale.set(.85, .72, .98); wind.position.set(.33, .08, 0); heli.add(wind);
@@ -216,7 +216,7 @@ export function start(fig, ready) {
   const hBeacon = spr(REDG, .3, 1); hBeacon.position.set(-1.36, .45, 0); heli.add(hBeacon);
   const hLight = spr(GLOW, .3, .8); hLight.position.set(.5, -.22, 0); heli.add(hLight);
   // 소방차
-  const truckG = G(); bot.add(truckG); const truck = G(); truck.scale.setScalar(.95); truckG.add(truck);
+  const truckG = G(); bot.add(truckG); const truck = G(); truck.scale.setScalar(.83); truckG.add(truck);
   const wheels = [];
   { const bodyT = new T.Mesh(new RoundedBoxGeometry(1.05, .6, .62, 3, .05), red); bodyT.position.set(-.3, .06, 0); truck.add(bodyT);
     const cab = new T.Mesh(new RoundedBoxGeometry(.56, .56, .62, 3, .1), red); cab.position.set(.52, .04, 0); truck.add(cab);
@@ -238,10 +238,10 @@ export function start(fig, ready) {
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
-  { const HG = 1.22, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = .35;
+  { const HG = 1.55, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = 1.62 * (HG - 1) + .1;
     hub.scale.setScalar(HG);
     const rad = v => { v.x *= HG; v.y = CY + (v.y - CY) * HG; };
-    const outer = v => { if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.7) v.x += Math.sign(v.x) * OUT; };
+    const outer = v => { if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.65) v.x += Math.sign(v.x) * OUT; };
     clock.forEach(n => rad(n.position));
     [...flowN, btnLine].forEach(o => outer(o.position)); panels.forEach(q => { outer(q.g.position); q.y = q.g.position.y; });
     wires.forEach(w => { w.cur.points.forEach(q => { if (Math.hypot(q.x, q.y - CY) <= R0) rad(q); else outer(q); }); w.ln.geometry.setFromPoints(w.cur.getPoints(64)); }); }
@@ -277,7 +277,7 @@ export function start(fig, ready) {
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
-    sc = Math.max(.25, Math.min((a.y - b.y) / 5.25, (wr.x - wl.x) / 6.6));
+    sc = Math.max(.25, Math.min((a.y - b.y) / 6.35, (wr.x - wl.x) / 8.4));
     base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc * K);
     base.updateMatrixWorld(true); pushTalk(hr);
   }
@@ -286,7 +286,7 @@ export function start(fig, ready) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36, floorY = () => base.position.y + TH * sc * K;
+  const TH = .36 * .83 / .95, floorY = () => base.position.y + TH * sc * K;
   const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + .35 * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
   let mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
@@ -332,7 +332,7 @@ export function start(fig, ready) {
       if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
       else if (form === 'heli' && !wps.length) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
       if (form === 'heli') { rz = -Math.min(.4, hv / mx * .6) + .04 * Math.sin(t * 2); rx = .05 * Math.sin(t * 1.3); }
-      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .95 * sc * K); }); }
+      if (car) { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .83 * sc * K); }); }
     }
     bot.rotation.set(rx, heading, rz);
     // 변신(줄었다 커지며 빙글, 빛 터짐)
@@ -437,7 +437,7 @@ export function start(fig, ready) {
     const panelEl = fig.closest('.ag-full');
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
     placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy);
-    bot.position.copy(pos).addScaledVector(off, sc); animate(now, think, near);
+    bot.position.copy(pos).addScaledVector(off, sc * (form === "robot" ? 1 : 1 - Math.min(1, mt * 2))); animate(now, think, near);
     R.render(S, cam);
     if (cv.style.opacity === '0') { cv.style.opacity = '1'; ready && ready(); }
   }
