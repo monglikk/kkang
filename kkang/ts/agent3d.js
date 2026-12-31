@@ -546,19 +546,19 @@ export function start(fig, ready, opt = {}) {
     for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
   }
   /* 판타지: 보내 주신 그림에서 오려 낸 캐릭터(날개는 따로 떼어 날개짓) + 무기 · 손톱 · 부리 · 불 뿜기 동작 */
-  const FINFO = {"elf": {"W": 261, "H": 276, "p": [{"f": "elf-w0", "bx": 1, "by": 1, "w": 106, "h": 244, "px": 98, "py": 100}, {"f": "elf-w1", "bx": 204, "by": 15, "w": 50, "h": 103, "px": 202, "py": 90}]}, "drake": {"W": 302, "H": 264, "p": [{"f": "drake-w0", "bx": 0, "by": 6, "w": 125, "h": 129, "px": 118, "py": 128}, {"f": "drake-w1", "bx": 233, "by": 152, "w": 69, "h": 109, "px": 232, "py": 165}]}, "dragon": {"W": 206, "H": 218, "p": [{"f": "dragon-w0", "bx": 133, "by": 55, "w": 73, "h": 87, "px": 134, "py": 105}]}, "lord": {"W": 272, "H": 318, "p": []}, "knight": {"W": 289, "H": 302, "p": []}, "wizard": {"W": 254, "H": 284, "p": []}, "bear": {"W": 238, "H": 248, "p": []}, "dknight": {"W": 241, "H": 266, "p": []}, "wolf": {"W": 248, "H": 279, "p": []}, "cock": {"W": 252, "H": 271, "p": []}};
+  const FINFO = {"elf": {"W": 261, "H": 276, "p": [{"f": "elf-w0", "bx": 1, "by": 1, "w": 106, "h": 244, "px": 98, "py": 100}, {"f": "elf-w1", "bx": 204, "by": 15, "w": 50, "h": 103, "px": 202, "py": 90}]}, "dragon": {"W": 206, "H": 218, "p": [{"f": "dragon-w0", "bx": 133, "by": 55, "w": 73, "h": 87, "px": 134, "py": 105}]}, "wizard": {"W": 254, "H": 284, "p": []}, "bear": {"W": 238, "H": 248, "p": []}, "wolf": {"W": 248, "H": 279, "p": []}, "cock": {"W": 252, "H": 271, "p": []}, "lord-b": {"W": 272, "H": 318, "p": [{"f": "lord-b-s0", "bx": 23, "by": 205, "w": 205, "h": 113, "px": 60, "py": 232, "kind": "sword", "rs": 1}]}, "knight-b": {"W": 289, "H": 302, "p": [{"f": "knight-b-s0", "bx": 0, "by": 203, "w": 111, "h": 99, "px": 86, "py": 226, "kind": "sword", "rs": -1}]}, "dknight-b": {"W": 241, "H": 266, "p": [{"f": "dknight-b-s0", "bx": 0, "by": 148, "w": 192, "h": 96, "px": 66, "py": 170, "kind": "sword", "rs": 1}]}, "drake-b": {"W": 303, "H": 264, "p": [{"f": "drake-b-w0", "bx": 0, "by": 6, "w": 130, "h": 139, "px": 118, "py": 128}, {"f": "drake-b-w1", "bx": 233, "by": 153, "w": 70, "h": 108, "px": 232, "py": 165}]}};
   const FSP = {}, FACE = { robot: -1, truck: -1, helibot: -1, truckbot: 1, dog: 1, spart: 1, delf: 1, heli: 1, cock: 1, station: -1 };
-  const FIMG = { robot: 'lord', truck: 'knight', helibot: 'wizard', truckbot: 'bear', dog: 'elf', spart: 'dknight', delf: 'wolf', heli: 'drake', cock: 'cock', station: 'dragon' };
-  const FACT = { robot: ['slash'], truck: ['slash', 'block'], helibot: ['magic'], truckbot: ['claw'], dog: ['shoot'], spart: ['slash', 'block'], delf: ['claw'], heli: ['claw'], cock: ['peck'], station: ['breath', 'breath', 'claw'] };
+  const FIMG = { robot: 'lord-b', truck: 'knight-b', helibot: 'wizard', truckbot: 'bear', dog: 'elf', spart: 'dknight-b', delf: 'wolf', heli: 'drake-b', cock: 'cock', station: 'dragon' };
+  const FACT = { robot: ['slash'], truck: ['slash', 'slash', 'block'], helibot: ['magic'], truckbot: ['claw'], dog: ['shoot'], spart: ['slash', 'slash', 'block'], delf: ['claw'], heli: ['claw'], cock: ['peck'], station: ['breath', 'breath', 'claw'] };
   const FANC = { robot: { slash: [.22, .25] }, truck: { slash: [.12, .28], block: [.76, .45] }, helibot: { magic: [.13, .88] }, truckbot: { claw: [.86, .42] }, dog: { shoot: [1, .42] }, spart: { slash: [.62, .18], block: [.84, .5] }, delf: { claw: [.9, .48] }, heli: { claw: [.82, .5] }, cock: { peck: [.97, .72] }, station: { breath: [.15, .48], claw: [.2, .3] } };
-  const FDUR = { slash: .5, block: .6, magic: .9, shoot: .6, claw: .55, peck: .7, breath: 2.2 }, FH = 1.3;
+  const FDUR = { slash: .75, block: .6, magic: .9, shoot: .6, claw: .55, peck: .7, breath: 2.2 }, FH = 1.3;
   if (FANT) { for (const g of Object.values(FANTF)) bot.remove(g); lordIn = null; wizOrb = null;
     const ld = new T.TextureLoader(), tx = n => { const t = ld.load(new URL(`../media/fant2/${n}.webp`, import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }; FANTF = {};
     for (const [k, n] of Object.entries(FIMG)) { const inf = FINFO[n], h = k === 'station' ? FH * 2 : FH, s = h / inf.H;
       const sp = new T.Sprite(new T.SpriteMaterial({ map: tx(n), transparent: true, alphaTest: .04, toneMapped: false, fog: false })); sp.center.set(.5, 0); sp.scale.set(inf.W * s, h, 1); sp.name = 'fspr'; sp.userData.w = inf.W * s; sp.userData.h = h; sp.renderOrder = 2;
       const g = G(); g.add(sp);
-      for (const q of inf.p) { const w = new T.Sprite(new T.SpriteMaterial({ map: tx(q.f), transparent: true, alphaTest: .04, toneMapped: false, fog: false, depthWrite: false })); w.center.set((q.px - q.bx) / q.w, 1 - (q.py - q.by) / q.h); w.scale.set(q.w * s, q.h * s, 1); w.name = 'fwing'; w.renderOrder = 1;
-        w.userData = { x0: (q.px - inf.W / 2) * s, y1: (inf.H - q.py) * s, w: q.w * s, side: q.px < inf.W / 2 ? -1 : 1, cx: (q.px - q.bx) / q.w }; g.add(w); }
+      for (const q of inf.p) { const w = new T.Sprite(new T.SpriteMaterial({ map: tx(q.f), transparent: true, alphaTest: .04, toneMapped: false, fog: false, depthWrite: false })); w.center.set((q.px - q.bx) / q.w, 1 - (q.py - q.by) / q.h); w.scale.set(q.w * s, q.h * s, 1); w.name = q.kind === 'sword' ? 'fsword' : 'fwing'; w.renderOrder = q.kind === 'sword' ? 3 : 1;
+        w.userData = { x0: (q.px - inf.W / 2) * s, y1: (inf.H - q.py) * s, w: q.w * s, side: q.px < inf.W / 2 ? -1 : 1, cx: (q.px - q.bx) / q.w, rs: q.rs || 0 }; g.add(w); }
       bot.add(g); FANTF[k] = g; FSP[k] = sp; PARTS[k] = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; } }
   /* 효과: 칼자국 · 방패 빛 · 마법 · 화살 · 손톱 자국 · 불꽃 */
   const fxTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -572,7 +572,9 @@ export function start(fig, ready, opt = {}) {
   const FLW = new WeakMap(), FLR = new WeakMap(), FLIP = t => { let c = FLW.get(t); if (!c) { c = t.clone(); c.repeat.set(-1, 1); c.offset.set(1, 0); c.needsUpdate = true; FLW.set(t, c); FLR.set(c, t); } return c; };
   const faceMap = (o, flip) => { const b = FLR.get(o.material.map) || o.material.map; setMap(o, flip ? FLIP(b) : b); };
   const setMap = (o, t) => { if (o.material.map !== t) { o.material.map = t; o.material.needsUpdate = true; } };
-  const fx = (map, pos, size, dur, upd, rot = 0) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: rot })); m.position.copy(pos); m.scale.set(size, size, 1); m.renderOrder = 5; S.add(m); const f = { m, t0: performance.now() / 1000, dur, upd, s: size, p0: pos.clone() }; fxs.push(f); upd(0, m, f); return m; };
+  const fx = (map, pos, size, dur, upd, rot = 0) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: rot })); m.position.copy(pos); m.scale.set(size, size, 1); m.renderOrder = 5; S.add(m); const f = { m, t0: performance.now() / 1000, dur, upd, s: size, p0: pos.clone() }; fxs.push(f); upd(0, m, f); return m; };
+  /* 칼 잔상: 휘두르는 칼을 빛나는 그림으로 겹쳐 남긴다 */
+  function fGhost(w, g, ang) { const m = new T.Sprite(new T.SpriteMaterial({ map: w.material.map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: ang, color: 0xfff0c0 })); m.center.copy(w.center); w.getWorldPosition(m.position); const k = g.getWorldScale(fq).x; m.scale.set(w.scale.x * k, w.scale.y * k, 1); m.renderOrder = 4; S.add(m); fxs.push({ m, t0: performance.now() / 1000, dur: .28, upd: (u, mm) => { mm.material.opacity = .85 * (1 - u); } }); }
   function fxRun(t) { for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i], u = (t - f.t0) / f.dur; if (u >= 1) { S.remove(f.m); f.m.material.dispose(); fxs.splice(i, 1); continue; } f.upd(u, f.m, f); } }
   const fAnc = (g, body, a) => g.localToWorld(fv.set(body.position.x + (a[0] - .5) * body.scale.x * (body.userData.sg || 1), body.position.y + a[1] * body.scale.y, 0)).clone();
   function fStart(g, k, body, a, d, ws) { const p = fAnc(g, body, FANC[k][a] || [.5, .5]);
@@ -590,9 +592,9 @@ export function start(fig, ready, opt = {}) {
     if (act && t > st.next && !st.a) { const L = FACT[k]; st.a = L[Math.floor(Math.random() * L.length)]; st.t0 = t; st.next = t + (k === 'station' ? 1.6 + Math.random() : 2.4 + Math.random() * 2.2); st.done = 0; st.last = 0; }
     let rot = air ? .04 * Math.sin(t * 1.7) : Math.sin(ph) * .06 * wv, ox = 0, oy = air ? .05 * Math.sin(t * 2.4) : Math.abs(Math.sin(ph)) * .06 * wv;
     if (st.a) { const a = st.a, u = (t - st.t0) / FDUR[a];
-      if (u >= 1 || !act) st.a = null;
+      if (u >= 1 || !act) { st.a = null; st.sw = 0; st.trail = false; }
       else { const once = at => { if (!st.done && u >= at) { st.done = 1; fStart(g, k, body, a, d, ws); } };
-        if (a === 'slash') { rot += u < .35 ? d * .2 * u / .35 : d * (.2 - .55 * Math.min(1, (u - .35) / .3)); ox += d * .06 * Math.sin(u * Math.PI); once(.38); }
+        if (a === 'slash') { const e = x => x * x * (3 - 2 * x); st.sw = u < .4 ? 1.5 * e(u / .4) : u < .56 ? 1.5 - 2.2 * e((u - .4) / .16) : -.7 * (1 - e((u - .56) / .44)); rot += d * .06 * Math.sin(u * Math.PI); ox += d * .07 * Math.sin(u * Math.PI); st.trail = u > .38 && u < .6; once(.48); }
         else if (a === 'block') { rot += d * .12 * Math.sin(u * Math.PI); ox -= d * .05 * Math.sin(u * Math.PI); once(.1); }
         else if (a === 'magic') { oy += .1 * Math.sin(u * Math.PI); rot += d * .06 * Math.sin(u * Math.PI); once(.25); }
         else if (a === 'shoot') { if (u > .3) ox -= d * .07 * Math.sin((u - .3) / .7 * Math.PI); once(.3); }
@@ -603,10 +605,14 @@ export function start(fig, ready, opt = {}) {
               fx(FIRET, p, ws * .4, .6, (q, m, f) => { q = Math.min(1, q + q0); m.position.copy(f.p0).addScaledVector(dir, L * q); m.scale.setScalar(f.s * (1 + q * 4.5)); m.material.opacity = q < .06 ? .3 + q * 11 : 1 - (q - .06) / .94; m.material.rotation = q * 3; }); } } } } }
     faceMap(body, sg < 0); body.scale.x = bw; body.userData.sg = sg; body.position.x = ox; body.position.y = body.userData.y0 + oy; body.material.rotation = rot;
     const cr = Math.cos(rot), sr = Math.sin(rot), fr = air ? (k === 'dog' ? 14 : k === 'station' ? 5 : 7) : (k === 'dog' ? 9 : 3.5), fl = air || k === 'dog' ? 1 : .35;
-    for (let i = 1; i < g.children.length; i++) { const w = g.children[i], q = w.userData; if (w.name !== 'fwing') continue; const lx = q.x0 * sg, ly = q.y1;
+    for (let i = 1; i < g.children.length; i++) { const w = g.children[i], q = w.userData; if (w.name === 'fsword') { const lx = q.x0 * sg, ly = q.y1, ang = rot + sg * q.rs * (st.sw || 0);
+        w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, .01); w.center.x = sg < 0 ? 1 - q.cx : q.cx; faceMap(w, sg < 0); w.material.rotation = ang;
+        if (st.trail) { const n = Math.max(1, Math.min(5, Math.round(Math.abs(ang - (q.la ?? ang)) / .12))); for (let j = 1; j <= n; j++) fGhost(w, g, (q.la ?? ang) + (ang - (q.la ?? ang)) * j / n); } q.la = ang; continue; }
+      if (w.name !== 'fwing') continue; const lx = q.x0 * sg, ly = q.y1;
       w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, -.01); const f = Math.cos(t * fr + q.side); faceMap(w, sg < 0); w.center.x = sg < 0 ? 1 - q.cx : q.cx; w.scale.x = q.w * (1 - fl * .55 * (.5 + .5 * f)); w.material.rotation = rot + sg * q.side * fl * .18 * f; }
   }
   let fDir = 1; const fSt = {};
+  if (FANT) window.__kkFantAct = () => { const st = fSt[form]; if (st) { st.next = 0; st.a = null; } return form; };
   function animParts(P, t, ph, wv) {
     P.tleg.forEach(o => { o.rotation.x = Math.sin(ph) * .55 * wv * o.userData.s; }); P.tarm.forEach(o => { o.rotation.x = Math.sin(ph) * .44 * wv * o.userData.s; });
     const fl = .15 + .55 * (.5 + .5 * Math.sin(t * 9)); P.wingZ.forEach(o => { o.rotation.z = o.userData.s * (fl - .3); }); P.wingX.forEach(o => { o.rotation.x = -o.userData.s * (fl - .25); });
