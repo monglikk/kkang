@@ -1780,3 +1780,6 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 @keyframes agShowIn { from { opacity: 0; } }
 /* 변신 단추가 5개라 좁은 화면에서는 고른 단추 이름만 */
 @media (max-width: 900px) { .ag-full.has3d .ag-form span { display: none; } .ag-full.has3d .ag-form[aria-pressed="true"] span { display: block; } }
+/* 변신 단추 6개: 모든 화면에서 고른 단추 이름만(나머지는 마우스를 올리면) */
+.ag-full.has3d .ag-form span { display: none; }
+.ag-full.has3d .ag-form[aria-pressed="true"] span, .ag-full.has3d .ag-form:hover span, .ag-full.has3d .ag-form:focus-visible span { display: block; }

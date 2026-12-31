@@ -25,7 +25,7 @@ export function start(fig, ready) {
   S.add(new T.HemisphereLight(0xbfd8ff, 0x0a1a3a, .5));
   const key = new T.DirectionalLight(0xffffff, 1.7); key.position.set(1, 4, 5); S.add(key);
   const back = new T.PointLight(0x3fa8ff, 18, 6, 1.6); back.position.set(0, 1.7, -.8); S.add(back);
-  const PZ = 1.25, UPV = new T.Vector3(0, 1, 0);
+  let PZ = 1.25, PX = 0; const UPV = new T.Vector3(0, 1, 0);
   const under = new T.PointLight(0x8fe1ff, 6, 3, 2); under.position.set(0, .35, PZ + .4); S.add(under);
 
   /* ── 도우미 ── */
@@ -88,6 +88,7 @@ export function start(fig, ready) {
     heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11h34" stroke="#3A4556" stroke-width="2.6" stroke-linecap="round"/><path d="M27 11v6" stroke="#3A4556" stroke-width="2.6"/><path d="M17 26 4 21" stroke="#D8242C" stroke-width="4.5" stroke-linecap="round"/><path d="M3 22l-.5-8 4 1 1.5 7z" fill="#D8242C"/><ellipse cx="27" cy="26" rx="13.5" ry="9" fill="#D8242C"/><path d="M14 29c4 4 22 4 26 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M31 18a9 8 0 0 1 9 8h-9z" fill="#05080F"/><rect x="35" y="20" width="2.6" height="4.6" rx="1.3" fill="#9FF4FF"/><path d="M16 39h23M21 35v4M33 35v4" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="14" r="1.8" fill="#FF6A5C"/></svg>',
     helibot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5h32" stroke="#3A4556" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5v4" stroke="#3A4556" stroke-width="2.4"/><rect x="15" y="8" width="18" height="13" rx="5.5" fill="#EEF4FA"/><rect x="15" y="8" width="18" height="4" rx="2" fill="#D8242C"/><rect x="18" y="12.5" width="12" height="6" rx="2.5" fill="#05080F"/><rect x="20.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><rect x="25.4" y="13.8" width="2.2" height="3.4" rx="1.1" fill="#9FF4FF"/><ellipse cx="24" cy="30" rx="10" ry="9" fill="#D8242C"/><path d="M15 32c3 4 15 4 18 0" stroke="#fff" stroke-width="2.4" fill="none"/><ellipse cx="24" cy="27" rx="4.5" ry="3.4" fill="#05080F"/><path d="M14 27l-4 7M34 27l4 7" stroke="#D8242C" stroke-width="3.4" stroke-linecap="round"/><path d="M19 38v5M29 38v5M15 44h8M25 44h8" stroke="#C9D6E3" stroke-width="2.2" stroke-linecap="round"/><path d="M34 22l8-6" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/></svg>',
     truckbot: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="3" width="16" height="12" rx="4.5" fill="#D8242C"/><rect x="14" y="12" width="20" height="2.4" rx="1.2" fill="#B81E25"/><rect x="18.5" y="8" width="11" height="5" rx="2" fill="#05080F"/><rect x="20.6" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="25.4" y="9" width="2" height="3" rx="1" fill="#9FF4FF"/><rect x="21" y="1.5" width="3" height="2" rx=".8" fill="#FF4A3D"/><rect x="24" y="1.5" width="3" height="2" rx=".8" fill="#4A8BFF"/><rect x="13" y="16" width="22" height="15" rx="3" fill="#D8242C"/><rect x="16.5" y="18" width="15" height="4.5" rx="1.5" fill="#05080F"/><rect x="19" y="25" width="10" height="3.6" rx="1" fill="#C9D6E3"/><rect x="14.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><rect x="30.5" y="25" width="3" height="2.4" rx=".6" fill="#FFD25A"/><circle cx="10" cy="19" r="4.2" fill="#121519"/><circle cx="10" cy="19" r="2" fill="#C9D6E3"/><circle cx="38" cy="19" r="4.2" fill="#121519"/><circle cx="38" cy="19" r="2" fill="#C9D6E3"/><rect x="7.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="35.5" y="23" width="5" height="12" rx="2" fill="#D8242C"/><rect x="16" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="25.5" y="31" width="6.5" height="11" rx="2" fill="#D8242C"/><rect x="15" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/><rect x="24.5" y="42" width="8.5" height="3.4" rx="1.2" fill="#C9D6E3"/></svg>',
+    dog: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 12l2-7 3 6M34 12l3-6 2 7" fill="#1A1F2A" stroke="#1A1F2A" stroke-width="1.4" stroke-linejoin="round"/><rect x="28" y="11" width="11" height="8" rx="3.4" fill="#1A1F2A"/><rect x="36" y="14" width="9" height="5" rx="2.2" fill="#1A1F2A"/><rect x="37" y="17" width="7" height="2.4" rx="1.1" fill="#B8692E"/><rect x="31" y="13" width="3.2" height="1.8" rx=".9" fill="#9FF4FF"/><path d="M29 18l-5 6" stroke="#1A1F2A" stroke-width="5" stroke-linecap="round"/><rect x="8" y="21" width="22" height="9" rx="4.5" fill="#1A1F2A"/><rect x="12" y="26.5" width="13" height="3.5" rx="1.7" fill="#B8692E"/><rect x="12" y="19" width="9" height="2.6" rx="1.1" fill="#D8242C"/><path d="M9 24.5h20" stroke="#FF5A3C" stroke-width=".9"/><path d="M8 23l-4-5" stroke="#1A1F2A" stroke-width="2.6" stroke-linecap="round"/><path d="M12 29l-2 7 2 6M17 29l1 7-1 6M24 29l-1 7 1 6M28 29l2 7-1 6" stroke="#1A1F2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M11 36.5l2.4 0M18 36.5h1M23 36.5h1M30 36.5h1" stroke="#B8692E" stroke-width="2.6" stroke-linecap="round"/></svg>',
     truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
   };
   const nodes = [];
@@ -108,10 +109,10 @@ export function start(fig, ready) {
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
   const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
-  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot'];
-  const flowN = FK.map((k, i) => node(k, [-1.32 + i * .66, 3.86, .1], .22, i === 0));
+  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog'];
+  const flowN = FK.map((k, i) => node(k, [-1.65 + i * .66, 4.22, .1], .22, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry(2.64, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 3.86, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry(3.3, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -124,7 +125,7 @@ export function start(fig, ready) {
   wire([[-1.62, 1.92, .05], [-1.62, 2.35, -.2], [-1.9, 2.55, -.5]]); wire([[1.62, 1.92, .05], [1.62, 2.35, -.2], [1.95, 2.6, -.5]]);
   wire([[-.2, 3.22, .05], [-1.3, 3.22, -.3], [-1.7, 3.1, -.5]]); wire([[.2, 3.22, .05], [1.3, 3.22, -.3], [1.75, 3.15, -.5]]);
   wire([[-1.62, 1.52, .05], [-1.7, 1.25, -.1], [-2.0, 1.2, -.25]]); wire([[1.62, 1.52, .05], [1.7, 1.25, -.1], [2.0, 1.2, -.25]]);
-  wire([[0, 3.42, .05], [0, 3.64, .08]]); wire([[0, .54, 0], [0, .44, 0]]);
+  wire([[0, 3.42, .05], [0, 4.0, .08]]); wire([[0, .54, 0], [0, .44, 0]]);
 
   /* ── 유리 화면 4장 ── */
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
@@ -286,15 +287,44 @@ export function start(fig, ready) {
   const hbTail = G(.03, .24, -.6); hbt.add(hbTail);
   for (let i = 0; i < 2; i++) { const m = new T.Mesh(new T.BoxGeometry(.012, .22, .025), dark); m.rotation.x = i * Math.PI / 2; hbTail.add(m); }
   const hbBeacon = spr(REDG, .2, 1); hbBeacon.position.set(0, .33, -.58); hbt.add(hbBeacon);
-  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG };
-  [heliG, truckG, hbG, tbG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
+  const dogM = new T.MeshPhysicalMaterial({ color: 0x1a1f2a, metalness: .75, roughness: .25, clearcoat: 1, clearcoatRoughness: .1 });
+  const tanM = new T.MeshPhysicalMaterial({ color: 0xb8692e, metalness: .7, roughness: .3, clearcoat: .8 });
+  const dgG = G(); bot.add(dgG); const dg = G(); dgG.add(dg);
+  const dgLegs = [];
+  { const torso = new T.Mesh(new T.CapsuleGeometry(.19, .62, 8, 20), dogM); torso.rotation.z = Math.PI / 2; torso.position.y = .1; dg.add(torso);
+    const chest = new T.Mesh(new T.SphereGeometry(.23, 28, 20), dogM); chest.scale.set(1.1, 1, .9); chest.position.set(.32, .12, 0); dg.add(chest);
+    const belly = new T.Mesh(new T.CapsuleGeometry(.12, .4, 6, 16), tanM); belly.rotation.z = Math.PI / 2; belly.position.set(.1, -.03, 0); belly.scale.set(1, 1, 1.2); dg.add(belly);
+    for (const sz of [-1, 1]) { const st = new T.Mesh(new T.BoxGeometry(.7, .025, .01), ADD(0xff5a3c, .9)); st.position.set(0, .2, sz * .19); dg.add(st); }
+    const pack = new T.Mesh(new RoundedBoxGeometry(.3, .08, .2, 2, .03), red); pack.position.set(-.02, .3, 0); dg.add(pack);
+    const neck = new T.Mesh(new T.CylinderGeometry(.08, .12, .34, 16), dogM); neck.position.set(.5, .32, 0); neck.rotation.z = -.65; dg.add(neck);
+    const hd = G(.66, .5, 0); dg.add(hd); dg.userData.head = hd;
+    const sk = new T.Mesh(new RoundedBoxGeometry(.28, .18, .19, 3, .07), dogM); hd.add(sk);
+    const sn = new T.Mesh(new RoundedBoxGeometry(.26, .11, .13, 3, .045), dogM); sn.position.set(.2, -.04, 0); hd.add(sn);
+    const muz = new T.Mesh(new RoundedBoxGeometry(.16, .05, .135, 2, .02), tanM); muz.position.set(.24, -.08, 0); hd.add(muz);
+    const nose = new T.Mesh(new T.SphereGeometry(.035, 14, 10), visor); nose.position.set(.34, -.025, 0); hd.add(nose);
+    for (const sz of [-1, 1]) {
+      const e = new T.Mesh(new T.CapsuleGeometry(.022, .05, 6, 12), eyeM); e.rotation.z = Math.PI / 2; e.position.set(.07, .03, sz * .097); e.scale.z = .4; hd.add(e); eyes.push(e);
+      const gl = spr(GLOW, .18, .85); gl.position.set(.07, .03, sz * .11); hd.add(gl);
+      const brow = new T.Mesh(new T.BoxGeometry(.06, .02, .01), tanM); brow.position.set(.07, .07, sz * .097); hd.add(brow);
+      const ear = new T.Mesh(new T.ConeGeometry(.05, .22, 4), dogM); ear.position.set(-.05, .18, sz * .06); ear.rotation.set(sz * -.2, 0, .12); hd.add(ear);
+      for (const fx of [.34, -.34]) { const hip = G(fx, -.02, sz * .14); dg.add(hip);
+        const up = new T.Mesh(new T.CapsuleGeometry(.055, .2, 6, 14), dogM); up.position.y = -.14; hip.add(up);
+        const jt = new T.Mesh(new T.SphereGeometry(.05, 14, 10), silver); jt.position.y = -.27; hip.add(jt);
+        const kn = G(0, -.27, 0); hip.add(kn); const lo = new T.Mesh(new T.CapsuleGeometry(.04, .17, 6, 12), tanM); lo.position.y = -.12; kn.add(lo);
+        const paw = new T.Mesh(new RoundedBoxGeometry(.11, .05, .09, 2, .02), dogM); paw.position.set(.02, -.27, 0); kn.add(paw);
+        dgLegs.push({ hip, kn, ph: (fx > 0) === (sz > 0) ? 0 : Math.PI }); } }
+    const tail = new T.Mesh(new T.CapsuleGeometry(.03, .12, 4, 10), dogM); tail.position.set(-.55, .24, 0); tail.rotation.z = .9; dg.add(tail); dg.userData.tail = tail;
+  }
+  const dgR = spr(REDG, .18, 1), dgB = spr(BLUEG, .18, 1); dgR.position.set(-.08, .38, .05); dgB.position.set(.04, .38, -.05); dg.add(dgR, dgB);
+  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG };
+  [heliG, truckG, hbG, tbG, dgG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
   { const HG = 1.85, CY = 1.72, R0 = 1.75, UP = 1.5 * (HG - 1), OUT = 1.62 * (HG - 1) + .1;
     hub.scale.setScalar(HG);
     const rad = v => { v.x *= HG; v.y = CY + (v.y - CY) * HG; };
-    const outer = v => { if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.65) v.x += Math.sign(v.x) * OUT; };
+    const outer = v => { const y0 = v.y; if (v.y > 2.5) v.y += UP; if (Math.abs(v.x) > 1.65 && Math.abs(y0 - 4.22) > .05) v.x += Math.sign(v.x) * OUT; };
     clock.forEach(n => rad(n.position));
     [...flowN, btnLine].forEach(o => outer(o.position)); panels.forEach(q => { outer(q.g.position); q.y = q.g.position.y; });
     wires.forEach(w => { w.cur.points.forEach(q => { if (Math.hypot(q.x, q.y - CY) <= R0) rad(q); else outer(q); }); w.ln.geometry.setFromPoints(w.cur.getPoints(64)); }); }
@@ -330,26 +360,37 @@ export function start(fig, ready) {
     cam.aspect = SW / SH; cam.position.set(0, 2.1, D); cam.lookAt(0, 1.6, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const r = wrap.getBoundingClientRect(), cx = r.left - hr.left + r.width / 2, top = r.top - hr.top + r.height * .02, bot0 = r.bottom - hr.top - r.height * .02;
     const a = toWorld(cx, top), b = toWorld(cx, bot0), wl = toWorld(r.left - hr.left - r.width * .25, bot0), wr = toWorld(r.right - hr.left + r.width * .25, bot0);
-    sc = Math.max(.25, Math.min((a.y - b.y) / 7.45, (wr.x - wl.x) / 9.4));
+    sc = Math.max(.25, Math.min((a.y - b.y) / 7.8, (wr.x - wl.x) / 9.4));
     base.scale.setScalar(sc); base.position.set(b.x, b.y, 0); bot.scale.setScalar(sc * K);
-    base.updateMatrixWorld(true); pushTalk(hr);
+    base.updateMatrixWorld(true);
+    { const tb = host.querySelector('.ag-chips:not([hidden])'), tp = host.querySelector('.ag-top'); let lim = 0;
+      [tb, tp].forEach(el => { if (el && el.offsetParent !== null) { const q = el.getBoundingClientRect(); if (q.height) lim = Math.max(lim, q.bottom - hr.top); } }); lim += 16;
+      const w0 = new T.Vector3(); flowN[0].getWorldPosition(w0); w0.y += .32 * sc; const q0 = w0.project(cam), y0 = (1 - q0.y) / 2 * SH;
+      if (y0 < lim) { const b2 = toWorld(cx, bot0 + (lim - y0)); base.position.set(b2.x, b2.y, 0); base.updateMatrixWorld(true); } }
+    { const bt = host.querySelector('.ag-bottom'), lim = bt ? bt.getBoundingClientRect().top - hr.top - 10 : SH * .92;
+      let pz = 3.25; for (; pz > .6; pz -= .1) { const q = new T.Vector3(0, 0, pz + 1.3).applyMatrix4(base.matrixWorld).project(cam); if ((1 - q.y) / 2 * SH < lim) break; }
+      const nw = new T.Vector3(); clock[2].getWorldPosition(nw); const nq = nw.project(cam);
+      const p0 = new T.Vector3(0, 0, pz).applyMatrix4(base.matrixWorld).project(cam), p1 = new T.Vector3(1, 0, pz).applyMatrix4(base.matrixWorld).project(cam);
+      PZ = pz; PX = (nq.x - p0.x) / (p1.x - p0.x || 1);
+      pad.position.set(PX, .01, PZ); ripples.forEach(m => m.position.set(PX, .012, PZ)); flare.position.set(PX, .016, PZ); fpool.position.set(PX, .004, PZ * .7); under.position.set(PX, .35, PZ + .4); }
+    pushTalk(hr);
   }
-  const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); resize();
+  const ro = new ResizeObserver(resize); ro.observe(cv); ro.observe(wrap); [host.querySelector('.ag-chips'), host.querySelector('.ag-top'), host.querySelector('.ag-bottom')].forEach(el => el && ro.observe(el)); resize(); setTimeout(resize, 600); setTimeout(resize, 1800);
 
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72 };
-  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot';
+  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72, dog: .6 };
+  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog';
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
-  const park = () => new T.Vector3(base.position.x, floorY(), base.position.z + PZ * sc);
+  const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
-  let walkPh = 0, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
+  let lockAt = 0, walkPh = 0, dogPh = 0, mode = 'home', until = performance.now() / 1000 + 4, wps = [], heading = 0, lock = null, form = 'robot', prev = 'robot', mt = 1, burstAt = -9;
   const pick = () => { const z = (Math.random() * 2.6 - 1.4) * sc; const v = toWorld(SW * (.08 + Math.random() * .84), SH * (.14 + Math.random() * .58), z); v.y = Math.max(base.position.y + .9 * sc, v.y); return v; };
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
   /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
-  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78] };
+  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75] };
   const truckFits = (v, f = form) => { const u = sc * K, lo = yLow() + .02, [hx, hz, y0, y1] = DIM[f] || DIM.truck; for (const dx of [-1, 1]) for (const dz of [-hz, hz]) for (const dy of [y0, y1]) { const q = new T.Vector3(v.x + dx * hx * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
   const pickFloor = () => { for (let i = 0; i < 30; i++) { const z = base.position.z + (.5 + Math.random() * 3.4) * sc, half = (D - z) * vtan() * cam.aspect * .9; const v = new T.Vector3((Math.random() * 2 - 1) * half, floorY(), z), q = v.clone().project(cam); if (truckFits(v)) return v; } return park(); };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
@@ -362,23 +403,24 @@ export function start(fig, ready) {
   const sstep = x => x * x * (3 - 2 * x);
   function fly(t, dt, busy) {
     if (!lock && busy && (mode === 'fly' || mode === 'drive')) { mode = 'back'; wps = []; }
-    if (!lock && mode === 'home' && !busy && t > until) { const f = Math.random() < .5 ? 'heli' : 'truck'; setForm(f, t); mode = f === 'heli' ? 'fly' : 'drive'; wps = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, f === 'heli' ? pick : pickFloor); until = t + (f === 'heli' ? 3 : 5); }
+    if (!lock && mode === 'home' && !busy && t > until) { const f = ['heli', 'helibot', 'truck', 'truckbot', 'dog'][Math.floor(Math.random() * 5)]; setForm(f, t); mode = AIR(f) ? 'fly' : 'drive'; wps = Array.from({ length: 3 + Math.floor(Math.random() * 3) }, AIR(f) ? pick : pickFloor); until = t + (AIR(f) ? 3 : 5); }
+    if (lock && t - lockAt > 20) { lock = null; mark(); if (!wps.length) mode = 'back'; }
     if (lock) { if (!wps.length) { wps = [AIR(lock) ? pick() : pickFloor()]; until = t + (AIR(lock) ? 3 : 5); } }
     let tgt = home();
     if (mode === 'fly' || mode === 'drive') {
       tgt = wps[0] || tgt;
       if (GROUND(form)) { tgt = tgt.clone(); tgt.y = floorY(); }
       if (wps.length && (pos.distanceTo(tgt) < .35 * sc || t > until)) { wps.shift(); until = t + (mode === 'drive' ? 5 : 3); if (!wps.length && !lock) mode = 'back';
-        else if (!lock && Math.random() < .45) { const sw = { heli: 'helibot', helibot: 'heli', truck: 'truckbot', truckbot: 'truck' }[form]; if (sw) { setForm(sw, t); until = t + 4; } } }
+        else if (!lock && Math.random() < .45) { const sw = { heli: 'helibot', helibot: 'heli', truck: Math.random() < .5 ? 'truckbot' : 'dog', truckbot: Math.random() < .5 ? 'truck' : 'dog', dog: Math.random() < .5 ? 'truck' : 'truckbot' }[form]; if (sw) { setForm(sw, t); until = t + 4; } } }
     }
     if (mode === 'back') {
       tgt = GROUND(form) ? park() : home();
-      if (pos.distanceTo(tgt) < .12 * sc) { if (form !== 'robot') setForm('robot', t); if (form === 'robot' && pos.distanceTo(home()) < .1 * sc) { mode = 'home'; until = t + 5 + Math.random() * 4; } }
+      if (pos.distanceTo(tgt) < .12 * sc) { if (form !== 'robot') setForm('robot', t); if (form === 'robot' && pos.distanceTo(home()) < .1 * sc) { mode = 'home'; until = t + 3 + Math.random() * 3; } }
     }
     const car = GROUND(form), walker = form === 'truckbot';
     const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = (walker ? 1.7 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
     if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
     if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
@@ -388,7 +430,7 @@ export function start(fig, ready) {
     if (form === 'robot' || form === 'helibot' || walker) { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
     else {
       if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
-      else if (form === 'heli' && !wps.length) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
+      else if ((form === 'heli' || form === 'dog') && hv < .05 * mx) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
       if (form === 'heli') { rz = -Math.min(.4, hv / mx * .6) + .04 * Math.sin(t * 2); rx = .05 * Math.sin(t * 1.3); }
       if (form === 'truck') { truck.position.y = .008 * Math.sin(t * 30) * Math.min(1, hv / mx * 3); wheels.forEach(w => { w.rotation.z -= hv * dt / (.14 * .83 * sc * K); }); }
     }
@@ -411,14 +453,18 @@ export function start(fig, ready) {
       const wv = Math.min(1, hv / mx * 2.5); walkPh += hv * dt / (.2 * sc * K); const sw = Math.sin(walkPh) * .55 * wv;
       tbLegs[0].rotation.x = sw; tbLegs[1].rotation.x = -sw; tbArms[0].rotation.x = -sw * .8; tbArms[1].rotation.x = sw * .8; tb.position.y = Math.abs(Math.sin(walkPh)) * .035 * wv;
       if (wv < .1) { tbArms[0].rotation.z = -.08 - .1 * Math.sin(t * 2); tbArms[1].rotation.z = .08 + .1 * Math.sin(t * 2); } }
+    if (dgG.visible) { const wv = Math.min(1, hv / mx * 2.5); dogPh += hv * dt / (.13 * sc * K);
+      dgLegs.forEach(l => { const a = Math.sin(dogPh + l.ph); l.hip.rotation.z = a * .55 * wv; l.kn.rotation.z = Math.max(0, -Math.cos(dogPh + l.ph)) * .7 * wv; });
+      dg.position.y = Math.abs(Math.sin(dogPh)) * .025 * wv; dg.userData.head.rotation.z = .06 * Math.sin(t * 1.5) - .05 * wv; dg.userData.tail.rotation.z = .9 + .25 * Math.sin(t * (wv > .1 ? 14 : 5));
+      const on = Math.sin(t * 12) > 0; dgR.material.opacity = on ? 1 : .08; dgB.material.opacity = on ? .08 : 1; }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
   /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
   const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
   const mark = () => bar.querySelectorAll('.ag-form').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (lock || 'robot'))));
-  function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; wps = []; } mark(); }
-  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  function choose(k) { const t = performance.now() / 1000; if (k === 'robot') { lock = null; setForm('robot', t); mode = 'back'; wps = []; } else { lock = k; lockAt = t; setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; wps = []; } mark(); }
+  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
   function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
@@ -429,7 +475,7 @@ export function start(fig, ready) {
     if (!lock || e.target.closest('.ag-forms')) return; const px = e.clientX - hr.left, py = e.clientY - hr.top;
     if (AIR(lock)) { const v = toWorld(px, py, 0); v.y = Math.max(base.position.y + .9 * sc, v.y); wps = [v]; }
     else { ndc.set(px / SW * 2 - 1, -(py / SH) * 2 + 1); ray.setFromCamera(ndc, cam); fplane.constant = -floorY(); const v = ray.ray.intersectPlane(fplane, new T.Vector3()); if (!v || v.z > D - 2.5) return; if (!truckFits(v)) { for (let k = 1; k <= 12; k++) { const w = v.clone().lerp(park(), k / 12); if (truckFits(w)) { wps = [w]; break; } } } else wps = [v]; }
-    until = performance.now() / 1000 + 6; };
+    until = performance.now() / 1000 + 6; lockAt = performance.now() / 1000; };
   cv.parentElement.addEventListener('pointerdown', onTap);
 
   /* ── 움직임 ── */
@@ -479,7 +525,7 @@ export function start(fig, ready) {
     dr1.rotation.y = t * .4 * f; dr2.rotation.y = -t * .7 * f; dr3.rotation.y = t * .15;
     ripples.forEach((m, i) => { const q = ((t * .45 + i / 3) % 1); m.scale.setScalar(.4 + q * 1.6); m.material.opacity = .6 * (1 - q); });
     flare.material.opacity = .7 + .25 * Math.sin(t * 5); core.material.opacity = .8 + .2 * Math.sin(t * 9);
-    const top = Math.max(.1, clock[2].position.y - .21); const on = .5 + .5 * near; beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; const bA = new T.Vector3(0, top, clock[2].position.z), bB = new T.Vector3(0, .01, PZ), bd = bA.clone().sub(bB), bl = bd.length(); bd.normalize(); [beam, core, coreW].forEach(o => { o.position.copy(bB).addScaledVector(bd, bl / 2); o.quaternion.setFromUnitVectors(UPV, bd); o.scale.y = bl; });
+    const top = Math.max(.1, clock[2].position.y - .21); const on = .5 + .5 * near; beam.material.opacity = .55 * on; core.material.opacity *= on; coreW.material.opacity = .35 * on; const bA = new T.Vector3(0, top, clock[2].position.z), bB = new T.Vector3(PX, .01, PZ), bd = bA.clone().sub(bB), bl = bd.length(); bd.normalize(); [beam, core, coreW].forEach(o => { o.position.copy(bB).addScaledVector(bd, bl / 2); o.quaternion.setFromUnitVectors(UPV, bd); o.scale.y = bl; });
     motes.forEach(m => { const u = m.userData, q = (t * u.s + u.o) % 1; m.position.copy(bB).addScaledVector(bd, q * bl).add(new T.Vector3(Math.cos(u.a + t) * u.r * (1 - q), 0, Math.sin(u.a + t) * u.r * (1 - q))); m.material.opacity = Math.sin(q * Math.PI); });
     wires.forEach(w => { const q = (t * w.sp * f + w.o) % 1; w.m.position.copy(w.cur.getPoint(q)); w.m.material.opacity = Math.sin(q * Math.PI); });
     nodes.forEach((n, i) => { n.position.z = (n.userData.z ??= n.position.z) + .03 * Math.sin(t * 1.4 + i); });
