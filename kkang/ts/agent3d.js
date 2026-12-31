@@ -545,6 +545,16 @@ export function start(fig, ready, opt = {}) {
     FANTF = { robot: lordG, truck: knightG, helibot: wizG, truckbot: dkG, dog: elfG, spart: spG, delf: deG, heli: drkG, cock: ckG, station: eaG };
     for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
   }
+  /* 판타지: 보내 주신 그림에서 오려 낸 캐릭터를 그대로 띄운다 (늘 화면 쪽을 보는 그림판) */
+  const FSP = {}, FACE = { robot: -1, truck: -1, helibot: 1, truckbot: 1, dog: 1, spart: -1, delf: 1, heli: 1, cock: 1, station: 1 };
+  if (FANT) { for (const g of Object.values(FANTF)) bot.remove(g); lordIn = null; wizOrb = null;
+    const IMG = { robot: ['lord', .915], truck: ['knight', .969], helibot: ['wizard', .904], truckbot: ['bear', 1.151], dog: ['elf', .982], spart: ['dknight', .89], delf: ['wolf', .894], heli: ['drake', 1.099], cock: ['cock', .925], station: ['dragon', 3.593] };
+    const ld = new T.TextureLoader(); FANTF = {};
+    for (const [k, [n, asp]] of Object.entries(IMG)) { const tex = ld.load(new URL(`../media/fant/${n}.webp`, import.meta.url).href); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+      const h = k === 'station' ? 1.75 : k === 'truckbot' ? 1.2 : 1.32, sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, alphaTest: .04, toneMapped: false, fog: false }));
+      sp.center.set(.5, 0); sp.scale.set(h * asp, h, 1); sp.name = 'fspr'; sp.userData.w = h * asp; sp.userData.h = h; sp.renderOrder = 2;
+      const g = G(); g.add(sp); bot.add(g); FANTF[k] = g; FSP[k] = sp; PARTS[k] = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; } }
+  let fDir = 1;
   function animParts(P, t, ph, wv) {
     P.tleg.forEach(o => { o.rotation.x = Math.sin(ph) * .55 * wv * o.userData.s; }); P.tarm.forEach(o => { o.rotation.x = Math.sin(ph) * .44 * wv * o.userData.s; });
     const fl = .15 + .55 * (.5 + .5 * Math.sin(t * 9)); P.wingZ.forEach(o => { o.rotation.z = o.userData.s * (fl - .3); }); P.wingX.forEach(o => { o.rotation.x = -o.userData.s * (fl - .25); });
@@ -620,6 +630,7 @@ export function start(fig, ready, opt = {}) {
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
   const TH = .36 * .83 / .95, GH = FANT ? { truck: .61, dog: .61, delf: .61, spart: .61, cock: .62, truckbot: .69, station: .78 } : { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
   const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon', GROUND = f => !!FORMS[f] && f !== 'robot' && !AIR(f);
+  for (const [k, sp] of Object.entries(FSP)) sp.userData.y0 = sp.position.y = GROUND(k) ? -(GH[k] || TH) - .02 : -sp.userData.h * .5;
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
@@ -706,7 +717,8 @@ export function start(fig, ready, opt = {}) {
       stLegs[0].rotation.x = sw; stLegs[1].rotation.x = -sw; stArms[0].rotation.x = -sw * .9; stArms[1].rotation.x = sw * .9; st.position.y = Math.abs(Math.sin(stPh)) * .05 * wv; st.rotation.z = .03 * Math.sin(stPh) * wv;
       if (wv < .1) { stArms[0].rotation.z = -.12 - .15 * Math.sin(t * 1.6); stArms[1].rotation.z = .12 + .15 * Math.sin(t * 1.6); }
       const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; stTop.material.opacity = Math.sin(t * 6) > .3 ? 1 : .15; stFlag.rotation.y = .35 * Math.sin(t * 4); stFlag.scale.x = 1 - .12 * Math.abs(Math.sin(t * 5)); stNoz.material.opacity = .4 + .35 * Math.sin(t * 8); }
-    if (FANT) { fph += hv * dt / (.2 * sc * K); const wv = Math.min(1, hv / mx * 2.5); for (const k of [form, prev]) if (FORMS[k] && FORMS[k].visible && PARTS[k]) animParts(PARTS[k], t, fph, wv);
+    if (FANT) { fph += hv * dt / (.2 * sc * K); const wv = Math.min(1, hv / mx * 2.5); if (vel.x > .15 * sc) fDir = 1; else if (vel.x < -.15 * sc) fDir = -1;
+      for (const k of [form, prev]) { const sp = FSP[k]; if (!sp) continue; const air = !GROUND(k); sp.scale.x = sp.userData.w * fDir * FACE[k]; sp.position.y = sp.userData.y0 + (air ? .05 * Math.sin(t * 2.4) : Math.abs(Math.sin(fph)) * .06 * wv); sp.material.rotation = air ? .05 * Math.sin(t * 1.7) : Math.sin(fph) * .06 * wv; } for (const k of [form, prev]) if (FORMS[k] && FORMS[k].visible && PARTS[k]) animParts(PARTS[k], t, fph, wv);
       if (wizOrb) { wizOrb.material.opacity = .6 + .35 * Math.sin(t * 5); wizOrb.scale.setScalar(.45 + .08 * Math.sin(t * 7)); }
       if (FORMS.helibot.visible) FORMS.helibot.position.y = .05 * Math.sin(t * 2); }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
@@ -760,15 +772,20 @@ export function start(fig, ready, opt = {}) {
       else { if (!c.wps.length || c.pos.distanceTo(c.wps[0]) < .35 * sc || t > c.until) { { let best = null, bd = -1; for (let n = 0; n < (air ? 4 : 8); n++) { const v = air ? pick() : pickFloor(c.f, n % 2 ? c.pos : v0.set(-c.pos.x, 0, 0)); let md = 1e9; for (const o of clones) if (o !== c && AIR(o.f) === air) { md = Math.min(md, v.distanceTo(o.pos), o.wps[0] ? v.distanceTo(o.wps[0]) : 1e9); } if (md > bd) { bd = md; best = v; } } c.wps = [best]; } c.until = t + (air ? 2.6 : 4); } tgt = c.wps[0]; }
       const k = air ? 2.6 : 2.2, dmp = air ? 2.2 : 2.6, mx = (air ? 4.5 : c.f === 'truckbot' ? 1.9 : 2.6) * sc;
       c.vel.addScaledVector(tgt.clone().sub(c.pos), (back ? 4 : k) * dt).multiplyScalar(Math.max(0, 1 - dmp * dt)); if (c.vel.length() > mx * (back ? 1.6 : 1)) c.vel.setLength(mx * (back ? 1.6 : 1));
-      if (!back && age > .4) for (const o of clones) { if (o === c || AIR(o.f) !== air || t < o.born) continue; const dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z, dy = air ? c.pos.y - o.pos.y : 0, d = Math.hypot(dx, dy, dz), md = (air ? 1.5 : 2.1) * u;
+      if (!back && age > .4) for (const o of clones) { if (o === c || AIR(o.f) !== air || t < o.born) continue; const dx = c.pos.x - o.pos.x, dz = (c.pos.z - o.pos.z) * (FANT ? .6 : 1), dy = air ? c.pos.y - o.pos.y : 0, d = Math.hypot(dx, dy, dz), md = (FANT ? (air ? 2.2 : 2.9) : (air ? 1.5 : 2.1)) * u;
         if (d < md && d > 1e-4) { const f = (md - d) / md * 9 * sc * dt; c.vel.x += dx / d * f; c.vel.z += dz / d * f; if (air) c.vel.y += dy / d * f; if (d < md * .7) { c.pos.x += dx / d * (md * .7 - d) * .5; c.pos.z += dz / d * (md * .7 - d) * .5; } } }
+      if (FANT && !back && age > .4) { // 화면에서 그림끼리 겹치지 않게 옆으로 민다
+        const q = c.pos.clone().project(cam), qt = c.pos.clone().add(v0.set(0, (FSP[c.f] ? FSP[c.f].userData.h : 1.3) * u, 0)).project(cam), ch = Math.abs(qt.y - q.y), cw = ch * (FSP[c.f] ? FSP[c.f].userData.w / FSP[c.f].userData.h : 1) * SH / SW;
+        for (const o of [...clones, { f: form, pos: bot.position, born: bot.visible ? 0 : 1e9 }]) { if (o === c || t < o.born) continue; const r = o.pos.clone().project(cam), oh = ch, ow = oh * (FSP[o.f] ? FSP[o.f].userData.w / FSP[o.f].userData.h : 1) * SH / SW;
+          const ox = (cw + ow) * .5 * .92 - Math.abs(q.x - r.x), oy = ch * .85 - Math.abs((q.y + (air ? 0 : ch * .5)) - (r.y + (AIR(o.f) ? 0 : oh * .5)));
+          if (ox > 0 && oy > 0) { const sx = q.x >= r.x ? 1 : -1; c.vel.x += sx * Math.min(ox, .5) * (o.wps ? 30 : 55) * sc * dt; if (!o.wps && ox > .08) c.pos.x += sx * ox * .08 * sc; if (air) c.vel.y += (q.y >= r.y ? 1 : -1) * Math.min(oy, .3) * 8 * sc * dt; else c.vel.z += (q.y >= r.y ? -1 : 1) * Math.min(oy, .3) * 6 * sc * dt; } } }
       c.pos.addScaledVector(c.vel, dt);
       if (!air && !back && age > .5) { c.pos.y = L(c.pos.y, floorY(c.f), 1 - Math.exp(-dt * 6)); c.vel.y *= .9; }
       const hv = Math.hypot(c.vel.x, c.vel.z), wv = Math.min(1, hv / mx * 2.5);
       if (FANT || c.f === 'helibot' || c.f === 'truckbot' || c.f === 'demon') c.hd += wrapA(Math.atan2(c.vel.x, Math.max(.2, c.vel.z + .6 * c.vel.length())) * .9 - c.hd) * (1 - Math.exp(-dt * 4));
       else if (hv > .12 * mx) c.hd += wrapA(Math.atan2(-c.vel.z, c.vel.x) - c.hd) * (1 - Math.exp(-dt * 4));
       const grow = sstep(Math.min(1, age / .6)), shrink = back ? Math.min(1, c.pos.distanceTo(hm) / (1.6 * sc)) : 1, s1 = grow * shrink;
-      c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1)); c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2;
+      c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1)); if (FANT) { const sp = c.sp || (c.sp = c.m.getObjectByName('fspr')); if (sp) { if (c.vel.x > .15 * sc) c.fd = 1; else if (c.vel.x < -.15 * sc) c.fd = -1; sp.scale.x = sp.userData.w * (c.fd || 1) * FACE[c.f]; sp.position.y = sp.userData.y0 + (air ? .05 * Math.sin(t * 2.4 + c.born) : Math.abs(Math.sin(c.ph)) * .06 * wv); } } c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2;
       c.parts.spinY.forEach(o => { o.rotation.y += dt * 25; }); c.parts.spinZ.forEach(o => { o.rotation.z += dt * 40; }); c.parts.spinX.forEach(o => { o.rotation.x += dt * 36; });
       c.parts.wheel.forEach(o => { o.rotation.z -= hv * dt / (.14 * .83 * u); });
       c.ph += hv * dt / ((c.f === 'dog' ? .13 : .2) * u);

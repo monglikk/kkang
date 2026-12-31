@@ -1804,3 +1804,7 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 /* 폴더 단추는 자리를 transform 으로 옮기므로, 처음 나타나는 효과는 filter 로만 */
 .st-node { animation-name: stUpN; }
 @keyframes stUpN { from { filter: opacity(0) blur(2px); } to { filter: none; } }
+
+/* 큰 유성 (첫 화면 · 관리자 첫 화면) */
+.st-bg > .st-meteor { position: absolute; left: 0; top: 0; height: 4px; margin-top: -2px; transform-origin: 0 50%; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, rgba(255,140,60,0) 0, rgba(255,170,90,.35) 45%, rgba(255,230,190,.9) 88%, #fff 100%); filter: drop-shadow(0 0 6px rgba(255,190,120,.9)) drop-shadow(0 0 18px rgba(255,120,40,.6)); will-change: transform, opacity; }
+.st-bg > .st-meteor::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff6e0 30%, rgba(255,190,110,.7) 55%, rgba(255,120,40,0) 75%); box-shadow: 0 0 22px 8px rgba(255,170,80,.55); }

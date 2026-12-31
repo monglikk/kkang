@@ -97,9 +97,22 @@
   /* 시계 — 24시간 · 1초마다 */
   const DAY = ['일', '월', '화', '수', '목', '금', '토'], p2 = n => String(n).padStart(2, '0');
   const tick = () => { const d = new Date(); if (!$('stHm')) return; $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
-  let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); fireFx(); };
+  let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); fireFx(); meteorFx(); };
   /* 바탕 아래쪽에서 타오르는 불꽃: 첫 화면은 날씨 줄 높이까지, 폴더 화면은 아래쪽에 은은하게 */
-  let fireRaf = 0;
+  let fireRaf = 0, metT = 0;
+  /* 큰 유성: 3초마다 화면 전체를 1시 → 8시, 10시 → 4시 쪽으로 번갈아 떨어진다 (첫 화면 · 관리자 첫 화면) */
+  function meteorFx() {
+    clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
+    let n = 0;
+    const fall = () => { if (document.hidden || !bg.isConnected) return; const [from, to] = n++ % 2 ? [10, 4] : [1, 8];
+      const [x0, y0] = at(from), [x1, y1] = at(to), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, big = Math.min(innerWidth, innerHeight);
+      const m = document.createElement('i'); m.className = 'st-meteor'; m.style.width = Math.round(big * .45 + 120) + 'px'; bg.appendChild(m);
+      const tf = (x, y) => `translate(${x}px, ${y}px) rotate(${ang}deg) translateX(-100%)`;
+      const an = m.animate([{ transform: tf(x0, y0), opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 }, { transform: tf(x1, y1), opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.35,.1,.6,1)' });
+      an.onfinish = () => m.remove(); };
+    fall(); metT = setInterval(fall, 3000);
+  }
   function fireFx() {
     cancelAnimationFrame(fireRaf); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash')) return;
     const cv = document.createElement('canvas'); cv.className = 'st-fire'; bg.appendChild(cv); const g = cv.getContext('2d'); if (!g) return;
