@@ -65,7 +65,7 @@ const KKAgent = (() => {
         <g class="rb-mouth" filter="url(#rbGl)" fill="#FFD9A8"><rect x="50.5" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="54.7" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="58.8" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="62.9" y="102.5" width="2.4" height="2.4" rx="1.2"/><rect x="67.1" y="102.5" width="2.4" height="2.4" rx="1.2"/></g>
       </g></g>
     </g></svg><span class="ag-spark"><i></i><i></i><i></i><i></i></span><span class="rb-say" id="agBubble"></span></div>`;
-  let fig = null, waveT = 0, three = null;
+  let fig = null, waveT = 0, three = null, theme = 'fire';
   /* ── 본체 v11: 은빛 AI 로봇이 투명한 홀로그램 화면(올라가는 그래프 · 막대 · 확인 표시 · 톱니)을 가리킨다. 밝은 배경 · 빛나는 수평선.
      마디: 목(104,182) · 어깨(62|146,200) · 팔꿈치(…,228) · 엉덩이(86|122,272) · 무릎(…,294). 상태는 .ag-fig 의 class 로만 바뀐다(transform · opacity 만 움직임) */
   function coreHTML() {
@@ -153,16 +153,19 @@ const KKAgent = (() => {
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
   function mount(slots, a) {
     api = a || {}; (Array.isArray(slots) ? slots : [slots]).filter(Boolean).forEach(slot => {
-      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button>`;
-      slot.querySelector('.ag-btn').onclick = open; });
+      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button><button class="ag-btn2" aria-label="판타지 에이전트와 대화하기" title="판타지 에이전트(군주 · 기사 · 요정 · 마법사 · 몬스터)"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 21l5.5 6.5L19.5 15l4.5 12.5L28.5 15l5 12.5L39 21l-3 15H12z" fill="#F2C14E" stroke="#8A5A16" stroke-width="1.2" stroke-linejoin="round"/><rect x="12" y="36" width="24" height="5" rx="1.6" fill="#F2C14E"/><circle cx="24" cy="31" r="2.4" fill="#D8242C"/><circle cx="16.5" cy="32" r="1.6" fill="#7FE6FF"/><circle cx="31.5" cy="32" r="1.6" fill="#7FE6FF"/></svg><b>판타지</b></button>`;
+      slot.querySelector('.ag-btn').onclick = () => open('fire'); slot.querySelector('.ag-btn2').onclick = () => open('fantasy'); });
   }
 
   /* ── 대화창 ── */
-  function open() {
+  function open(th) {
+    th = th === 'fantasy' ? 'fantasy' : th === 'fire' || !panel ? 'fire' : theme;
+    if (panel && th !== theme) { try { three && three.stop(); } catch (e) { } panel.remove(); panel = null; three = null; fig = null; }
+    theme = th;
     if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); emoLoop(); setTimeout(wave, 300); focusIn(); return; }
-    panel = document.createElement('section'); panel.className = 'ag-full'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
+    panel = document.createElement('section'); panel.className = 'ag-full' + (theme === 'fantasy' ? ' ag-fantasy' : ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div>
-      <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>KKANG 에이전트</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
+      <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>${theme === 'fantasy' ? '판타지 에이전트' : 'KKANG 에이전트'}</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
       <div class="ag-chips ag-chips-top" id="agChips"></div>
       <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
@@ -175,7 +178,7 @@ const KKAgent = (() => {
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
     /* 진짜 3D 본체(WebGL) — 안 되면 그대로 SVG 그림 */
     panel.classList.add('ag-wait3d'); const done3d = () => panel && panel.classList.remove('ag-wait3d'); setTimeout(done3d, 8000);
-    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => { const r = m.start(fig, done3d); three = r || null; if (!r) done3d(); }).catch(done3d); } catch (e) { done3d(); }
+    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => { const r = m.start(fig, done3d, { theme }); three = r || null; if (!r) done3d(); }).catch(done3d); } catch (e) { done3d(); }
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
@@ -279,24 +282,42 @@ const KKAgent = (() => {
     ['robot', ['기본', '원래', '처음모습', '원상태', '본래', '돌아와']],
     ['auto', ['자동', '알아서', '마음대로', '자유롭게', '풀어']],
   ];
+  const FORMWORD_F = [
+    ['merge', ['합체', '거대한용', '땅의용', '거대용', '큰용', '대지의용']],
+    ['all', ['분신', '전부나와', '다나와', '모두나와', '다같이나와', '전부보여', '전부변신', '모든모습', '다보여']],
+    ['truckbot', ['흑기사', '검은기사', '어둠의기사', '데스나이트']],
+    ['demon', ['마왕', '악마', '염소', '바포']],
+    ['heli', ['작은용', '드레이크', '날개용', '와이번', '새끼용']],
+    ['helibot', ['마법사', '위저드', '법사']],
+    ['dog', ['요정', '엘프']],
+    ['truck', ['기사', '나이트']],
+    ['robot', ['군주', '왕으로', '임금', '기본', '원래', '처음모습', '원상태', '본래', '돌아와']],
+    ['auto', ['자동', '알아서', '마음대로', '자유롭게', '풀어']],
+  ];
+  const FORMNAME_F = { robot: '군주', truck: '기사', dog: '요정', helibot: '마법사', truckbot: '흑기사', demon: '염소뿔 마왕', heli: '작은 용', all: '분신술', merge: '거대한 땅의 용', auto: '자동 변신' };
   const FORMNAME = { robot: '기본 깡이', heli: '소방헬기', helibot: '소방헬기 로봇', truck: '소방차', truckbot: '소방차 로봇', dog: '로봇개', all: '분신술', merge: '소방서 로봇', auto: '자동 변신' };
   function formIntent(t) {
     const verb = /변신|바꿔|바꾸|바뀌|모습|되어|되줘|돼줘|돼봐|되봐|변해|해줘|해봐|보여줘|나와|돌아와|대로|으로|로가|해주세요|모드/.test(t);
-    for (const [k, ws] of FORMWORD) if (ws.some(w => t.includes(w))) { if (k === 'merge' || k === 'all' || verb) return k; }
+    for (const [k, ws] of (theme === 'fantasy' ? FORMWORD_F : FORMWORD)) if (ws.some(w => t.includes(w))) { if (k === 'merge' || k === 'all' || verb) return k; }
     if (/변신/.test(t)) return 'any';
     return null;
   }
   function doForm(k) {
     if (!three || !three.form) return answer('변신은 3D 화면에서만 할 수 있어요. 이 기기에서는 3D 화면이 켜지지 않았어요.');
-    if (k === 'any') return answer('어떤 모습으로 변신할까요?', [], [{ t: '소방헬기', q: '헬기로 변신해줘' }, { t: '헬기 로봇', q: '헬기로봇으로 변신해줘' }, { t: '소방차', q: '소방차로 변신해줘' }, { t: '소방차 로봇', q: '소방차로봇으로 변신해줘' }, { t: '로봇개', q: '로봇개로 변신해줘' }, { t: '분신술', q: '분신술 보여줘' }, { t: '합체', q: '합체해줘' }]);
-    const r = three.form(k), n = FORMNAME[k];
+    const F = theme === 'fantasy', NM = F ? FORMNAME_F : FORMNAME, base = F ? '군주' : '기본 깡이', big = F ? '거대한 땅의 용' : '소방서 로봇', cnt = F ? '여섯' : '다섯';
+    if (k === 'any') return answer('어떤 모습으로 변신할까요?', [], F
+      ? [{ t: '기사', q: '기사로 변신해줘' }, { t: '요정', q: '요정으로 변신해줘' }, { t: '마법사', q: '마법사로 변신해줘' }, { t: '흑기사', q: '흑기사로 변신해줘' }, { t: '마왕', q: '마왕으로 변신해줘' }, { t: '작은 용', q: '작은용으로 변신해줘' }, { t: '분신술', q: '분신술 보여줘' }, { t: '합체', q: '합체해줘' }]
+      : [{ t: '소방헬기', q: '헬기로 변신해줘' }, { t: '헬기 로봇', q: '헬기로봇으로 변신해줘' }, { t: '소방차', q: '소방차로 변신해줘' }, { t: '소방차 로봇', q: '소방차로봇으로 변신해줘' }, { t: '로봇개', q: '로봇개로 변신해줘' }, { t: '분신술', q: '분신술 보여줘' }, { t: '합체', q: '합체해줘' }]);
+    const r = three.form(k), n = NM[k];
+    if (r === 'none') return answer(`이 에이전트에는 그 모습이 없어요. ${F ? '군주 · 기사 · 요정 · 마법사 · 흑기사 · 마왕 · 작은 용' : '기본 · 헬기 · 헬기로봇 · 소방차 · 소방차로봇 · 로봇개'} 중에서 골라 주세요.`);
     if (k === 'auto') return answer('네, 이제 다시 <b>알아서 변신</b>하며 돌아다닐게요.');
     if (r === 'already') return answer(`지금 <b>${n}</b> 모습이에요. 10초 더 이 모습으로 있을게요.`);
-    if (k === 'robot') return answer('네, <b>기본 깡이</b>로 돌아왔어요. 10초 뒤에는 다시 알아서 변신해요.');
-    if (k === 'all') return answer('<b>분신술!</b> 빛 구슬로 모였다가 다섯 모습으로 나뉘어요. 10초 뒤에 다시 모여요. 그동안 "합체해 줘"라고 하시면 소방서 로봇이 돼요.');
-    if (k === 'merge') return answer(r === 'merge-soon' ? '먼저 <b>분신술</b>로 모두 나온 뒤에 <b>합체</b>해서 소방서 로봇이 될게요!' : '<b>합체!</b> 모두 모여 <b>소방서 로봇</b>이 돼요. 15초 뒤에 기본 깡이로 돌아와요.');
+    if (k === 'robot') return answer(`네, <b>${base}</b>(으)로 돌아왔어요. 10초 뒤에는 다시 알아서 변신해요.`);
+    if (k === 'all') return answer(`<b>분신술!</b> 빛 구슬로 모였다가 ${cnt} 모습으로 나뉘어요. 10초 뒤에 다시 모여요. 그동안 "합체해 줘"라고 하시면 <b>${big}</b>(이)가 돼요.`);
+    if (k === 'merge') return answer(r === 'merge-soon' ? `먼저 <b>분신술</b>로 모두 나온 뒤에 <b>합체</b>해서 ${big}(이)가 될게요!` : `<b>합체!</b> 모두 모여 <b>${big}</b>(이)가 돼요. 15초 뒤에 ${base}(으)로 돌아와요.`);
     return answer(`네, <b>${n}</b>(으)로 변신할게요! 10초 뒤에는 다시 알아서 변신하며 돌아다녀요.<br><small>같은 단추를 한 번 더 누르면 바로 풀려요.</small>`);
   }
+
   async function reply(q, t) {
     { const k = formIntent(t); if (k && !/교안|자료|문서|메모|일정|사진|폴더|파일|찾/.test(t)) return doForm(k); }
     if (/^(안녕|하이|hi|hello|반가)/.test(t)) return answer(`안녕하세요! 저는 ${NAME}예요. 기능을 찾거나, 교안 · 일정 · 메모 · 사진을 찾아 열어 드릴게요.`);

@@ -766,7 +766,7 @@ html.at-start .start { --or: #FF8A3D; --or2: #FFB86B; position: fixed; inset: 0;
 .st-ring { position: absolute; left: 0; right: 0; bottom: 4%; width: 100%; height: auto; aspect-ratio: 10 / 3.7; overflow: visible; animation: stUp .9s .3s cubic-bezier(.2, .7, .2, 1) both; } .st-dash { animation: stSpin 40s linear infinite; transform-origin: 500px 150px; } .st-arc { animation: stArc 4s ease-in-out infinite; }
 @keyframes stSpin { to { stroke-dashoffset: -480; } } @keyframes stArc { 50% { opacity: .45; } }
 .st-nodes { position: absolute; inset: 0; pointer-events: none; }
-.st-node { position: absolute; translate: -50% -50%; will-change: left, top, scale; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 17%; padding: 0; border: 0; background: none; color: #F2F4F8; font: inherit; cursor: pointer; animation: stUp .7s calc(.5s + var(--d)) cubic-bezier(.2, .7, .2, 1) both; }
+.st-node { position: absolute; translate: -50% -50%; will-change: transform; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 17%; padding: 0; border: 0; background: none; color: #F2F4F8; font: inherit; cursor: pointer; animation: stUp .7s calc(.5s + var(--d)) cubic-bezier(.2, .7, .2, 1) both; }
 .st-nic { width: clamp(46px, 5.6vw, 84px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, rgba(255, 160, 90, .3), rgba(40, 18, 8, .85) 70%); border: 1.5px solid rgba(255, 170, 110, .55); box-shadow: 0 0 18px rgba(255, 120, 40, .35), inset 0 0 12px rgba(255, 140, 60, .25); color: var(--or2); transition: transform .2s, box-shadow .2s; }
 .st-nic svg { width: 48%; height: 48%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .st-node b { margin-top: 4px; font-size: clamp(13px, 1.15vw, 19px); font-weight: 700; color: #fff; white-space: nowrap; text-shadow: 0 2px 8px #000; } .st-node small { max-width: 100%; font-size: clamp(11px, .85vw, 14px); color: #B8BFCC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 8px #000; }
@@ -1792,3 +1792,15 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .st-bg > canvas.st-fire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to top, #000 0, #000 35%, rgba(0,0,0,.6) 70%, transparent 100%); mask-image: linear-gradient(to top, #000 0, #000 35%, rgba(0,0,0,.6) 70%, transparent 100%); }
 .start .st-note, .start .st-hint { text-shadow: 0 1px 6px #000, 0 0 3px #000; }
 .start .st-note { background: rgba(8, 5, 4, .55); border-radius: 999px; padding: 4px 14px; width: fit-content; margin-left: auto; margin-right: auto; }
+/* 두 번째 에이전트(판타지) 단추 */
+.ag-btn2 { display: grid; justify-items: center; gap: 2px; margin: 4px auto 0; padding: 2px; border: 0; background: none; color: #F2E2B8; font: inherit; cursor: pointer; }
+.ag-btn2 svg { width: 52px; height: 52px; padding: 7px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a2a7a, #1a0f2e 70%); box-shadow: 0 0 0 1.5px rgba(242, 193, 78, .7), 0 0 18px rgba(150, 90, 255, .45); transition: transform .2s; }
+.ag-btn2:hover svg, .ag-btn2:focus-visible svg { transform: scale(1.08); }
+.ag-btn2 b { font-size: 13px; letter-spacing: .04em; }
+.st-agent.wide .ag-btn2 svg { width: 44px; height: 44px; padding: 6px; }
+@media (max-aspect-ratio: 1/1) { .st-top .st-agent:not(.wide) .ag-btn2 { margin-top: 2px; } .st-top .st-agent:not(.wide) .ag-btn2 svg { width: 40px; height: 40px; padding: 5px; } .st-top .st-agent:not(.wide) .ag-btn2 b { font-size: 11px; } }
+/* 판타지 에이전트 화면은 보라 · 금빛 */
+.ag-full.ag-fantasy .ag-who small { color: #F2C14E; }
+/* 폴더 단추는 자리를 transform 으로 옮기므로, 처음 나타나는 효과는 filter 로만 */
+.st-node { animation-name: stUpN; }
+@keyframes stUpN { from { filter: opacity(0) blur(2px); } to { filter: none; } }

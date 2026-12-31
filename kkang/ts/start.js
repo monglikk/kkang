@@ -112,13 +112,13 @@
       top = r && r.height ? Math.max(.15, (r.top + r.height / 2) / innerHeight) : (pick ? .55 : .7); };
     size(); addEventListener('resize', size);
     const N = () => Math.min(pick ? 320 : 220, Math.round(W / (pick ? 3 : 4.5)));
-    const spawn = (p, y0) => { const life = 1.6 + Math.random() * 1.6, rise = (1 - top) * H * (pick ? 1 : .55);
+    const spawn = (p, y0) => { const life = 1.6 + Math.random() * 1.6, rise = (1 - top) * H * (pick ? 1 : 1.1);
       const cx = Math.random(); p.x = W * (cx + .06 * Math.sin(cx * 40)); p.y = H + 6; p.vy = rise / life * (.75 + Math.random() * .5); p.l = y0 ? Math.random() * life : 0; p.y -= p.vy * p.l; p.L = life; p.s = (pick ? 30 : 22) + Math.random() * (pick ? 52 : 34); p.w = Math.random() * 6.28; p.f = .6 + Math.random() * 1.4; return p; };
     let last = performance.now();
     const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now; if (++chk % 60 === 0) size();
       while (ps.length < N()) ps.push(spawn({}, 1));
-      g.clearRect(0, 0, W, H); const bh = (1 - top) * H * (pick ? .55 : .35), gr = g.createLinearGradient(0, H, 0, H - bh); gr.addColorStop(0, pick ? 'rgba(255,110,30,.42)' : 'rgba(255,110,30,.26)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, H - bh, W, bh); g.globalCompositeOperation = 'lighter'; const A = pick ? .42 : .26;
+      g.clearRect(0, 0, W, H); const bh = (1 - top) * H * (pick ? .55 : .7), gr = g.createLinearGradient(0, H, 0, H - bh); gr.addColorStop(0, pick ? 'rgba(255,110,30,.42)' : 'rgba(255,110,30,.26)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, H - bh, W, bh); g.globalCompositeOperation = 'lighter'; const A = pick ? .42 : .26;
       for (const p of ps) { p.l += dt; if (p.l > p.L) spawn(p); const q = p.l / p.L; p.y -= p.vy * dt; const x = p.x + Math.sin(p.w + p.l * p.f * 3) * 10 * q;
         const s = p.s * (1 - q * .75), sw = s * (.55 + .2 * Math.sin(p.l * 9 + p.w)), shh = s * 1.7; g.globalAlpha = A * Math.sin(Math.min(1, q * 5) * Math.PI / 2) * (1 - q) ** 1.3; g.drawImage(SP[q < .28 ? 0 : q < .6 ? 1 : 2], x - sw / 2, p.y - shh / 2, sw, shh); }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -354,12 +354,14 @@
       CX = 50; CY = (top + rh / 2) / H * 100; RX = 46.5 * rw / W; RY = rh * 113 / 300 / H * 100 * 1.22; /* 단추는 점선보다 조금 바깥 타원 */ if (mainB) mainB.style.top = CY + '%'; };
     geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = Date.now() - 2500, hover = false, ptrAt = 0, hoverNode = false, autoRaf = 0, autoT = 0;
+    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = Date.now() - 9000, hover = false, ptrAt = 0, hoverNode = false, autoRaf = 0, autoT = 0;
     const place = () => els.forEach((el, i) => {
       const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
-      el.style.left = (CX + RX * Math.cos(th)) + '%'; el.style.top = (CY + RY * sn) + '%';
-      el.style.scale = (0.5 + 0.5 * t).toFixed(3); el.style.opacity = (0.3 + 0.7 * t).toFixed(3); el.style.zIndex = String(Math.round(t * 100));
-      el.classList.toggle('back', t < 0.3); el.tabIndex = t < 0.3 ? -1 : 0;
+      /* 픽셀 단위로 끊기지 않게(흔들림 없이) 소수점 자리까지 transform 으로 옮긴다 */
+      const W = stage.clientWidth, H = stage.clientHeight, px = (CX + RX * Math.cos(th)) / 100 * W, py = (CY + RY * sn) / 100 * H;
+      el.style.left = '0'; el.style.top = '0'; el.style.scale = ''; el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${(0.5 + 0.5 * t).toFixed(4)})`;
+      el.style.opacity = (0.3 + 0.7 * t).toFixed(3); const z = String(Math.round(t * 100)); if (el.style.zIndex !== z) el.style.zIndex = z;
+      const bk = t < 0.3; if (el.classList.contains('back') !== bk) { el.classList.toggle('back', bk); el.tabIndex = bk ? -1 : 0; }
     });
     const loop = () => { const d = target - ang; if (Math.abs(d) < 0.002) { ang = target; place(); raf = 0; return; } ang += d * (calm ? 1 : 0.14); place(); raf = requestAnimationFrame(loop); };
     const go = v => { target = v; if (!raf) raf = requestAnimationFrame(loop); };
@@ -385,7 +387,7 @@
     els.forEach(el => { el.addEventListener('pointerenter', () => { hoverNode = true; }); el.addEventListener('pointerleave', () => { hoverNode = false; last = Date.now(); }); });
     stage.addEventListener('pointerdown', () => { last = Date.now(); });
     const auto = now => { if (!stage.isConnected) return; const dt = Math.min(.05, (now - (autoT || now)) / 1000); autoT = now;
-      if (!calm && !drag && !hoverNode && !raf && Date.now() - last > 5000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 5000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
+      if (!calm && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
       autoRaf = requestAnimationFrame(auto); };
     autoRaf = requestAnimationFrame(auto);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });

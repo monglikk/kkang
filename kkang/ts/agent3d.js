@@ -6,7 +6,8 @@ import * as T from './vendor/three/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
-export function start(fig, ready) {
+export function start(fig, ready, opt = {}) {
+  const FANT = opt.theme === 'fantasy';
   const cv = document.createElement('canvas'); cv.className = 'ag-3d'; cv.style.opacity = '0';
   let R;
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'low-power' }); } catch (e) { return null; }
@@ -93,6 +94,17 @@ export function start(fig, ready) {
     dog: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 12l2-7 3 6M34 12l3-6 2 7" fill="#D8242C" stroke="#D8242C" stroke-width="1.4" stroke-linejoin="round"/><rect x="28" y="11" width="11" height="8" rx="3.4" fill="#D8242C"/><rect x="36" y="14" width="9" height="5" rx="2.2" fill="#D8242C"/><rect x="37" y="17" width="7" height="2.4" rx="1.1" fill="#2B313C"/><rect x="31" y="13" width="3.2" height="1.8" rx=".9" fill="#9FF4FF"/><path d="M29 18l-5 6" stroke="#D8242C" stroke-width="5" stroke-linecap="round"/><rect x="8" y="21" width="22" height="9" rx="4.5" fill="#D8242C"/><rect x="12" y="26.5" width="13" height="3.5" rx="1.7" fill="#2B313C"/><rect x="12" y="19" width="9" height="2.6" rx="1.1" fill="#C9D6E3"/><path d="M9 24.5h20" stroke="#FFD25A" stroke-width=".9"/><path d="M8 23l-4-5" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/><path d="M12 29l-2 7 2 6M17 29l1 7-1 6M24 29l-1 7 1 6M28 29l2 7-1 6" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M11 36.5l2.4 0M18 36.5h1M23 36.5h1M30 36.5h1" stroke="#2B313C" stroke-width="2.6" stroke-linecap="round"/></svg>',
     truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="22" height="2.6" rx="1.3" fill="#C9D6E3"/><path d="M10 13v2.6M14 13v2.6M18 13v2.6M22 13v2.6M26 13v2.6" stroke="#8A97A6" stroke-width="1"/><rect x="31" y="15" width="9" height="3" rx="1.2" fill="#3A4556"/><rect x="31" y="14.6" width="4.5" height="2.4" rx="1" fill="#FF4A3D"/><rect x="35.5" y="14.6" width="4.5" height="2.4" rx="1" fill="#4A8BFF"/><rect x="4" y="18" width="26" height="15" rx="2.5" fill="#D8242C"/><rect x="29" y="19" width="15" height="14" rx="3.5" fill="#D8242C"/><rect x="34" y="21.5" width="8" height="6" rx="1.8" fill="#05080F"/><rect x="37.6" y="22.6" width="2.4" height="3.8" rx="1.2" fill="#9FF4FF"/><rect x="4" y="27.5" width="40" height="2" fill="#fff"/><circle cx="11" cy="35" r="4.2" fill="#121519"/><circle cx="11" cy="35" r="2" fill="#C9D6E3"/><circle cx="22" cy="35" r="4.2" fill="#121519"/><circle cx="22" cy="35" r="2" fill="#C9D6E3"/><circle cx="37" cy="35" r="4.2" fill="#121519"/><circle cx="37" cy="35" r="2" fill="#C9D6E3"/></svg>',
   };
+  if (FANT) Object.assign(ICON, {
+    robot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20l5 6 5-10 4 10 4-10 5 10 5-6-3 14H13z" fill="#F2C14E" stroke="#B8862B" stroke-width="1.2" stroke-linejoin="round"/><rect x="13" y="34" width="22" height="5" rx="1.5" fill="#F2C14E"/><circle cx="24" cy="29" r="2.2" fill="#D8242C"/><circle cx="16.5" cy="30" r="1.5" fill="#4AA8FF"/><circle cx="31.5" cy="30" r="1.5" fill="#4AA8FF"/></svg>',
+    truck: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 22a10 10 0 0 1 20 0v12H14z" fill="#C7CED8"/><path d="M22 6c6 0 9 4 9 8-3-2-6-3-9-2z" fill="#D8242C"/><rect x="16" y="22" width="16" height="3" rx="1" fill="#1B2433"/><path d="M24 25v9" stroke="#1B2433" stroke-width="2"/><path d="M38 8l-14 30" stroke="#E8EEF5" stroke-width="3" stroke-linecap="round"/><path d="M30 30l6 3" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/></svg>',
+    dog: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18c0-7 5-11 10-11s10 4 10 11v14c-3 3-17 3-20 0z" fill="#F2D27A"/><ellipse cx="24" cy="21" rx="7.5" ry="8.5" fill="#F1C7A5"/><path d="M16.5 20L8 15l8.6 9M31.5 20l8.5-5-8.6 9" fill="#F1C7A5"/><circle cx="21" cy="21" r="1.2" fill="#1A1A1A"/><circle cx="27" cy="21" r="1.2" fill="#1A1A1A"/><path d="M15 31c3 5 15 5 18 0v8H15z" fill="#2F7D46"/><path d="M40 10c-6 8-6 22 0 30" stroke="#8A5A2B" stroke-width="2.4" fill="none"/><path d="M40 10v30" stroke="#EEE" stroke-width=".8"/></svg>',
+    helibot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l9 17H15z" fill="#5B2A8C"/><rect x="11" y="19" width="26" height="3.4" rx="1.7" fill="#5B2A8C"/><rect x="16" y="16.5" width="16" height="2.4" fill="#F2C14E"/><circle cx="24" cy="10" r="1.6" fill="#FFE27A"/><ellipse cx="24" cy="26" rx="6.5" ry="5.5" fill="#F1C7A5"/><path d="M18 28c2 10 10 10 12 0" fill="#F4F4F4"/><path d="M14 46l4-16h12l4 16z" fill="#5B2A8C"/><path d="M40 14v32" stroke="#8A5A2B" stroke-width="2.4"/><circle cx="40" cy="12" r="4" fill="#7FE6FF"/></svg>',
+    truckbot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 12l-5-8 9 6M35 12l5-8-9 6" fill="#3A3F4A" stroke="#3A3F4A" stroke-width="2" stroke-linejoin="round"/><path d="M13 20a11 11 0 0 1 22 0v14H13z" fill="#22252C"/><rect x="17" y="21" width="14" height="3" rx="1.2" fill="#FF3B30"/><path d="M10 34h28l-4 10H14z" fill="#2A1036"/><path d="M41 6L27 40" stroke="#6A5AE0" stroke-width="3.4" stroke-linecap="round"/></svg>',
+    demon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 14C10 12 8 6 11 3c0 5 3 7 7 8M32 14c6-2 8-8 5-11 0 5-3 7-7 8" fill="#D8CCB0"/><path d="M6 22l10-4v14zM42 22l-10-4v14z" fill="#4A0F14"/><ellipse cx="24" cy="22" rx="9" ry="10" fill="#7A1F1F"/><circle cx="20.5" cy="20" r="1.8" fill="#FF3B30"/><circle cx="27.5" cy="20" r="1.8" fill="#FF3B30"/><path d="M21 28h6l-3 7z" fill="#D8CCB0"/><path d="M15 33h18v11H15z" fill="#5A1616"/></svg>',
+    heli: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 22L6 8l4 16zM26 20L40 4l-4 18z" fill="#E07A3A" stroke="#9E3A18" stroke-width="1"/><ellipse cx="22" cy="28" rx="11" ry="7" fill="#C9472A"/><ellipse cx="22" cy="31" rx="8" ry="3.5" fill="#F0C27A"/><path d="M31 25l7-5 6 3-6 5z" fill="#C9472A"/><circle cx="39" cy="22.5" r="1.3" fill="#FFE27A"/><path d="M11 28C6 32 6 38 2 40" stroke="#C9472A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+    merge: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14l-4-9 9 6M36 14l4-9-9 6" fill="#9A8A70"/><path d="M8 22c0-8 7-12 16-12s16 4 16 12v8c0 6-7 10-16 10S8 36 8 30z" fill="#6B5A46"/><circle cx="17" cy="23" r="2.4" fill="#FFB13D"/><circle cx="31" cy="23" r="2.4" fill="#FFB13D"/><path d="M15 33c5 3 13 3 18 0" stroke="#2B2218" stroke-width="2.4" fill="none"/><path d="M18 33l1.5 3M24 34v3M30 33l-1.5 3" stroke="#EEE" stroke-width="1.4"/><path d="M4 30l4-2M44 30l-4-2" stroke="#9A8A70" stroke-width="2"/></svg>',
+    all: '<svg viewBox="0 0 48 48" aria-hidden="true"><g opacity=".6"><path d="M6 18l3 4 3-6 3 6 3-4-2 8H8z" fill="#F2C14E"/><path d="M30 18l3 4 3-6 3 6 3-4-2 8h-8z" fill="#F2C14E"/></g><path d="M14 16l4 5 3-9 3 9 3-9 3 9 4-5-3 11H17z" fill="#F2C14E" stroke="#B8862B" stroke-width="1"/><path d="M24 30v12M19 38l5 4 5-4" stroke="#FFB13D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  });
   const nodes = [];
   const node = (k, pos, r = .2, hot = false) => {
     const g = G(...pos); S.add(g);
@@ -111,10 +123,10 @@ export function start(fig, ready) {
   // 고리의 12시 · 3시 · 9시 아이콘 — 3초마다 주황 빛이 12시 → 3시 → 9시 로 돈다
   const clock = [node('fire', [0, 3.22, .05], .2, true), node('doc', [1.62, 1.72, .05]), node('smile', [0, .24, 0]), node('mail', [-1.62, 1.72, .05])];
   // 받침 앞 단추 3개 = 변신 단추(기본 · 헬기 · 소방차). 지금 모습이 주황으로 빛난다
-  const FK = ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
-  const flowN = FK.map((k, i) => node(k, [-2.31 + i * .66, 4.22, .1], .22, i === 0));
+  const FK = FANT ? ['robot', 'truck', 'dog', 'helibot', 'truckbot', 'demon', 'heli', 'all', 'merge'] : ['robot', 'heli', 'helibot', 'truck', 'truckbot', 'dog', 'all', 'merge'];
+  const flowN = FK.map((k, i) => node(k, [(i - (FK.length - 1) / 2) * .66, 4.22, .1], .22, i === 0));
   flowN.forEach(n => n.traverse(o => { o.renderOrder = 10; }));
-  const btnLine = new T.Mesh(new T.PlaneGeometry(4.62, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
+  const btnLine = new T.Mesh(new T.PlaneGeometry((FK.length - 1) * .66, .006), ADD(0x9fdcff, .5)); btnLine.position.set(0, 4.22, .08); S.add(btnLine);
 
   /* ── 빛 선(허브 ↔ 아이콘 ↔ 화면, 받침 → 업무 흐름) + 흐르는 빛 알갱이 ── */
   const wires = [];
@@ -359,11 +371,118 @@ export function start(fig, ready) {
     for (const x of [-.42, 0, .42]) { const tg = spr(GLOW, .3, .35); tg.position.set(x, -.44, .43); st.add(tg); }
   }
   const stR = spr(REDG, .3, 1), stB = spr(BLUEG, .3, 1); stR.position.set(.2, .92, .1); stB.position.set(.45, .92, .1); st.add(stR, stB);
-  const FORMS = { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG, station: stG };
+  let FANTF = null; const CL = FANT ? ['truck', 'dog', 'helibot', 'truckbot', 'demon', 'heli'] : ['heli', 'helibot', 'truck', 'truckbot', 'dog'];
+  /* ── 판타지 에이전트: 군주 · 기사 · 요정 · 마법사 · 흑기사 · 마왕 · 작은 용 · 거대한 땅의 용 (직접 디자인) ── */
+  const PARTS = {}; let fph = 0, wizOrb = null, lordIn = null, lordHead = null, lordArms = null;
+  if (FANT) {
+    const M = (c, m = .1, r = .5, cc = .3, o = {}) => new T.MeshPhysicalMaterial(Object.assign({ color: c, metalness: m, roughness: r, clearcoat: cc }, o));
+    const gold = M(0xe8b84a, .9, .25, .6), steel = M(0xc7ced8, .95, .2, .5), skin = M(0xf1c7a5, 0, .6, .1), brown = M(0x6b4226, .1, .7, .1), dkb = M(0x2a2420, .2, .6, .2);
+    const eyeD = new T.MeshBasicMaterial({ color: 0x1a1a1a }), eyeR = new T.MeshBasicMaterial({ color: 0xff3b30, toneMapped: false }), eyeY = new T.MeshBasicMaterial({ color: 0xffc24a, toneMapped: false });
+    const PURG = radial([[0, 'rgba(240,220,255,1)'], [.3, 'rgba(150,80,255,.6)'], [1, 'rgba(110,40,220,0)']]);
+    const add = (g, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+    const cape = (g, mat, y, h, r0, r1) => add(g, new T.CylinderGeometry(r0, r1, h, 20, 1, true, Math.PI * .62, Math.PI * .76), Object.assign(mat.clone(), { side: T.DoubleSide }), 0, y, 0);
+    function hum(o) {
+      const g = G(), arms = [];
+      if (!o.robe) for (const sx of [-1, 1]) { const leg = G(sx * .11, -.26, 0); leg.name = 'tleg'; leg.userData.s = sx; add(leg, new T.CapsuleGeometry(.07, .26, 6, 12), o.bottom, 0, -.18, 0); add(leg, new RoundedBoxGeometry(.15, .12, .22, 2, .04), o.boots, 0, -.42, .03); g.add(leg); }
+      else { add(g, new T.ConeGeometry(.36, .82, 24, 1, true), Object.assign(o.top.clone(), { side: T.DoubleSide }), 0, -.38, 0); add(g, new T.TorusGeometry(.35, .022, 8, 32), gold, 0, -.77, 0, Math.PI / 2); }
+      add(g, new RoundedBoxGeometry(.36, .44, .25, 3, .08), o.top, 0, 0, 0);
+      add(g, new T.BoxGeometry(.38, .06, .27), o.belt || dkb, 0, -.17, 0);
+      for (const sx of [-1, 1]) { const arm = G(sx * .24, .17, 0); arm.name = 'tarm'; arm.userData.s = -sx; add(arm, new T.CapsuleGeometry(.06, .24, 6, 12), o.arm || o.top, 0, -.17, 0); add(arm, new T.SphereGeometry(.06, 14, 10), o.hand || skin, 0, -.37, 0); arm.rotation.z = sx * .12; g.add(arm); arms.push(arm); }
+      const head = G(0, .38, 0); g.add(head); add(head, new T.SphereGeometry(.15, 24, 18), o.face || skin);
+      if (o.eyes !== false) for (const sx of [-1, 1]) { const e = add(head, new T.SphereGeometry(.022, 10, 8), o.eye || eyeD, sx * .052, .01, .135); if (o.blink) eyes.push(e); }
+      return { g, head, arms };
+    }
+    // 1. 군주(기본): 붉은 왕의 옷 · 금관 · 망토 · 홀
+    const lordG = G(); bot.add(lordG); lordIn = G(); lordG.add(lordIn);
+    { const roy = M(0x9e1b2a, .05, .55, .3), L = hum({ top: roy, bottom: M(0x1f2a44), boots: M(0x3a2618), belt: gold, blink: true }); lordIn.add(L.g); lordHead = L.head; lordArms = L.arms;
+      const cr = G(0, .13, 0); L.head.add(cr); add(cr, new T.CylinderGeometry(.12, .13, .07, 24, 1, true), Object.assign(gold.clone(), { side: T.DoubleSide }));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(cr, new T.ConeGeometry(.024, .08, 8), gold, Math.sin(a) * .125, .07, Math.cos(a) * .125); }
+      add(cr, new T.SphereGeometry(.022, 10, 8), M(0xd8242c, .2, .1, 1), 0, 0, .13);
+      add(L.head, new T.SphereGeometry(.152, 20, 14), M(0x4a3020, 0, .8), 0, .03, -.03).scale.set(1, .8, .95);
+      add(L.head, new T.ConeGeometry(.07, .12, 12), M(0x4a3020, 0, .8), 0, -.12, .1, Math.PI);
+      cape(lordIn, roy, -.14, .9, .27, .44); add(lordIn, new T.TorusGeometry(.2, .055, 10, 24), M(0xf4f0e8, 0, .9), 0, .22, 0, Math.PI / 2);
+      add(lordIn, new T.CircleGeometry(.06, 20), gold, 0, .06, .128);
+      const sc2 = G(0, -.37, .05); L.arms[1].add(sc2); add(sc2, new T.CylinderGeometry(.018, .018, .6, 8), gold, 0, .05, 0); add(sc2, new T.SphereGeometry(.05, 16, 12), M(0x4aa8ff, .2, .05, 1), 0, .37, 0); const gl = spr(GLOW, .3, .9); gl.position.y = .37; sc2.add(gl); }
+    // 2. 기사: 은빛 갑옷 · 깃털 투구 · 방패 · 검 (옆을 보고 걷는다)
+    const knightG = G(); bot.add(knightG);
+    { const L = hum({ top: steel, bottom: steel, boots: M(0x5a6270, .9, .3), arm: steel, belt: brown, hand: steel, face: steel, eyes: false }); L.g.rotation.y = Math.PI / 2; knightG.add(L.g);
+      add(L.head, new T.BoxGeometry(.17, .025, .03), eyeD, 0, .02, .145); add(L.head, new T.ConeGeometry(.05, .3, 10), M(0xd8242c, 0, .7), 0, .17, -.06, -.6);
+      add(L.g, new T.BoxGeometry(.3, .36, .02), M(0x24489c, 0, .6), 0, -.02, .13); add(L.g, new T.BoxGeometry(.05, .2, .025), gold, 0, 0, .14); add(L.g, new T.BoxGeometry(.16, .05, .025), gold, 0, .04, .14);
+      const sh = G(0, -.3, .1); L.arms[0].add(sh); add(sh, new RoundedBoxGeometry(.26, .34, .04, 2, .05), M(0x24489c, .2, .4, .6)); add(sh, new T.TorusGeometry(.13, .012, 6, 24), steel, 0, 0, .025).scale.set(1, 1.25, 1); add(sh, new T.CircleGeometry(.05, 16), gold, 0, .02, .026);
+      const sw = G(0, -.37, .04); L.arms[1].add(sw); add(sw, new T.BoxGeometry(.045, .012, .62), M(0xeef3f8, 1, .12), 0, 0, .34); add(sw, new T.BoxGeometry(.18, .03, .03), gold, 0, 0, .03); add(sw, new T.CylinderGeometry(.018, .018, .1, 8), brown, 0, 0, -.03, Math.PI / 2); }
+    // 3. 요정: 초록 옷 · 금발 · 뾰족한 귀 · 활 · 화살통 (옆을 보고 걷는다)
+    const elfG = G(); bot.add(elfG);
+    { const L = hum({ top: M(0x2f7d46, 0, .6), bottom: M(0x6b4a2a, 0, .7), boots: brown, belt: brown }); L.g.rotation.y = Math.PI / 2; elfG.add(L.g);
+      const hair = M(0xf2d27a, .1, .5, .3); add(L.head, new T.SphereGeometry(.16, 20, 14), hair, 0, .03, -.03).scale.set(1, .95, 1); add(L.head, new RoundedBoxGeometry(.26, .38, .08, 2, .04), hair, 0, -.14, -.1);
+      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.03, .14, 8), skin, sx * .16, .04, 0, 0, 0, -sx * 1.2);
+      const bow = G(0, -.37, .05); L.arms[0].add(bow); add(bow, new T.TorusGeometry(.28, .013, 6, 28, Math.PI), brown, 0, 0, 0, 0, Math.PI / 2, Math.PI / 2); add(bow, new T.BoxGeometry(.004, .56, .004), M(0xeeeeee), 0, 0, 0);
+      add(L.g, new T.CylinderGeometry(.06, .05, .38, 12), brown, .08, .06, -.17, .3, 0, -.25); for (let i = 0; i < 3; i++) add(L.g, new T.ConeGeometry(.02, .07, 6), M(0xf4f4f4), .12 + i * .02, .27, -.24 + i * .01);
+      cape(L.g, M(0x245e36, 0, .7), -.12, .7, .24, .34); }
+    // 4. 마법사: 보라 옷 · 뾰족 모자 · 흰 수염 · 빛나는 지팡이 (떠다닌다)
+    const wizG = G(); bot.add(wizG);
+    { const pur = M(0x5b2a8c, .05, .6, .3), L = hum({ robe: true, top: pur }); wizG.add(L.g);
+      add(L.head, new T.CylinderGeometry(.27, .27, .02, 28), pur, 0, .1, 0); add(L.head, new T.ConeGeometry(.17, .44, 24), pur, 0, .33, -.02, -.15); add(L.head, new T.CylinderGeometry(.172, .172, .04, 24, 1, true), gold, 0, .13, 0);
+      for (let i = 0; i < 4; i++) add(L.head, new T.SphereGeometry(.016, 8, 6), M(0xffe27a, 0, .3, 0, { emissive: 0xffd24a, emissiveIntensity: 1 }), Math.sin(i * 1.6) * .12, .2 + i * .05, Math.cos(i * 1.6) * .12);
+      add(L.head, new T.ConeGeometry(.12, .3, 14), M(0xf4f4f4, 0, .9), 0, -.17, .08, Math.PI);
+      const st2 = G(0, -.37, .05); L.arms[1].add(st2); add(st2, new T.CylinderGeometry(.02, .024, 1.05, 8), brown, 0, .1, 0); add(st2, new T.SphereGeometry(.07, 18, 14), M(0x7fe6ff, .1, .05, 1, { emissive: 0x3fb8ff, emissiveIntensity: .8 }), 0, .66, 0); wizOrb = spr(GLOW, .5, .9); wizOrb.position.y = .66; st2.add(wizOrb);
+      const fl = spr(PURG, .9, .5); fl.position.y = -.82; wizG.add(fl); }
+    // 5. 흑기사: 검은 갑옷 · 뿔 투구 · 붉은 눈빛 · 큰 검 · 해진 망토
+    const dkG = G(); bot.add(dkG);
+    { const blk = M(0x22252c, .85, .3, .6), L = hum({ top: blk, bottom: blk, boots: M(0x15171c, .8, .4), arm: blk, hand: blk, face: blk, belt: M(0x5a1020), eyes: false }); L.g.scale.setScalar(1.12); dkG.add(L.g);
+      for (const sx of [-1, 1]) add(L.head, new T.ConeGeometry(.04, .24, 10), M(0x3a3f4a, .8, .3), sx * .14, .14, 0, 0, 0, -sx * .7);
+      add(L.head, new T.BoxGeometry(.15, .028, .02), eyeR, 0, .02, .148); const eg = spr(REDG, .3, .9); eg.position.set(0, .02, .17); L.head.add(eg);
+      for (const a of L.arms) add(a, new T.ConeGeometry(.06, .16, 8), M(0x3a3f4a, .8, .3), 0, .06, 0);
+      cape(L.g, M(0x2a1036, 0, .8), -.18, 1, .26, .5);
+      const gs = G(0, -.37, .04); L.arms[1].add(gs); add(gs, new T.BoxGeometry(.065, .016, .9), M(0x3a3f4a, .95, .25), 0, 0, .48); add(gs, new T.BoxGeometry(.02, .02, .88), ADD(0x9a6aff, .9), 0, .012, .48); add(gs, new T.BoxGeometry(.22, .035, .04), M(0x5a1020, .6, .4), 0, 0, .03);
+      const au = spr(PURG, 1.6, .35); au.position.y = 0; dkG.add(au); }
+    // 6. 마왕: 염소 뿔 · 붉은 몸 · 박쥐 날개 · 삼지창 (난다)
+    const demG = G(); bot.add(demG);
+    { const dsk = M(0x7a1f1f, .1, .55, .3), L = hum({ top: dsk, bottom: M(0x3a2218, 0, .9), boots: M(0x111111, .3, .5), arm: dsk, hand: dsk, face: dsk, eyes: false }); demG.add(L.g);
+      const horn = M(0xd8ccb0, .1, .4, .4); for (const sx of [-1, 1]) { const h = add(L.head, new T.TorusGeometry(.1, .028, 8, 18, Math.PI * 1.25), horn, sx * .12, .1, -.03, 0, sx * Math.PI / 2, 0); h.scale.set(1, 1, 1); }
+      add(L.head, new RoundedBoxGeometry(.12, .08, .1, 2, .03), dsk, 0, -.05, .12); add(L.head, new T.ConeGeometry(.04, .12, 8), M(0x2a1a12), 0, -.16, .1, Math.PI);
+      for (const sx of [-1, 1]) { add(L.head, new T.SphereGeometry(.025, 10, 8), eyeR, sx * .055, .03, .13); const g2 = spr(REDG, .18, .9); g2.position.set(sx * .055, .03, .15); L.head.add(g2); }
+      const wm = new T.MeshStandardMaterial({ color: 0x4a0f14, roughness: .7, side: T.DoubleSide });
+      for (const sx of [-1, 1]) { const w = G(sx * .12, .12, -.13); w.name = 'wingZ'; w.userData.s = sx; demG.add(w); const sh2 = new T.Shape(); sh2.moveTo(0, 0); sh2.lineTo(.75, .42); sh2.lineTo(.7, .05); sh2.lineTo(.55, -.2); sh2.lineTo(.38, -.08); sh2.lineTo(.22, -.28); sh2.lineTo(.08, -.1); sh2.lineTo(0, 0);
+        const m = add(w, new T.ShapeGeometry(sh2), wm); m.scale.x = sx; m.rotation.y = -sx * .35; add(w, new T.CylinderGeometry(.012, .012, .86, 6), M(0x2a0a0c), sx * .37, .21, 0, 0, 0, -sx * 1.07).rotation.y = -sx * .35; }
+      const tr = G(0, -.37, .05); L.arms[1].add(tr); add(tr, new T.CylinderGeometry(.016, .016, 1, 8), M(0x2b2b30, .8, .3), 0, .1, 0); for (const x of [-.06, 0, .06]) add(tr, new T.ConeGeometry(.018, .14, 6), M(0x2b2b30, .8, .3), x, .66, 0);
+      add(L.g, new T.CylinderGeometry(.02, .006, .5, 6), dsk, 0, -.3, -.15, -.9); }
+    // 7. 작은 용: 주황빛 몸 · 날개 · 꼬리 (옆을 보고 난다)
+    const drkG = G(); bot.add(drkG);
+    { const sc3 = M(0xc9472a, .2, .45, .5), bel = M(0xf0c27a, 0, .6), hornM = M(0xf2e6c8, .1, .4);
+      add(drkG, new T.CapsuleGeometry(.16, .42, 8, 18), sc3, 0, 0, 0, 0, 0, Math.PI / 2).scale.set(1, 1, .9);
+      add(drkG, new T.CapsuleGeometry(.12, .36, 8, 16), bel, .02, -.07, 0, 0, 0, Math.PI / 2);
+      add(drkG, new T.CylinderGeometry(.07, .11, .34, 14), sc3, .32, .13, 0, 0, 0, -.9);
+      const hd = G(.5, .27, 0); drkG.add(hd); add(hd, new RoundedBoxGeometry(.2, .14, .15, 2, .05), sc3); add(hd, new RoundedBoxGeometry(.17, .08, .11, 2, .03), sc3, .14, -.03, 0);
+      for (const sz of [-1, 1]) { add(hd, new T.ConeGeometry(.025, .16, 8), hornM, -.07, .1, sz * .05, 0, 0, .9); add(hd, new T.SphereGeometry(.02, 8, 6), eyeY, .06, .03, sz * .07); const g3 = spr(GLOW, .1, .8); g3.position.set(.07, .03, sz * .08); hd.add(g3); }
+      for (let i = 0; i < 4; i++) add(drkG, new T.ConeGeometry(.035, .09, 6), hornM, .2 - i * .14, .17 - i * .01, 0);
+      const tl = G(-.3, 0, 0); tl.name = 'tailY'; drkG.add(tl); add(tl, new T.ConeGeometry(.09, .55, 12), sc3, -.27, 0, 0, 0, 0, Math.PI / 2); add(tl, new T.ConeGeometry(.06, .12, 3), hornM, -.56, 0, 0, 0, 0, Math.PI / 2);
+      const wm = new T.MeshStandardMaterial({ color: 0xe07a3a, roughness: .6, side: T.DoubleSide });
+      for (const sz of [-1, 1]) { const w = G(.06, .12, sz * .08); w.name = 'wingX'; w.userData.s = sz; if (sz < 0) w.scale.z = -1; drkG.add(w); const sh3 = new T.Shape(); sh3.moveTo(0, 0); sh3.lineTo(.18, .75); sh3.lineTo(-.08, .62); sh3.lineTo(-.22, .7); sh3.lineTo(-.3, .45); sh3.lineTo(-.42, .42); sh3.lineTo(-.25, 0); sh3.lineTo(0, 0); add(w, new T.ShapeGeometry(sh3), wm, 0, 0, 0, Math.PI / 2); }
+      for (const x of [.15, -.15]) add(drkG, new T.CylinderGeometry(.03, .025, .16, 8), sc3, x, -.18, 0); }
+    // 8. 거대한 땅의 용(합체): 바위 몸 · 등 가시 · 큰 뿔 · 네 다리
+    const eaG = G(); bot.add(eaG); const ea = G(); ea.scale.setScalar(1.35); eaG.add(ea);
+    { const rock = M(0x6b5a46, .1, .85, .1), moss = M(0x4f6b3a, 0, .9), hornM = M(0x9a8a70, .1, .6);
+      add(ea, new T.SphereGeometry(.55, 28, 20), rock, 0, .1, -.05).scale.set(1, .72, 1.3); add(ea, new T.SphereGeometry(.45, 24, 16), M(0x8a7458, 0, .8), 0, -.04, .05).scale.set(.9, .5, 1.1);
+      for (let i = 0; i < 6; i++) add(ea, new T.ConeGeometry(.07 + (i < 3 ? .03 : 0), .26, 6), i % 2 ? moss : hornM, 0, .48 - Math.abs(i - 2) * .02, .45 - i * .2);
+      const hd = G(0, .34, .72); ea.add(hd); add(hd, new RoundedBoxGeometry(.42, .3, .45, 3, .1), rock); add(hd, new RoundedBoxGeometry(.34, .12, .3, 2, .05), rock, 0, -.15, .12);
+      for (const sx of [-1, 1]) { add(hd, new T.ConeGeometry(.06, .4, 10), hornM, sx * .16, .22, -.14, -.9, 0, -sx * .35); add(hd, new T.SphereGeometry(.035, 10, 8), eyeY, sx * .12, .05, .21); const g4 = spr(GLOW, .2, .9); g4.position.set(sx * .12, .05, .24); hd.add(g4); }
+      for (const x of [-.09, -.03, .03, .09]) add(hd, new T.ConeGeometry(.015, .05, 6), M(0xf4f0e8), x, -.1, .27, Math.PI);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lg = G(sx * .38, -.1, sz * .4); lg.name = 'tleg'; lg.userData.s = sx * sz; ea.add(lg); add(lg, new T.CylinderGeometry(.13, .15, .55, 12), rock, 0, -.3, 0); add(lg, new RoundedBoxGeometry(.26, .1, .32, 2, .03), M(0x3a3026, .1, .8), 0, -.6, .04); for (const x of [-.07, 0, .07]) add(lg, new T.ConeGeometry(.025, .07, 6), M(0xf4f0e8), x, -.6, .21, Math.PI / 2); }
+      const tl = G(0, 0, -.7); tl.name = 'tailY'; ea.add(tl); add(tl, new T.ConeGeometry(.26, .95, 14), rock, 0, 0, -.42, -Math.PI / 2); for (let i = 0; i < 3; i++) add(tl, new T.ConeGeometry(.04, .14, 6), moss, 0, .2 - i * .06, -.15 - i * .25); }
+    FANTF = { robot: lordG, truck: knightG, dog: elfG, helibot: wizG, truckbot: dkG, demon: demG, heli: drkG, station: eaG };
+    for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
+  }
+  function animParts(P, t, ph, wv) {
+    P.tleg.forEach(o => { o.rotation.x = Math.sin(ph) * .55 * wv * o.userData.s; }); P.tarm.forEach(o => { o.rotation.x = Math.sin(ph) * .44 * wv * o.userData.s; });
+    const fl = .15 + .55 * (.5 + .5 * Math.sin(t * 9)); P.wingZ.forEach(o => { o.rotation.z = o.userData.s * (fl - .3); }); P.wingX.forEach(o => { o.rotation.x = -o.userData.s * (fl - .25); });
+    P.tailY.forEach(o => { o.rotation.y = .3 * Math.sin(t * 2.2); });
+  }
+  const FORMS = FANT ? FANTF : { robot: robotG, heli: heliG, helibot: hbG, truck: truckG, truckbot: tbG, dog: dgG, station: stG };
   rotor.name = hbRotor.name = 'spinY'; tailR.name = 'spinZ'; hbTail.name = 'spinX'; wheels.forEach(w => { w.name = 'wheel'; });
   dgLegs.forEach(l => { l.hip.name = 'hip'; l.hip.userData.ph = l.ph; l.kn.name = 'knee'; l.kn.userData.ph = l.ph; });
   tbLegs.forEach((l, i) => { l.name = 'tleg'; l.userData.s = i ? -1 : 1; }); tbArms.forEach((l, i) => { l.name = 'tarm'; l.userData.s = i ? 1 : -1; });
   [heliG, truckG, hbG, tbG, dgG, stG].forEach(g => { g.scale.setScalar(0); g.visible = false; });
+  if (FANT) { robotG.visible = false; robotG.scale.setScalar(.0001); Object.values(FORMS).forEach(g => { if (g !== FORMS.robot) { g.scale.setScalar(0); g.visible = false; } }); }
 
   /* ── 본거지(고리 · 화면 · 바닥)를 한 묶음으로: 예전 그림 자리(figwrap)에 맞춰 놓고 크기를 맞춘다 ── */
   /* 고리를 깡이 크기에 맞춰 키움: 고리 · 12/3/6/9시 아이콘은 가운데에서 HG 배로 벌리고, 바깥(화면 · 단추 · 빛 선 끝)은 그만큼 밀어 냄 */
@@ -426,8 +545,8 @@ export function start(fig, ready) {
   /* ── 돌아다니기: 고리에서 쉬다가 → 소방헬기로 변신해 화면을 날거나, 소방차로 변신해 바닥을 달리고 → 돌아와서 원래 모습으로.
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
-  const TH = .36 * .83 / .95, GH = { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
-  const AIR = f => f === 'heli' || f === 'helibot', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog' || f === 'station';
+  const TH = .36 * .83 / .95, GH = FANT ? { truck: .75, dog: .75, truckbot: .84, station: 1.01 } : { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
+  const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon', GROUND = f => f === 'truck' || f === 'truckbot' || f === 'dog' || f === 'station';
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
@@ -436,7 +555,7 @@ export function start(fig, ready) {
   const vtan = () => Math.tan(T.MathUtils.degToRad(cam.fov / 2));
   const yLow = () => { const bt = host.querySelector('.ag-bottom'), hr = cv.getBoundingClientRect(); if (!bt) return -.6; const y = bt.getBoundingClientRect().top - hr.top - 30; return Math.max(-.6, 1 - 2 * y / SH); };
   /* 소방차가 바퀴까지 화면 안에 다 보이고, 아래 입력 칸 뒤로 들어가지 않는 자리인지 */
-  const DIM = { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75], station: [.8, .45, -1.02, 1.6] };
+  const DIM = FANT ? { truck: [.45, .25, -.75, .8], dog: [.4, .3, -.75, .8], truckbot: [.55, .5, -.84, .9], station: [.8, 1.4, -1.01, .8] } : { truck: [.95, .4, -TH, .5], truckbot: [.5, .3, -.72, .78], dog: [.9, .3, -.6, .75], station: [.8, .45, -1.02, 1.6] };
   const truckFits = (v, f = form) => { const u = sc * K, lo = yLow() + .02, [hx, hz, y0, y1] = DIM[f] || DIM.truck; for (const dx of [-1, 1]) for (const dz of [-hz, hz]) for (const dy of [y0, y1]) { const q = new T.Vector3(v.x + dx * hx * u, v.y + dy * u, v.z + dz * u).project(cam); if (q.x < -.95 || q.x > .95 || q.y > .9 || (dy < 0 && q.y < lo)) return false; } return true; };
   const pickFloor = (f = form, from = pos) => { let side = from.x > base.position.x + PX * sc ? -1 : 1; if (Math.random() < .25) side = -side;
     const pl = new T.Plane(new T.Vector3(0, 1, 0), -floorY(f)), hz = new T.Vector3(0, floorY(f), base.position.z - 2.5 * sc).project(cam), yTop = Math.max(.35, (1 - hz.y) / 2), yBot = (1 - yLow()) / 2;
@@ -446,7 +565,7 @@ export function start(fig, ready) {
       if (v && v.z < D - 2.5 && truckFits(v, f)) return v; }
     const v = park(); v.y = floorY(f); return v; };
   const trail = Array.from({ length: phone ? 14 : 26 }, () => { const m = spr(GLOW, .12, 0); S.add(m); return m; }); let ti = 0, tAt = 0;
-  const thr = spr(GLOW, .5, 0); bot.add(thr); thr.position.set(0, -.78, 0);
+  const thr = spr(GLOW, .5, 0); bot.add(thr); if (FANT) thr.visible = false; thr.position.set(0, -.78, 0);
   const burst = spr(GLOW, 1, 0); S.add(burst);
   const ringB = new T.Mesh(new T.RingGeometry(.9, 1, 64), ADD(0x9fe4ff, 0)); S.add(ringB);
   const sparks = Array.from({ length: 14 }, () => { const m = spr(GLOW, .12, 0); m.userData.d = new T.Vector3(); S.add(m); return m; });
@@ -456,7 +575,7 @@ export function start(fig, ready) {
   function fly(t, dt, busy) {
     if (!lock && busy && (mode === 'fly' || mode === 'drive')) { mode = 'back'; wps = []; }
     if (lock === 'all' && t - lockAt > 10) lockAt = t - 9.9;
-    if (!lock && mode === 'home' && !busy && t > until) { const f = ['heli', 'helibot', 'truck', 'truckbot', 'dog'][Math.floor(Math.random() * 5)]; setForm(f, t); mode = AIR(f) ? 'fly' : 'drive'; wps = []; { let q = pos.clone(); for (let n = 3 + Math.floor(Math.random() * 3); n > 0; n--) { q = AIR(f) ? pick() : pickFloor(f, q); wps.push(q); } } until = t + (AIR(f) ? 3 : 5); }
+    if (!lock && mode === 'home' && !busy && t > until) { const f = CL[Math.floor(Math.random() * CL.length)]; setForm(f, t); mode = AIR(f) ? 'fly' : 'drive'; wps = []; { let q = pos.clone(); for (let n = 3 + Math.floor(Math.random() * 3); n > 0; n--) { q = AIR(f) ? pick() : pickFloor(f, q); wps.push(q); } } until = t + (AIR(f) ? 3 : 5); }
     if (lock && t - lockAt > (lock === 'station' ? 15 : 10)) { lock = null; mark(); wps = []; mode = 'back'; until = t + 2; }
     if (lock && lock !== 'robot' && lock !== 'all') { if (!wps.length) { wps = [AIR(lock) ? pick() : pickFloor(lock, pos)]; until = t + (AIR(lock) ? 3 : 5); } }
     let tgt = home();
@@ -464,7 +583,7 @@ export function start(fig, ready) {
       tgt = wps[0] || tgt;
       if (GROUND(form)) { tgt = tgt.clone(); tgt.y = floorY(); }
       if (wps.length && (pos.distanceTo(tgt) < .35 * sc || t > until)) { wps.shift(); until = t + (mode === 'drive' ? 5 : 3); if (!wps.length && !lock) mode = 'back';
-        else if (!lock && Math.random() < .45) { const sw = { heli: 'helibot', helibot: 'heli', truck: Math.random() < .5 ? 'truckbot' : 'dog', truckbot: Math.random() < .5 ? 'truck' : 'dog', dog: Math.random() < .5 ? 'truck' : 'truckbot' }[form]; if (sw) { setForm(sw, t); until = t + 4; } } }
+        else if (!lock && Math.random() < .45) { const same = CL.filter(k => k !== form && AIR(k) === AIR(form)), sw = same[Math.floor(Math.random() * same.length)]; if (sw) { setForm(sw, t); until = t + 4; } } }
     }
     if (mode === 'back') {
       tgt = GROUND(form) ? park() : home();
@@ -473,14 +592,14 @@ export function start(fig, ready) {
     const car = GROUND(form), walker = form === 'truckbot' || form === 'station';
     const k = mode === 'home' ? 6 : car ? 2 : 2.6, dmp = mode === 'home' ? 5 : car ? 2.6 : 2.2;
     vel.addScaledVector(tgt.clone().sub(pos), k * dt).multiplyScalar(Math.max(0, 1 - dmp * dt));
-    const mx = (form === 'station' ? 1.3 : walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
+    const mx = (FANT && (form === 'truck' || form === 'dog') ? 1.9 : form === 'station' ? 1.3 : walker ? 1.7 : form === 'dog' ? 2.3 : car ? 2.8 : 4.5) * sc; if (vel.length() > mx) vel.setLength(mx);
     pos.addScaledVector(vel, dt);
     if (car && mt > .5 && pos.y < floorY()) { pos.y = floorY(); if (vel.y < 0) vel.y = 0; }
     if (car && mt > .5) { pos.y = L(pos.y, floorY(), 1 - Math.exp(-dt * 6)); vel.y *= .9; }
     const hv = Math.hypot(vel.x, vel.z), sp = vel.length() / mx, fast = mode !== 'home' ? Math.min(1, sp * 2) : 0;
     // 몸 방향
     let rx = 0, rz = 0;
-    if (form === 'robot' || form === 'helibot' || walker) { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
+    if (form === 'robot' || form === 'helibot' || form === 'demon' || walker) { const want = fast > .2 ? Math.atan2(vel.x, Math.max(.2, vel.z + .6 * vel.length())) * .9 : 0; heading += wrapA(want - heading) * (1 - Math.exp(-dt * 4)); rx = Math.max(-.5, Math.min(.5, vel.z * .12 / sc + vel.y * -.08 / sc)); rz = -vel.x * .14 / sc; }
     else {
       if (hv > .12 * mx) heading += wrapA(Math.atan2(-vel.z, vel.x) - heading) * (1 - Math.exp(-dt * (car ? 5 : 3)));
       else if ((form === 'heli' || form === 'dog') && hv < .05 * mx) heading += wrapA(-.7 - heading) * (1 - Math.exp(-dt * 1.5));
@@ -514,6 +633,9 @@ export function start(fig, ready) {
       stLegs[0].rotation.x = sw; stLegs[1].rotation.x = -sw; stArms[0].rotation.x = -sw * .9; stArms[1].rotation.x = sw * .9; st.position.y = Math.abs(Math.sin(stPh)) * .05 * wv; st.rotation.z = .03 * Math.sin(stPh) * wv;
       if (wv < .1) { stArms[0].rotation.z = -.12 - .15 * Math.sin(t * 1.6); stArms[1].rotation.z = .12 + .15 * Math.sin(t * 1.6); }
       const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; stTop.material.opacity = Math.sin(t * 6) > .3 ? 1 : .15; stFlag.rotation.y = .35 * Math.sin(t * 4); stFlag.scale.x = 1 - .12 * Math.abs(Math.sin(t * 5)); stNoz.material.opacity = .4 + .35 * Math.sin(t * 8); }
+    if (FANT) { fph += hv * dt / (.2 * sc * K); const wv = Math.min(1, hv / mx * 2.5); for (const k of [form, prev]) if (FORMS[k] && FORMS[k].visible && PARTS[k]) animParts(PARTS[k], t, fph, wv);
+      if (wizOrb) { wizOrb.material.opacity = .6 + .35 * Math.sin(t * 5); wizOrb.scale.setScalar(.45 + .08 * Math.sin(t * 7)); }
+      if (FORMS.helibot.visible) FORMS.helibot.position.y = .05 * Math.sin(t * 2); }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
     return form === 'robot' ? Math.max(0, 1 - pos.distanceTo(home()) / (.6 * sc)) * (mode === 'home' ? 1 : .5) * b : 0;
   }
@@ -530,10 +652,10 @@ export function start(fig, ready) {
   function spawnClones(t) {
     clones.forEach(c => S.remove(c.g)); clones = [];
     allT0 = t; splitDone = false; revealAt = -99; cloneEnd = t + 1 + 10; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.8 + Math.random()));
-    ['heli', 'helibot', 'truck', 'truckbot', 'dog'].forEach((f, i) => {
+    CL.forEach((f, i) => {
       const g = G(); const m = FORMS[f].clone(true); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); g.add(m); S.add(g);
-      const parts = { spinY: [], spinZ: [], spinX: [], wheel: [], hip: [], knee: [], tleg: [], tarm: [] }; m.traverse(o => { if (parts[o.name]) parts[o.name].push(o); });
-      const p = bot.position.clone(), a = (i / 5) * Math.PI * 2, v = new T.Vector3(Math.cos(a), .6 + .5 * Math.sin(a), .3).multiplyScalar(3 * sc);
+      const parts = { spinY: [], spinZ: [], spinX: [], wheel: [], hip: [], knee: [], tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [] }; m.traverse(o => { if (parts[o.name]) parts[o.name].push(o); });
+      const p = bot.position.clone(), a = (i / CL.length) * Math.PI * 2, v = new T.Vector3(Math.cos(a), .6 + .5 * Math.sin(a), .3).multiplyScalar(3 * sc);
       clones.push({ f, g, m, parts, pos: p, vel: v, born: t + 1 + i * .05, wps: [], until: 0, hd: 0, ph: 0 }); });
   }
   const v0 = new T.Vector3();
@@ -561,7 +683,7 @@ export function start(fig, ready) {
       c.pos.addScaledVector(c.vel, dt);
       if (!air && !back && age > .5) { c.pos.y = L(c.pos.y, floorY(c.f), 1 - Math.exp(-dt * 6)); c.vel.y *= .9; }
       const hv = Math.hypot(c.vel.x, c.vel.z), wv = Math.min(1, hv / mx * 2.5);
-      if (c.f === 'helibot' || c.f === 'truckbot') c.hd += wrapA(Math.atan2(c.vel.x, Math.max(.2, c.vel.z + .6 * c.vel.length())) * .9 - c.hd) * (1 - Math.exp(-dt * 4));
+      if (c.f === 'helibot' || c.f === 'truckbot' || c.f === 'demon') c.hd += wrapA(Math.atan2(c.vel.x, Math.max(.2, c.vel.z + .6 * c.vel.length())) * .9 - c.hd) * (1 - Math.exp(-dt * 4));
       else if (hv > .12 * mx) c.hd += wrapA(Math.atan2(-c.vel.z, c.vel.x) - c.hd) * (1 - Math.exp(-dt * 4));
       const grow = sstep(Math.min(1, age / .6)), shrink = back ? Math.min(1, c.pos.distanceTo(hm) / (1.6 * sc)) : 1, s1 = grow * shrink;
       c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1)); c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2;
@@ -569,7 +691,7 @@ export function start(fig, ready) {
       c.parts.wheel.forEach(o => { o.rotation.z -= hv * dt / (.14 * .83 * u); });
       c.ph += hv * dt / ((c.f === 'dog' ? .13 : .2) * u);
       c.parts.hip.forEach(o => { o.rotation.z = Math.sin(c.ph + o.userData.ph) * .55 * wv; }); c.parts.knee.forEach(o => { o.rotation.z = Math.max(0, -Math.cos(c.ph + o.userData.ph)) * .7 * wv; });
-      c.parts.tleg.forEach(o => { o.rotation.x = Math.sin(c.ph) * .55 * wv * o.userData.s; }); c.parts.tarm.forEach(o => { o.rotation.x = Math.sin(c.ph) * .44 * wv * o.userData.s; });
+      animParts(c.parts, t, c.ph, wv);
       c.done = back && (c.pos.distanceTo(hm) < .25 * sc || t > cloneEnd + 3);
     }
     if (back && t > cloneEnd + .9 && clones.every(c => c.done)) { clones.forEach(c => S.remove(c.g)); clones = []; burstAt = t; revealAt = t; if (mergeTo) { mergeTo = false; prev = form = 'station'; mt = 1; lock = 'station'; lockAt = t; mode = 'drive'; wps = []; mark(); } else if (lock === 'all') { lock = null; mark(); mode = 'back'; until = t + 2; } }
@@ -577,7 +699,7 @@ export function start(fig, ready) {
   /* 옆 단추: 기본 깡이 / 소방헬기 깡이 / 소방차 깡이 */
   const bar = document.createElement('div'); bar.className = 'ag-forms'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '깡이 모습 바꾸기');
   const mark = () => bar.querySelectorAll('.ag-form').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.f === (lock === 'station' ? 'merge' : lock))); b.title = b.getAttribute('aria-label') + (b.dataset.f === lock ? ' (한 번 더 누르면 풀림)' : ''); });
-  const canMerge = t => lock === 'all' && clones.length === 5 && splitDone && t < cloneEnd && !mergeTo;
+  const canMerge = t => lock === 'all' && clones.length === CL.length && splitDone && t < cloneEnd && !mergeTo;
   function choose(k) { const t = performance.now() / 1000;
     if (k === 'merge') { if (lock === 'station') { lock = null; wps = []; mode = 'back'; until = t + 2; mark(); return; } if (!canMerge(t)) return; mergeTo = true; cloneEnd = t; mark(); return; }
     if (lock === k) { lock = null; wps = []; mode = 'back'; until = t + 2; if (k === 'all') cloneEnd = t; mark(); return; }
@@ -586,7 +708,7 @@ export function start(fig, ready) {
     if (k === 'robot' || k === 'all') { setForm('robot', t); mode = 'back'; if (k === 'all') spawnClones(t); }
     else { setForm(k, t); mode = AIR(k) ? 'fly' : 'drive'; }
     mark(); }
-  [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기'], ['merge', '합체', '합체: 소방서 로봇 깡이(전부 나왔을 때)']].forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
+  (FANT ? [['robot', '군주', '군주 깡이'], ['truck', '기사', '기사 깡이'], ['dog', '요정', '요정 깡이'], ['helibot', '마법사', '마법사 깡이'], ['truckbot', '흑기사', '흑기사 깡이'], ['demon', '마왕', '염소뿔 마왕 깡이'], ['heli', '작은용', '작은 용 깡이'], ['all', '전부', '분신술: 모든 모습 나오기'], ['merge', '합체', '합체: 거대한 땅의 용(전부 나왔을 때)']] : [['robot', '기본', '기본 깡이'], ['heli', '헬기', '소방헬기 깡이'], ['helibot', '헬기로봇', '소방헬기 로봇 깡이'], ['truck', '소방차', '소방차 깡이'], ['truckbot', '소방차로봇', '소방차 로봇 깡이'], ['dog', '로봇개', '4족 보행 로봇개 깡이'], ['all', '전부', '분신술: 모든 깡이 나오기'], ['merge', '합체', '합체: 소방서 로봇 깡이(전부 나왔을 때)']]).forEach(([k, l, tt]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ag-form'; b.dataset.f = k; b.title = tt; b.setAttribute('aria-label', tt); b.innerHTML = ICON[k] + `<span>${l}</span>`; b.addEventListener('click', e => { e.stopPropagation(); choose(k); }); bar.appendChild(b); });
   cv.parentElement.appendChild(bar); mark();
   const btns = [...bar.querySelectorAll('.ag-form')], tmpV = new T.Vector3();
   function placeBtns() { flowN.forEach((n, i) => { n.getWorldPosition(tmpV); const c = tmpV.clone().project(cam), e = tmpV.clone().add(new T.Vector3(.22 * sc, 0, 0)).project(cam); const x = (c.x + 1) / 2 * SW, y = (1 - c.y) / 2 * SH, rad = Math.max(16, Math.abs(e.x - c.x) / 2 * SW * 1.15); const b = btns[i].style; b.left = x.toFixed(1) + 'px'; b.top = y.toFixed(1) + 'px'; b.width = b.height = (rad * 2).toFixed(1) + 'px'; }); }
@@ -638,6 +760,7 @@ export function start(fig, ready) {
     if (t > blinkAt) blinkAt = t + 2.5 + Math.random() * 3;
     const bl = Math.max(0, 1 - Math.abs(t - (blinkAt - .12)) / .08); eyes.forEach(o => { o.scale.y = 1 - bl * .85; });
     mouth.visible = speak; if (speak) mbars.forEach((o, n) => { o.scale.y = .4 + Math.abs(Math.sin(t * 14 + n * 1.3)) * 1.6; });
+    if (lordIn) { lordIn.rotation.copy(body.rotation); lordIn.scale.copy(body.scale); lordHead.rotation.copy(head.rotation); lordArms[0].rotation.z = -.12 - Math.max(0, hands[0].rotation.z - .25) * .9; lordArms[1].rotation.z = .12 + Math.max(0, -hands[1].rotation.z - .25) * .9; }
     return think;
   }
   function animate(t, think, near) {
@@ -678,6 +801,7 @@ export function start(fig, ready) {
   function sayForm(k) { const t = performance.now() / 1000;
     if (k === 'auto') { if (lock === 'all') { cloneEnd = Math.min(cloneEnd, t); return 'auto'; } if (lock) { lock = null; wps = []; mode = 'back'; until = t + 2; mark(); } return 'auto'; }
     if (k === 'merge') { if (lock === 'station') return 'already'; if (canMerge(t)) { choose('merge'); return 'merge'; } if (lock !== 'all') choose('all'); wantMerge = t + 2.6; return 'merge-soon'; }
+    if (!FORMS[k] && k !== 'all') return 'none';
     if (lock === k || (k === 'robot' && !lock && form === 'robot' && mode === 'home')) { lockAt = t; return 'already'; }
     choose(k); return k; }
   return { form: sayForm, stop() { cancelAnimationFrame(raf); ro.disconnect(); cv.parentElement && cv.parentElement.removeEventListener('pointerdown', onTap); R.dispose(); bar.remove(); cv.remove(); fig.classList.remove('is3d'); } };
