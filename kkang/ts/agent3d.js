@@ -545,16 +545,68 @@ export function start(fig, ready, opt = {}) {
     FANTF = { robot: lordG, truck: knightG, helibot: wizG, truckbot: dkG, dog: elfG, spart: spG, delf: deG, heli: drkG, cock: ckG, station: eaG };
     for (const [k, g] of Object.entries(FANTF)) { const P = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; g.traverse(o => { if (P[o.name]) P[o.name].push(o); }); PARTS[k] = P; }
   }
-  /* 판타지: 보내 주신 그림에서 오려 낸 캐릭터를 그대로 띄운다 (늘 화면 쪽을 보는 그림판) */
-  const FSP = {}, FACE = { robot: -1, truck: -1, helibot: 1, truckbot: 1, dog: 1, spart: -1, delf: 1, heli: 1, cock: 1, station: 1 };
+  /* 판타지: 보내 주신 그림에서 오려 낸 캐릭터(날개는 따로 떼어 날개짓) + 무기 · 손톱 · 부리 · 불 뿜기 동작 */
+  const FINFO = {"elf": {"W": 261, "H": 276, "p": [{"f": "elf-w0", "bx": 1, "by": 1, "w": 106, "h": 244, "px": 98, "py": 100}, {"f": "elf-w1", "bx": 204, "by": 15, "w": 50, "h": 103, "px": 202, "py": 90}]}, "drake": {"W": 302, "H": 264, "p": [{"f": "drake-w0", "bx": 0, "by": 6, "w": 125, "h": 129, "px": 118, "py": 128}, {"f": "drake-w1", "bx": 233, "by": 152, "w": 69, "h": 109, "px": 232, "py": 165}]}, "dragon": {"W": 206, "H": 218, "p": [{"f": "dragon-w0", "bx": 133, "by": 55, "w": 73, "h": 87, "px": 134, "py": 105}]}, "lord": {"W": 272, "H": 318, "p": []}, "knight": {"W": 289, "H": 302, "p": []}, "wizard": {"W": 254, "H": 284, "p": []}, "bear": {"W": 238, "H": 248, "p": []}, "dknight": {"W": 241, "H": 266, "p": []}, "wolf": {"W": 248, "H": 279, "p": []}, "cock": {"W": 252, "H": 271, "p": []}};
+  const FSP = {}, FACE = { robot: -1, truck: -1, helibot: -1, truckbot: 1, dog: 1, spart: 1, delf: 1, heli: 1, cock: 1, station: -1 };
+  const FIMG = { robot: 'lord', truck: 'knight', helibot: 'wizard', truckbot: 'bear', dog: 'elf', spart: 'dknight', delf: 'wolf', heli: 'drake', cock: 'cock', station: 'dragon' };
+  const FACT = { robot: ['slash'], truck: ['slash', 'block'], helibot: ['magic'], truckbot: ['claw'], dog: ['shoot'], spart: ['slash', 'block'], delf: ['claw'], heli: ['claw'], cock: ['peck'], station: ['breath', 'breath', 'claw'] };
+  const FANC = { robot: { slash: [.22, .25] }, truck: { slash: [.12, .28], block: [.76, .45] }, helibot: { magic: [.13, .88] }, truckbot: { claw: [.86, .42] }, dog: { shoot: [1, .42] }, spart: { slash: [.62, .18], block: [.84, .5] }, delf: { claw: [.9, .48] }, heli: { claw: [.82, .5] }, cock: { peck: [.97, .72] }, station: { breath: [.15, .48], claw: [.2, .3] } };
+  const FDUR = { slash: .5, block: .6, magic: .9, shoot: .6, claw: .55, peck: .7, breath: 2.2 }, FH = 1.3;
   if (FANT) { for (const g of Object.values(FANTF)) bot.remove(g); lordIn = null; wizOrb = null;
-    const IMG = { robot: ['lord', .915], truck: ['knight', .969], helibot: ['wizard', .904], truckbot: ['bear', 1.151], dog: ['elf', .982], spart: ['dknight', .89], delf: ['wolf', .894], heli: ['drake', 1.099], cock: ['cock', .925], station: ['dragon', 3.593] };
-    const ld = new T.TextureLoader(); FANTF = {};
-    for (const [k, [n, asp]] of Object.entries(IMG)) { const tex = ld.load(new URL(`../media/fant/${n}.webp`, import.meta.url).href); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-      const h = k === 'station' ? 1.75 : k === 'truckbot' ? 1.2 : 1.32, sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, alphaTest: .04, toneMapped: false, fog: false }));
-      sp.center.set(.5, 0); sp.scale.set(h * asp, h, 1); sp.name = 'fspr'; sp.userData.w = h * asp; sp.userData.h = h; sp.renderOrder = 2;
-      const g = G(); g.add(sp); bot.add(g); FANTF[k] = g; FSP[k] = sp; PARTS[k] = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; } }
-  let fDir = 1;
+    const ld = new T.TextureLoader(), tx = n => { const t = ld.load(new URL(`../media/fant2/${n}.webp`, import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }; FANTF = {};
+    for (const [k, n] of Object.entries(FIMG)) { const inf = FINFO[n], h = k === 'station' ? FH * 2 : FH, s = h / inf.H;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: tx(n), transparent: true, alphaTest: .04, toneMapped: false, fog: false })); sp.center.set(.5, 0); sp.scale.set(inf.W * s, h, 1); sp.name = 'fspr'; sp.userData.w = inf.W * s; sp.userData.h = h; sp.renderOrder = 2;
+      const g = G(); g.add(sp);
+      for (const q of inf.p) { const w = new T.Sprite(new T.SpriteMaterial({ map: tx(q.f), transparent: true, alphaTest: .04, toneMapped: false, fog: false, depthWrite: false })); w.center.set((q.px - q.bx) / q.w, 1 - (q.py - q.by) / q.h); w.scale.set(q.w * s, q.h * s, 1); w.name = 'fwing'; w.renderOrder = 1;
+        w.userData = { x0: (q.px - inf.W / 2) * s, y1: (inf.H - q.py) * s, w: q.w * s, side: q.px < inf.W / 2 ? -1 : 1, cx: (q.px - q.bx) / q.w }; g.add(w); }
+      bot.add(g); FANTF[k] = g; FSP[k] = sp; PARTS[k] = { tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [], hip: [], knee: [], spinY: [], spinZ: [], spinX: [], wheel: [], tleg2: [] }; } }
+  /* 효과: 칼자국 · 방패 빛 · 마법 · 화살 · 손톱 자국 · 불꽃 */
+  const fxTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+  const ARC = FANT && fxTex(256, 256, x => { x.translate(128, 128); for (let i = 0; i < 26; i++) { const a0 = -1.9 + i * .1; x.strokeStyle = `rgba(255,${235 - i * 3},${200 - i * 6},${.95 - i * .035})`; x.lineWidth = 16 - i * .5; x.beginPath(); x.arc(0, 0, 100, a0, a0 + .14); x.stroke(); } x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 100, -1.9, .7); x.stroke(); });
+  const CLAW = FANT && fxTex(256, 256, x => { for (let i = 0; i < 3; i++) { const ox = 60 + i * 55, g = x.createLinearGradient(ox, 20, ox + 50, 236); g.addColorStop(0, 'rgba(255,80,40,0)'); g.addColorStop(.3, 'rgba(255,90,50,.9)'); g.addColorStop(.6, 'rgba(255,240,220,1)'); g.addColorStop(1, 'rgba(255,60,30,0)'); x.strokeStyle = g; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(ox, 20); x.quadraticCurveTo(ox + 40, 120, ox + 20, 236); x.stroke(); } });
+  const RINGT = FANT && fxTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 30, 64, 64, 62); g.addColorStop(0, 'rgba(120,200,255,0)'); g.addColorStop(.6, 'rgba(160,220,255,.9)'); g.addColorStop(.8, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(120,200,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+  const ARROWT = FANT && fxTex(256, 32, x => { const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,200,80,0)'); g.addColorStop(.7, 'rgba(255,220,120,.8)'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 14); x.lineTo(236, 12); x.lineTo(256, 16); x.lineTo(236, 20); x.lineTo(0, 18); x.fill(); });
+  const FIRET = radial([[0, 'rgba(255,250,220,1)'], [.25, 'rgba(255,170,60,.85)'], [.6, 'rgba(230,60,20,.4)'], [1, 'rgba(160,20,10,0)']]);
+  const fxs = [], fv = new T.Vector3(), fq = new T.Vector3();
+  /* 그림판(Sprite)은 크기를 음수로 해도 뒤집히지 않아서, 좌우로 뒤집은 그림을 따로 둔다 */
+  const FLW = new WeakMap(), FLR = new WeakMap(), FLIP = t => { let c = FLW.get(t); if (!c) { c = t.clone(); c.repeat.set(-1, 1); c.offset.set(1, 0); c.needsUpdate = true; FLW.set(t, c); FLR.set(c, t); } return c; };
+  const faceMap = (o, flip) => { const b = FLR.get(o.material.map) || o.material.map; setMap(o, flip ? FLIP(b) : b); };
+  const setMap = (o, t) => { if (o.material.map !== t) { o.material.map = t; o.material.needsUpdate = true; } };
+  const fx = (map, pos, size, dur, upd, rot = 0) => { const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: T.AdditiveBlending, rotation: rot })); m.position.copy(pos); m.scale.set(size, size, 1); m.renderOrder = 5; S.add(m); const f = { m, t0: performance.now() / 1000, dur, upd, s: size, p0: pos.clone() }; fxs.push(f); upd(0, m, f); return m; };
+  function fxRun(t) { for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i], u = (t - f.t0) / f.dur; if (u >= 1) { S.remove(f.m); f.m.material.dispose(); fxs.splice(i, 1); continue; } f.upd(u, f.m, f); } }
+  const fAnc = (g, body, a) => g.localToWorld(fv.set(body.position.x + (a[0] - .5) * body.scale.x * (body.userData.sg || 1), body.position.y + a[1] * body.scale.y, 0)).clone();
+  function fStart(g, k, body, a, d, ws) { const p = fAnc(g, body, FANC[k][a] || [.5, .5]);
+    if (a === 'slash') fx(d < 0 ? FLIP(ARC) : ARC, p, ws * .9, .35, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.8 + .5 * u)); m.material.rotation = d * (.6 - u * 1.6); });
+    else if (a === 'block') fx(RINGT, p, ws * .5, .5, (u, m, f) => { m.material.opacity = Math.min(1, (1 - u) * 1.2); m.scale.setScalar(f.s * (.6 + 1.2 * u)); });
+    else if (a === 'magic') { fx(GLOW, p, ws * .8, .7, (u, m, f) => { m.material.opacity = Math.sin(u * Math.PI); m.scale.setScalar(f.s * (.5 + u)); }); fx(RINGT, p, ws * .5, .7, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.4 + 2 * u)); });
+      for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, dv = new T.Vector3(Math.cos(an), Math.sin(an) * .8 + .3, 0).multiplyScalar(ws * .9); const sp = fx(GLOW, p, ws * .12, .8, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dv, u); m.material.opacity = 1 - u; }); sp.material.color = new T.Color(i % 2 ? 0x9fd8ff : 0xd8a8ff); } }
+    else if (a === 'shoot') { const dir = new T.Vector3(d, 0, 0), L = ws * 4; fx(d < 0 ? FLIP(ARROWT) : ARROWT, p, ws * .7, .55, (u, m, f) => { m.position.copy(f.p0).addScaledVector(dir, L * u); m.scale.set(f.s, f.s * .14, 1); m.material.opacity = u < .85 ? 1 : (1 - u) / .15; }); fx(GLOW, p, ws * .35, .25, (u, m) => { m.material.opacity = 1 - u; }); }
+    else if (a === 'claw') { const q = p.clone().add(fq.set(d * ws * .18, 0, .02)); fx(d < 0 ? FLIP(CLAW) : CLAW, q, ws * 1, .8, (u, m, f) => { const g0 = u < .15 ? .6 + u * 2.6 : 1; m.material.opacity = u < .15 ? u / .15 : 1 - (u - .15) / .85; m.scale.setScalar(f.s * g0); }, -d * .25); }
+    else if (a === 'peck') { fx(GLOW, p, ws * .45, .3, (u, m) => { m.material.opacity = 1 - u; m.material.color.set(0xfff0b0); }); fx(RINGT, p, ws * .2, .3, (u, m, f) => { m.material.opacity = 1 - u; m.scale.setScalar(f.s * (.5 + 1.5 * u)); }); } }
+  function fUpd(g, k, st, t, dt, ph, wv, vx, air, act) {
+    const body = g.children[0]; if (!body || !body.isSprite) return; const bw = body.userData.w;
+    if (vx > .15 * sc) st.d = 1; else if (vx < -.15 * sc) st.d = -1; const d = st.d || 1, sg = d * FACE[k], ws = g.getWorldScale(fq).x * FH;
+    if (!st.next) st.next = t + (k === 'station' ? 1.2 : .8 + Math.random() * 2);
+    if (act && t > st.next && !st.a) { const L = FACT[k]; st.a = L[Math.floor(Math.random() * L.length)]; st.t0 = t; st.next = t + (k === 'station' ? 1.6 + Math.random() : 2.4 + Math.random() * 2.2); st.done = 0; st.last = 0; }
+    let rot = air ? .04 * Math.sin(t * 1.7) : Math.sin(ph) * .06 * wv, ox = 0, oy = air ? .05 * Math.sin(t * 2.4) : Math.abs(Math.sin(ph)) * .06 * wv;
+    if (st.a) { const a = st.a, u = (t - st.t0) / FDUR[a];
+      if (u >= 1 || !act) st.a = null;
+      else { const once = at => { if (!st.done && u >= at) { st.done = 1; fStart(g, k, body, a, d, ws); } };
+        if (a === 'slash') { rot += u < .35 ? d * .2 * u / .35 : d * (.2 - .55 * Math.min(1, (u - .35) / .3)); ox += d * .06 * Math.sin(u * Math.PI); once(.38); }
+        else if (a === 'block') { rot += d * .12 * Math.sin(u * Math.PI); ox -= d * .05 * Math.sin(u * Math.PI); once(.1); }
+        else if (a === 'magic') { oy += .1 * Math.sin(u * Math.PI); rot += d * .06 * Math.sin(u * Math.PI); once(.25); }
+        else if (a === 'shoot') { if (u > .3) ox -= d * .07 * Math.sin((u - .3) / .7 * Math.PI); once(.3); }
+        else if (a === 'claw') { rot += u < .3 ? d * .14 * u / .3 : -d * .28 * Math.sin(Math.min(1, (u - .3) / .5) * Math.PI); ox += d * .14 * Math.sin(u * Math.PI); once(.4); }
+        else if (a === 'peck') { const w3 = Math.abs(Math.sin(u * Math.PI * 3)); rot -= d * .32 * w3; ox += d * .05 * w3; const n = Math.floor(u * 3 + .5); if (n > st.last && n <= 3) { st.last = n; fStart(g, k, body, a, d, ws); } }
+        else if (a === 'breath') { rot += d * .05 * Math.sin(u * Math.PI); if (u > .1 && u < .9) { const p = fAnc(g, body, FANC[k].breath), n = Math.min(8, Math.floor((t - (st.lf || t - .02)) / .018)); if (n > 0) st.lf = t; if (Math.random() < .4) fx(GLOW, p, ws * .55, .18, (q, m) => { m.material.opacity = 1 - q; m.material.color.set(0xffb060); });
+            for (let j = 0; j < n; j++) { const dir = new T.Vector3(d * (.9 + Math.random() * .2), (Math.random() - .55) * .35, 0).normalize(), L = ws * (3.4 + Math.random() * 1.2), q0 = j / Math.max(1, n) * Math.min(.5, dt / .6);
+              fx(FIRET, p, ws * .4, .6, (q, m, f) => { q = Math.min(1, q + q0); m.position.copy(f.p0).addScaledVector(dir, L * q); m.scale.setScalar(f.s * (1 + q * 4.5)); m.material.opacity = q < .06 ? .3 + q * 11 : 1 - (q - .06) / .94; m.material.rotation = q * 3; }); } } } } }
+    faceMap(body, sg < 0); body.scale.x = bw; body.userData.sg = sg; body.position.x = ox; body.position.y = body.userData.y0 + oy; body.material.rotation = rot;
+    const cr = Math.cos(rot), sr = Math.sin(rot), fr = air ? (k === 'dog' ? 14 : k === 'station' ? 5 : 7) : (k === 'dog' ? 9 : 3.5), fl = air || k === 'dog' ? 1 : .35;
+    for (let i = 1; i < g.children.length; i++) { const w = g.children[i], q = w.userData; if (w.name !== 'fwing') continue; const lx = q.x0 * sg, ly = q.y1;
+      w.position.set(ox + lx * cr - ly * sr, body.position.y + lx * sr + ly * cr, -.01); const f = Math.cos(t * fr + q.side); faceMap(w, sg < 0); w.center.x = sg < 0 ? 1 - q.cx : q.cx; w.scale.x = q.w * (1 - fl * .55 * (.5 + .5 * f)); w.material.rotation = rot + sg * q.side * fl * .18 * f; }
+  }
+  let fDir = 1; const fSt = {};
   function animParts(P, t, ph, wv) {
     P.tleg.forEach(o => { o.rotation.x = Math.sin(ph) * .55 * wv * o.userData.s; }); P.tarm.forEach(o => { o.rotation.x = Math.sin(ph) * .44 * wv * o.userData.s; });
     const fl = .15 + .55 * (.5 + .5 * Math.sin(t * 9)); P.wingZ.forEach(o => { o.rotation.z = o.userData.s * (fl - .3); }); P.wingX.forEach(o => { o.rotation.x = -o.userData.s * (fl - .25); });
@@ -634,8 +686,9 @@ export function start(fig, ready, opt = {}) {
      옆 단추로 모습을 고르면 그 모습으로 계속 돌아다니고, 빈 곳을 누르면 그리로 간다. 생각 · 말할 때(자동일 때)는 곧장 집으로 ── */
   const home = () => new T.Vector3(base.position.x, base.position.y + BASE * sc, base.position.z + .15 * sc);
   const TH = .36 * .83 / .95, GH = FANT ? { truck: .61, dog: .61, delf: .61, spart: .61, cock: .62, truckbot: .69, station: .78 } : { truck: TH, truckbot: .72, dog: .6, station: 1.02 };
-  const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon', GROUND = f => !!FORMS[f] && f !== 'robot' && !AIR(f);
+  const AIR = f => f === 'heli' || f === 'helibot' || f === 'demon' || (FANT && f === 'station'), GROUND = f => !!FORMS[f] && f !== 'robot' && !AIR(f);
   for (const [k, sp] of Object.entries(FSP)) sp.userData.y0 = sp.position.y = GROUND(k) ? -(GH[k] || TH) - .02 : -sp.userData.h * .5;
+  const GHF = GH;
   const floorY = (f = form) => base.position.y + (GH[f] || TH) * sc * K;
   const park = () => new T.Vector3(base.position.x + PX * sc, floorY(), base.position.z + PZ * sc);
   const pos = home(), vel = new T.Vector3(), off = new T.Vector3();
@@ -723,7 +776,7 @@ export function start(fig, ready, opt = {}) {
       if (wv < .1) { stArms[0].rotation.z = -.12 - .15 * Math.sin(t * 1.6); stArms[1].rotation.z = .12 + .15 * Math.sin(t * 1.6); }
       const on = Math.sin(t * 10) > 0; stR.material.opacity = on ? 1 : .08; stB.material.opacity = on ? .08 : 1; stTop.material.opacity = Math.sin(t * 6) > .3 ? 1 : .15; stFlag.rotation.y = .35 * Math.sin(t * 4); stFlag.scale.x = 1 - .12 * Math.abs(Math.sin(t * 5)); stNoz.material.opacity = .4 + .35 * Math.sin(t * 8); }
     if (FANT) { fph += hv * dt / (.2 * sc * K); const wv = Math.min(1, hv / mx * 2.5); if (vel.x > .15 * sc) fDir = 1; else if (vel.x < -.15 * sc) fDir = -1;
-      for (const k of [form, prev]) { const sp = FSP[k]; if (!sp) continue; const air = !GROUND(k); sp.scale.x = sp.userData.w * fDir * FACE[k]; sp.position.y = sp.userData.y0 + (air ? .05 * Math.sin(t * 2.4) : Math.abs(Math.sin(fph)) * .06 * wv); sp.material.rotation = air ? .05 * Math.sin(t * 1.7) : Math.sin(fph) * .06 * wv; } for (const k of [form, prev]) if (FORMS[k] && FORMS[k].visible && PARTS[k]) animParts(PARTS[k], t, fph, wv);
+      for (const k of [form, prev]) { const g = FORMS[k]; if (!g || !g.visible) continue; g.quaternion.copy(bot.quaternion).invert(); fUpd(g, k, fSt[k] || (fSt[k] = {}), t, dt, fph, wv, vel.x, !GROUND(k), k === form && mt > .9 && bot.visible); } for (const k of [form, prev]) if (FORMS[k] && FORMS[k].visible && PARTS[k]) animParts(PARTS[k], t, fph, wv);
       if (wizOrb) { wizOrb.material.opacity = .6 + .35 * Math.sin(t * 5); wizOrb.scale.setScalar(.45 + .08 * Math.sin(t * 7)); }
       if (FORMS.helibot.visible) FORMS.helibot.position.y = .05 * Math.sin(t * 2); }
     if (hbG.visible) { hbRotor.rotation.y += dt * 24; hbTail.rotation.x += dt * 36; hbBeacon.material.opacity = Math.sin(t * 9) > .4 ? 1 : .1; hbArms[0].rotation.z = -.2 - .15 * Math.sin(t * 3); hbArms[1].rotation.z = .2 + .15 * Math.sin(t * 3); hbt.position.y = .03 * Math.sin(t * 2.4); }
@@ -752,7 +805,7 @@ export function start(fig, ready, opt = {}) {
     clones.forEach(c => S.remove(c.g)); clones = [];
     allT0 = t; splitDone = false; revealAt = -99; cloneEnd = t + 1 + 10; sparks.forEach(m => m.userData.d.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(.8 + Math.random()));
     CL.forEach((f, i) => {
-      const g = G(); const m = FORMS[f].clone(true); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); g.add(m); S.add(g);
+      const g = G(); const m = FORMS[f].clone(true); if (FANT) m.traverse(o => { if (o.isSprite) o.material = o.material.clone(); }); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); g.add(m); S.add(g);
       const parts = { spinY: [], spinZ: [], spinX: [], wheel: [], hip: [], knee: [], tleg: [], tarm: [], wingZ: [], wingX: [], tailY: [] }; m.traverse(o => { if (parts[o.name]) parts[o.name].push(o); });
       const p = bot.position.clone(), a = (i / CL.length) * Math.PI * 2, v = new T.Vector3(Math.cos(a), .6 + .5 * Math.sin(a), .3).multiplyScalar(3 * sc);
       clones.push({ f, g, m, parts, pos: p, vel: v, born: t + 1 + i * .05, wps: [], until: 0, hd: 0, ph: 0 }); });
@@ -790,7 +843,7 @@ export function start(fig, ready, opt = {}) {
       if (FANT || c.f === 'helibot' || c.f === 'truckbot' || c.f === 'demon') c.hd += wrapA(Math.atan2(c.vel.x, Math.max(.2, c.vel.z + .6 * c.vel.length())) * .9 - c.hd) * (1 - Math.exp(-dt * 4));
       else if (hv > .12 * mx) c.hd += wrapA(Math.atan2(-c.vel.z, c.vel.x) - c.hd) * (1 - Math.exp(-dt * 4));
       const grow = sstep(Math.min(1, age / .6)), shrink = back ? Math.min(1, c.pos.distanceTo(hm) / (1.6 * sc)) : 1, s1 = grow * shrink;
-      c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1)); if (FANT) { const sp = c.sp || (c.sp = c.m.getObjectByName('fspr')); if (sp) { if (c.vel.x > .15 * sc) c.fd = 1; else if (c.vel.x < -.15 * sc) c.fd = -1; sp.scale.x = sp.userData.w * (c.fd || 1) * FACE[c.f]; sp.position.y = sp.userData.y0 + (air ? .05 * Math.sin(t * 2.4 + c.born) : Math.abs(Math.sin(c.ph)) * .06 * wv); } } c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2;
+      c.g.position.copy(c.pos); c.g.scale.setScalar(Math.max(.0001, u * s1));  c.g.rotation.set(0, c.hd, c.f === 'heli' ? -Math.min(.4, hv / mx * .6) : 0); c.m.rotation.y = (1 - grow) * Math.PI * 2; if (FANT) { c.g.rotation.set(0, 0, 0); c.m.rotation.set(0, 0, 0); fUpd(c.m, c.f, c.fs || (c.fs = {}), t, dt, c.ph, wv, c.vel.x, air, grow > .95 && !back); }
       c.parts.spinY.forEach(o => { o.rotation.y += dt * 25; }); c.parts.spinZ.forEach(o => { o.rotation.z += dt * 40; }); c.parts.spinX.forEach(o => { o.rotation.x += dt * 36; });
       c.parts.wheel.forEach(o => { o.rotation.z -= hv * dt / (.14 * .83 * u); });
       c.ph += hv * dt / ((c.f === 'dog' ? .13 : .2) * u);
@@ -906,6 +959,7 @@ export function start(fig, ready, opt = {}) {
     if (!fig.isConnected || document.hidden || (panelEl && panelEl.hidden)) return;
     placeBtns(); const think = pose(now, dt), busy = think || /\bspeak\b/.test(fig.className); const near = fly(now, dt, busy); runClones(now, dt); if (wantMerge && now > wantMerge) { wantMerge = 0; if (canMerge(now)) choose('merge'); } { const mb = btns[btns.length - 1], on = canMerge(now) || lock === 'station'; if (mb.disabled === on) { mb.disabled = !on; mb.classList.toggle('ag-ready', on && lock !== 'station'); } }
     bot.position.copy(pos).addScaledVector(off, sc * (form === "robot" ? 1 : 1 - Math.min(1, mt * 2))); animate(now, think, near);
+    if (FANT) fxRun(now);
     R.render(S, cam);
     if (cv.style.opacity === '0' && ++shown >= 3) { cv.style.opacity = '1'; ready && ready(); }
   }
