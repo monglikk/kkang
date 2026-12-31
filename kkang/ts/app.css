@@ -1722,3 +1722,7 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-full .ag-ib.send { background: linear-gradient(135deg, #FF9A3C, #F0581E); border-color: transparent; color: #fff; }
 .ag-sv.wave .hb-armR { animation: none; transform: rotate(-12deg); } .ag-sv.wave .hb-foreR { animation: hbWave .45s ease-in-out infinite alternate; }
 .ag-sv .sv-earR { stroke: #6FB9C4; stroke-width: 1.4; opacity: .7; } .ag-sv .sv-earL { fill: #3C4B55; }
+/* 3D 본체: 그림판(canvas)이 SVG 자리에 겹쳐 그린다 */
+.ag-fig.is3d { position: relative; }
+.ag-fig.is3d > svg { visibility: hidden; } .ag-fig.is3d > svg * { animation: none !important; }
+.ag-fig > canvas.ag-3d { position: absolute; inset: -6% -16%; width: 132%; height: 112%; display: block; pointer-events: none; }

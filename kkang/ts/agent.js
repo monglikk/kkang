@@ -173,6 +173,8 @@ const KKAgent = (() => {
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
     const fw = document.createElement('div'); fw.innerHTML = coreHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
+    /* 진짜 3D 본체(WebGL) — 안 되면 그대로 SVG 그림 */
+    try { import(new URL('ts/agent3d.js', document.baseURI).href).then(m => m.start(fig)).catch(() => { }); } catch (e) { }
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
