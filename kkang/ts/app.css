@@ -1810,14 +1810,17 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .st-bg > .st-meteor::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff6e0 30%, rgba(255,190,110,.7) 55%, rgba(255,120,40,0) 75%); box-shadow: 0 0 22px 8px rgba(255,170,80,.55); }
 
 /* 첫 화면 · 관리자 화면 · 에이전트 위쪽: 흐르는 황금 네온 띠 2줄 (윗줄 오른쪽으로, 아랫줄 왼쪽으로) */
-.kk-gold { position: fixed; left: 0; right: 0; top: 0; height: 24px; pointer-events: none; z-index: 6; }
+/* 위쪽 황금띠: 화면 맨 위(첫 화면)에 붙어 있다가 내리면 함께 올라간다(absolute).
+   반짝임은 빛 한 줄만 transform 으로 움직여(휴대폰에서 다시 그리지 않음) 깜빡임 · 흔들림이 없다 */
+.kk-gold { position: absolute; left: 0; right: 0; top: 0; height: 34px; pointer-events: none; z-index: 6; overflow: hidden; contain: paint; }
 .ag-full > .kk-gold { position: absolute; z-index: 4; }
-.kk-gold > i { position: absolute; left: -2%; right: -2%; height: 3px; border-radius: 3px; background-repeat: repeat-x; filter: drop-shadow(0 0 4px rgba(255,200,90,.95)) drop-shadow(0 0 12px rgba(255,150,40,.6)); }
-.kk-gold > i.r { top: 6px; background-image: linear-gradient(90deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%), linear-gradient(90deg, rgba(255,170,60,.28), rgba(255,215,130,.55) 50%, rgba(255,170,60,.28)); background-size: 420px 100%, 100% 100%; animation: kkGoldR 3.2s linear infinite; }
-.kk-gold > i.l { top: 15px; background-image: linear-gradient(270deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%), linear-gradient(90deg, rgba(255,170,60,.28), rgba(255,215,130,.55) 50%, rgba(255,170,60,.28)); background-size: 420px 100%, 100% 100%; animation: kkGoldL 3.8s linear infinite; }
-@keyframes kkGoldR { from { background-position: 0 0, 0 0; } to { background-position: 420px 0, 0 0; } }
-@keyframes kkGoldL { from { background-position: 0 0, 0 0; } to { background-position: -420px 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .kk-gold > i { animation: none; } }
+.kk-gold > i { position: absolute; left: 0; right: 0; height: 3px; border-radius: 3px; overflow: hidden; background: linear-gradient(90deg, rgba(255,170,60,.3), rgba(255,215,130,.6) 50%, rgba(255,170,60,.3)); box-shadow: 0 0 4px rgba(255,200,90,.85), 0 0 12px rgba(255,150,40,.45); }
+.kk-gold > i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 420px; will-change: transform; backface-visibility: hidden; }
+.kk-gold > i.r { top: 6px; } .kk-gold > i.r::after { background: linear-gradient(90deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%); animation: kkShineR 3.2s linear infinite; }
+.kk-gold > i.l { top: 15px; } .kk-gold > i.l::after { background: linear-gradient(270deg, rgba(255,140,40,0) 0, rgba(255,170,70,.35) 40%, rgba(255,220,140,.95) 86%, #fff8e6 96%, rgba(255,200,100,0) 100%); animation: kkShineL 3.8s linear infinite; }
+@keyframes kkShineR { from { transform: translate3d(-420px, 0, 0); } to { transform: translate3d(100vw, 0, 0); } }
+@keyframes kkShineL { from { transform: translate3d(100vw, 0, 0); } to { transform: translate3d(-420px, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .kk-gold > i::after { animation: none; display: none; } }
 .ag-full .ag-top { padding-top: max(26px, env(safe-area-inset-top)); }
 @media (max-height: 520px) { .ag-full .ag-top { padding-top: 24px; } }
 /* 에이전트 · 판타지 에이전트 배경을 관리자 첫 화면과 같은 따뜻한 어두운 색으로 (앞의 파란 배경 설정을 덮음) */
@@ -1921,7 +1924,7 @@ body.my.kkx-on { padding-bottom: 30px; }
 .ag-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 /* 움직이는 효과 멈춤 (KKFX) — 바탕의 불꽃 · 유성 · 번개 · 회전 빛 · 반짝이를 멈춘다. 글자 · 단추는 그대로 */
 html.fx-off canvas.st-fire, html.fx-off .st-meteor, html.fx-off .kk-bolt { display: none !important; }
-html.fx-off .st-bg *, html.fx-off .kkx *, html.fx-off .ag-bg *, html.fx-off .st-emblem *, html.fx-off .pp-emb *, html.fx-off .st-pick-emb *, html.fx-off .st-dash, html.fx-off .kk-gold > i, html.fx-off .ag-face .ag-ring, html.fx-off .ag-face .ag-scan, html.fx-off .st-sweep { animation-play-state: paused !important; }
+html.fx-off .st-bg *, html.fx-off .kkx *, html.fx-off .ag-bg *, html.fx-off .st-emblem *, html.fx-off .pp-emb *, html.fx-off .st-pick-emb *, html.fx-off .st-dash, html.fx-off .kk-gold > i::after, html.fx-off .ag-face .ag-ring, html.fx-off .ag-face .ag-scan, html.fx-off .st-sweep { animation-play-state: paused !important; }
 /* 관리자 첫 화면의 작은 효과 단추 */
 .st-act.fx { width: auto; aspect-ratio: 1; padding: 0; justify-content: center; }
 .st-act.fx .hi { width: 18px; height: 18px; } .st-act.fx.off { color: #FFB27A; border-color: rgba(255, 150, 80, .5); }
