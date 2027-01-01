@@ -248,7 +248,7 @@
   const toolTile = (id, ic, t, d) => `<button class="pp-t tool" data-tool="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(t)}</b><small>${E(d)}</small></span></button>`;
   const head = t => `<h2 class="pc-h">${t}</h2>`;
   const after = () => { $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done())); };
-  const privNote = '<p class="pc-priv">이 앱의 교안(문서)은 공개 저장소에 올라갑니다 — 개인정보 · 비공개 내용은 넣지 마세요.</p>';
+  const privNote = '<p class="pc-priv">이 폴더의 교안은 <b>비공개 저장소</b>(kkang-private)에 저장되어 관리자만 열 수 있습니다. 다만 교안에 넣은 그림은 공개 저장소에 올라가니 비공개 사진은 넣지 마세요.</p>';
   function setView(v) { orbitStop(); view = v; box.className = 'start is-ppt is-sec'; box.scrollTop = 0; setTimeout(() => { if (view === v) run(); }, 0); }
   async function listAll() { let all = []; try { all = await TSStore.list(); } catch (e) { } return all; }
   /* 폴더 하나 */

@@ -30,8 +30,27 @@ const TSStore = (() => {
   async function keepList(id) { const all = await tx('kept', 'readonly', s => s.getAll()).catch(() => []); const limit = Date.now() - KEEP_DAYS * 864e5; const old = all.filter(k => new Date(k.at).getTime() < limit); for (const k of old) await tx('kept', 'readwrite', s => s.delete(k.key)).catch(() => null); return all.filter(k => !old.includes(k) && (!id || k.id === id)).sort((a, b) => b.at.localeCompare(a.at)); }
   const keepDel = key => tx('kept', 'readwrite', s => s.delete(key)).catch(() => null);
 
+  /* ---------- 비공개 교안 ----------
+     업무보고 · 실적관리 · 개인관리(앱에서 '비공개'인 폴더)의 교안은 공개 저장소가 아니라 비공개 저장소(kkang-private)의 decks/ 에 둔다.
+     공개 앱 주소로는 받을 수 없고, 이 기기의 GitHub 열쇠(토큰)로 관리자만 읽고 쓴다. (그림은 지금처럼 공개 저장소 media/ 에 올린다) */
+  const PRIV_ROOTS = ['업무보고', '정책제안', '업무 인수인계', '실적관리', '개인관리'];
+  const isPriv = f => { f = String(f || ''); return PRIV_ROOTS.some(r => f === r || f.indexOf(r + ' / ') === 0); };
+  const canPriv = () => !!repo().token && !(typeof TSAccess !== 'undefined' && TSAccess.isGuest);
+  const privName = () => { let r = 'kkang-private'; try { r = localStorage.getItem('kkang:privRepo') || r; } catch (e) { } return r; };
+  const dPath = (id, P) => `${P ? '' : ROOT}decks/${id}.json`, iPath = P => `${P ? '' : ROOT}decks/index.json`;
+  let privIx = null, privAt = 0; const privIds = new Set();
+  const accReady = async () => { if (typeof TSAccess !== 'undefined') { try { await TSAccess.ready; } catch (e) { } } }; // 관리자 확인이 끝난 뒤에 판단
+  async function privIndex(fresh) {
+    await accReady(); if (!canPriv()) return { items: [] };
+    if (!fresh && privIx && Date.now() - privAt < 15000) return privIx;
+    try { const f = await getFile(iPath(true), null, true); privIx = f ? JSON.parse(await fileText(f, true)) : { items: [] }; } catch (e) { privIx = privIx || { items: [] }; }
+    privAt = Date.now(); (privIx.items || []).forEach(x => privIds.add(x.id)); return privIx;
+  }
+
   /* ---------- 읽기 ---------- */
-  async function index() { try { const r = await fetch(bust('decks/index.json'), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) { } return { items: [] }; }
+  async function index() { let pub = { items: [] }; try { const r = await fetch(bust('decks/index.json'), { cache: 'no-store' }); if (r.ok) pub = await r.json(); } catch (e) { }
+    const pr = await privIndex(); if (!(pr.items || []).length) return pub;
+    const ids = new Set(pr.items.map(x => x.id)); return Object.assign({}, pub, { items: (pub.items || []).filter(x => !ids.has(x.id)).concat(pr.items.map(x => Object.assign({}, x, { priv: 1 }))) }); }
   const meta = d => ({ id: d.id, title: d.title || d.id, subtitle: d.subtitle || '', audience: d.audience || '', minutes: d.minutes || 0, slides: d.locked ? (d.n || 0) : (d.slides || []).length, theme: d.theme || 'midnight', modified: d.modified || '', folder: d.folder || '' });
   const pending = (d, r) => !!d && !d._synced && (!r || (d.modified || '') > (r.modified || '')); // 저장 안 한 변경이 있는 작업본
   async function list() {
@@ -44,7 +63,10 @@ const TSStore = (() => {
   async function unwrap(d, id) { if (!d) return d; d.id = id; if (!d.enc) return d; const A = typeof TSAccess !== 'undefined' ? TSAccess : null; if (A) await A.ready;
     const o = A && A.hasKey ? await A.decryptJson(d) : null; if (o) { o.id = id; o.modified = d.modified || o.modified; return o; }
     return { app: 'taestep', id, title: d.title || id, folder: d.folder || '', theme: d.theme, modified: d.modified || '', locked: true, n: d.n || 0, slides: [] }; }
-  async function repoDeck(id) { try { const r = await fetch(bust('decks/' + encodeURIComponent(id) + '.json'), { cache: 'no-store' }); if (r.ok) return await unwrap(await r.json(), id); } catch (e) { } return null; }
+  async function privDeck(id) { await accReady(); if (!canPriv()) return null; try { const f = await getFile(dPath(id, true), null, true); if (f) { privIds.add(id); return await unwrap(JSON.parse(await fileText(f, true)), id); } } catch (e) { } return null; }
+  async function repoDeck(id) { if (privIds.has(id)) { const d = await privDeck(id); if (d) return d; }
+    try { const r = await fetch(bust('decks/' + encodeURIComponent(id) + '.json'), { cache: 'no-store' }); if (r.ok) return await unwrap(await r.json(), id); } catch (e) { }
+    return privIds.has(id) ? null : privDeck(id); }
   /* 저장본과 작업본을 둘 다 준다 (편집 화면이 어느 쪽으로 열지 정함). 이미 배포된 사본은 치운다 */
   async function open(id) {
     let [repo, draft] = await Promise.all([repoDeck(id), draftGet(id)]);
@@ -79,15 +101,19 @@ const TSStore = (() => {
     if (!r.ok) throw err(r.status === 401 ? 'GitHub 토큰이 만료되었거나 틀렸습니다' : r.status === 403 ? 'GitHub 토큰에 저장 권한이 없거나 요청이 너무 많습니다' : r.status === 409 || r.status === 422 ? '저장소의 파일이 방금 바뀌었습니다 — 다시 저장해 주세요' : 'GitHub 요청 실패 (' + r.status + ')', { status: r.status });
     return r.json();
   }
-  const base = () => { const c = repo(); return `https://api.github.com/repos/${c.owner}/${c.repo}`; };
-  const cUrl = path => `${base()}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
-  const getFile = (path, ref) => api(`${cUrl(path)}?ref=${encodeURIComponent(ref || repo().branch)}&t=${Date.now()}`);
-  const putFile = (path, content, message, sha) => api(cUrl(path), { method: 'PUT', body: JSON.stringify({ message, content, branch: repo().branch, sha: sha || undefined }) }, true);
+  const base = P => { const c = repo(); return `https://api.github.com/repos/${c.owner}/${P ? privName() : c.repo}`; }; // P = 비공개 저장소
+  const br = P => P ? 'main' : repo().branch;
+  const cUrl = (path, P) => `${base(P)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const getFile = (path, ref, P) => api(`${cUrl(path, P)}?ref=${encodeURIComponent(ref || br(P))}&t=${Date.now()}`, null, !!P);
+  const putFile = (path, content, message, sha, P) => api(cUrl(path, P), { method: 'PUT', body: JSON.stringify({ message, content, branch: br(P), sha: sha || undefined }) }, true);
+  const delFile = (path, message, sha, P) => api(cUrl(path, P), { method: 'DELETE', body: JSON.stringify({ message, sha, branch: br(P) }) }, true);
   async function put(path, base64, message) { const cur = await getFile(path); return putFile(path, base64, message, cur && cur.sha); }
   /* 큰 파일(1MB 초과)은 contents 가 내용을 주지 않으므로 blob 으로 다시 읽는다 */
-  async function fileText(f) { if (!f) return null; if (f.content) return unb64(f.content); const b = await api(`${base()}/git/blobs/${f.sha}`); return b ? unb64(b.content) : null; }
+  async function fileText(f, P) { if (!f) return null; if (f.content) return unb64(f.content); const b = await api(`${base(P)}/git/blobs/${f.sha}`, null, !!P); return b ? unb64(b.content) : null; }
   /* 저장소에 지금 올라가 있는 교안 (배포를 기다리지 않고 바로 읽음) */
-  async function remote(id) { const f = await getFile(`${ROOT}decks/${id}.json`); if (!f) return null; try { const d = await unwrap(JSON.parse(await fileText(f)), id); return { deck: d, sha: f.sha }; } catch (e) { return { deck: null, sha: f.sha }; } }
+  async function remoteIn(id, P) { if (P) await accReady(); if (P && !canPriv()) return null; let f = null; try { f = await getFile(dPath(id, P), null, P); } catch (e) { if (P) return null; throw e; } if (!f) return null; if (P) privIds.add(id);
+    try { const d = await unwrap(JSON.parse(await fileText(f, P)), id); return { deck: d, sha: f.sha, priv: !!P }; } catch (e) { return { deck: null, sha: f.sha, priv: !!P }; } }
+  async function remote(id) { const first = privIds.has(id); return (await remoteIn(id, first)) || (await remoteIn(id, !first)); }
 
   /* 교안 저장: 다른 곳에서 먼저 저장했는지 확인 → 내 그림을 media/ 로 올림 → 교안 · 목록을 올림
      opt.force = 다른 곳의 저장본을 덮어씀 */
@@ -97,7 +123,8 @@ const TSStore = (() => {
     deck.id = deck.id || fileId(deck.title); deck.app = 'taestep';
     if (!repo().token) throw err('GitHub 연결이 필요합니다', { code: 'notoken' });
     say('저장소 확인 중…');
-    const path = `${ROOT}decks/${deck.id}.json`; const cur = await remote(deck.id);
+    const P = isPriv(deck.folder); if (P && !canPriv()) throw err('비공개 폴더의 교안은 관리자로 들어가 GitHub 연결(kkang-private 권한 포함)을 한 뒤 저장할 수 있습니다', { code: 'notoken' });
+    const path = dPath(deck.id, P); const cur = await remote(deck.id); const moved = !!cur && cur.priv !== P; const here = moved ? await remoteIn(deck.id, P) : cur;
     if (deck.locked || (cur && cur.deck && cur.deck.locked)) throw err('이 교안은 암호화되어 있는데 열쇠가 없어 저장할 수 없습니다 — 관리자로 다시 들어가거나 복구 키로 비밀번호를 다시 정해 주세요', { code: 'nokey' });
     if (cur && cur.deck && !(opt && opt.force) && (cur.deck.modified || '') !== (deck._base || '') && !same(cur.deck, deck)) throw err('이 교안이 다른 곳에서 먼저 저장되었습니다', { code: 'conflict', remote: cur.deck });
     let n = 0;
@@ -114,20 +141,26 @@ const TSStore = (() => {
     /* 잠근 폴더의 교안은 내용을 암호화해서 올린다 (겉에는 제목 · 폴더 · 장 수만) */
     const A = typeof TSAccess !== 'undefined' ? TSAccess : null; let body = out;
     if (A && A.isLocked(out.folder)) { const c = await A.encryptJson(out); body = { app: 'taestep', v: 1, enc: 1, id: out.id, title: out.title, folder: out.folder, theme: out.theme, modified: out.modified, n: out.slides.length, iv: c.iv, ct: c.ct }; }
-    await putFile(path, b64(JSON.stringify(body, null, 1)), `TAESTEP 교안 저장: ${deck.title}`, cur && cur.sha);
-    deck.modified = out.modified; deck._base = out.modified;
-    if (opt && opt.noIndex) return deck; // 여러 교안을 이어서 저장할 때는 목록을 끝에 한 번만 고친다(indexPatch)
+    await putFile(path, b64(JSON.stringify(body, null, 1)), `TAESTEP 교안 저장: ${deck.title}`, here && here.sha, P);
+    deck.modified = out.modified; deck._base = out.modified; if (P) privIds.add(deck.id); else privIds.delete(deck.id);
+    /* 공개 ↔ 비공개 폴더로 옮겼으면: 옛 저장소의 교안 파일과 목록 줄을 지운다(새 자리에 먼저 올린 뒤) */
+    if (moved) { say('옛 자리 정리 중…'); await delFile(dPath(deck.id, cur.priv), `TAESTEP 교안 옮김: ${deck.title} → ${P ? '비공개' : '공개'} 저장소`, cur.sha, cur.priv);
+      await ixWrite(cur.priv, items => items.filter(x => x.id !== deck.id), `TAESTEP 목록: ${deck.title} (옮김)`); }
+    if (opt && opt.noIndex && !moved) return deck; // 여러 교안을 이어서 저장할 때는 목록을 끝에 한 번만 고친다(indexPatch)
     say('목록 고치는 중…');
-    try { const ixf = await getFile(ROOT + 'decks/index.json'); let ix = { items: [] }; if (ixf) { try { ix = JSON.parse(await fileText(ixf)); } catch (e) { } }
-      ix.items = (ix.items || []).filter(x => x.id !== deck.id); ix.items.unshift(meta(deck));
-      await putFile(ROOT + 'decks/index.json', b64(JSON.stringify(ix, null, 1)), `TAESTEP 목록: ${deck.title}`, ixf && ixf.sha); } catch (e) { console.warn('목록 갱신 실패', e); }
+    try { await ixWrite(P, items => { items = items.filter(x => x.id !== deck.id); items.unshift(meta(deck)); return items; }, `TAESTEP 목록: ${deck.title}`); } catch (e) { console.warn('목록 갱신 실패', e); }
     return deck;
   }
   /* 목록 파일(decks/index.json)의 항목을 한 번에 고친다 — fn(items) 가 고친 배열을 돌려준다 */
-  async function indexPatch(fn, msg) { guard(); const ixf = await getFile(ROOT + 'decks/index.json'); let ix = { items: [] }; if (ixf) { try { ix = JSON.parse(await fileText(ixf)); } catch (e) { } } ix.items = fn(ix.items || []) || ix.items; await putFile(ROOT + 'decks/index.json', b64(JSON.stringify(ix, null, 1)), msg || 'TAESTEP 목록', ixf && ixf.sha); }
+  /* 한 저장소의 목록 파일을 고쳐 쓴다 — 바뀐 것이 없으면 쓰지 않는다 */
+  async function ixWrite(P, fn, msg) { const ixf = await getFile(iPath(P), null, P); let ix = { items: [] }; if (ixf) { try { ix = JSON.parse(await fileText(ixf, P)); } catch (e) { } }
+    const before = JSON.stringify(ix.items || []); ix.items = fn((ix.items || []).slice()) || ix.items; if (JSON.stringify(ix.items) === before && ixf) return;
+    await putFile(iPath(P), b64(JSON.stringify(ix, null, 1)), msg, ixf && ixf.sha, P); if (P) { privIx = ix; privAt = Date.now(); } }
+  async function indexPatchPriv(fn, msg) { if (canPriv()) { try { await ixWrite(true, fn, msg || 'TAESTEP 목록 고침'); } catch (e) { console.warn('비공개 목록 갱신 실패', e); } } }
+  async function indexPatch(fn, msg) { guard(); await indexPatchPriv(fn, msg); const ixf = await getFile(ROOT + 'decks/index.json'); let ix = { items: [] }; if (ixf) { try { ix = JSON.parse(await fileText(ixf)); } catch (e) { } } ix.items = fn(ix.items || []) || ix.items; await putFile(ROOT + 'decks/index.json', b64(JSON.stringify(ix, null, 1)), msg || 'TAESTEP 목록', ixf && ixf.sha); }
   /* 저장 이력(판 목록) · 그때의 교안 */
-  async function history(id) { const c = repo(); const a = await api(`${base()}/commits?sha=${encodeURIComponent(c.branch)}&path=${encodeURIComponent(`${ROOT}decks/${id}.json`)}&per_page=30&t=${Date.now()}`); return (a || []).map(x => ({ sha: x.sha, at: x.commit.committer.date, msg: x.commit.message.split('\n')[0] })); }
-  async function version(id, sha) { const f = await getFile(`${ROOT}decks/${id}.json`, sha); return unwrap(JSON.parse(await fileText(f)), id); }
+  async function history(id) { const P = privIds.has(id); const a = await api(`${base(P)}/commits?sha=${encodeURIComponent(br(P))}&path=${encodeURIComponent(dPath(id, P))}&per_page=30&t=${Date.now()}`, null, P); return (a || []).map(x => ({ sha: x.sha, at: x.commit.committer.date, msg: x.commit.message.split('\n')[0] })); }
+  async function version(id, sha) { const P = privIds.has(id); const f = await getFile(dPath(id, P), sha, P); return unwrap(JSON.parse(await fileText(f, P)), id); }
   async function media() { try { const r = await fetch(bust('media/index.json'), { cache: 'no-store' }); if (r.ok) return (await r.json()).items || []; } catch (e) { } return []; }
   /* 폴더를 잠그거나 풀었을 때: 저장소의 그 교안을 지금 잠금 상태에 맞게(암호화 · 풀기) 다시 올린다 */
   async function recrypt(id) { const cur = await remote(id); if (!cur || !cur.deck) return 'none'; if (cur.deck.locked) return 'nokey'; const d = cur.deck; d._base = d.modified; await save(d, null, { force: true }); const dr = await draftGet(id); if (dr && (dr._synced || same(dr, d))) await draftDel(id); return 'ok'; }
@@ -163,5 +196,5 @@ const TSStore = (() => {
     const b = root && root.querySelector('#tkCopy'); if (!b) return;
     b.onclick = async () => { const u = tokenUrl(); try { await navigator.clipboard.writeText(u); b.textContent = '복사됨 ✓'; } catch (e) { prompt('아래 주소를 길게 눌러 복사하세요', u); } };
   }
-  return { tokenUrl, tokenHelp, bindTokenHelp, indexPatch, recrypt, filePut, fileId, list, load, open, repoDeck, draftGet, draftPut, draftDel, keepPut, keepList, keepDel, save, remote, history, version, repo, setToken, media, meta, same, diff, pending };
+  return { isPriv, tokenUrl, tokenHelp, bindTokenHelp, indexPatch, recrypt, filePut, fileId, list, load, open, repoDeck, draftGet, draftPut, draftDel, keepPut, keepList, keepDel, save, remote, history, version, repo, setToken, media, meta, same, diff, pending };
 })();

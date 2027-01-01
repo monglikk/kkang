@@ -87,7 +87,7 @@
   async function offline(id) {
     if (guest()) return toast('게스트(보기 전용)는 기기에 담을 수 없습니다', true);
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return toast('이 주소에서는 담아 둘 수 없습니다 — https 주소에서, 한 번 새로 고친 뒤에 해 주세요', true, 7000);
-    const d = await TSStore.load(id); if (!d || d.locked) return toast('이 교안은 열 수 없어 담지 못했습니다', true); const urls = new Set(['decks/' + encodeURIComponent(id) + '.json', 'decks/index.json']); let video = 0;
+    const d = await TSStore.load(id); if (!d || d.locked) return toast('이 교안은 열 수 없어 담지 못했습니다', true); if (TSStore.isPriv(d.folder)) return toast('비공개 폴더의 교안은 기기에 담을 수 없습니다 — 인터넷과 GitHub 연결이 있어야 열립니다', true, 7000); const urls = new Set(['decks/' + encodeURIComponent(id) + '.json', 'decks/index.json']); let video = 0;
     const add = u => { if (!u || /^(data:|blob:|https?:)/i.test(u)) return; if (TS.isVideo(u) || /bigvideo\//.test(u)) { video++; return; } urls.add(u); };
     if (d.bg) add(d.bg.src); d.slides.forEach(s => { if (s.bg) add(s.bg.src); if (s.image) add(s.image.src); (s.els || []).forEach(e => { if (e.type === 'image') add(e.src); if (e.type === 'embed') { add(e.poster); if (e.url) video++; } }); });
     (d.fonts || []).forEach(f => { if (f === 'Noto Serif KR') urls.add('ts/fonts-serif.css'); if (f === 'KaTeX') urls.add('ts/vendor/katex/katex.min.css'); });
