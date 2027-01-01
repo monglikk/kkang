@@ -1887,3 +1887,19 @@ body.home.dk.kkx-on .deck, body.home.dk.kkx-on .hm-rc { background: linear-gradi
 body.my.kkx-on .my-top { padding-top: max(28px, env(safe-area-inset-top)); }
 body.my.kkx-on { padding-bottom: 30px; }
 @media (max-width: 860px) { body.home.dk.kkx-on .hm-top { height: auto; padding-top: 26px; } body.home.dk.kkx-on .hm-wrap { height: auto; } }
+/* 케릭에이전트 버튼 — 에이전트 버튼과 같은 크기 · 도는 테두리 · 빛 효과 (금색) */
+.ag-btn.ag-btn2 { margin: 4px auto 0; padding: 6px; color: #F2E2B8; }
+.ag-btn2 .ag-face.k2 .ag-ring { border-color: rgba(242, 193, 78, .6); }
+.ag-btn2 .ag-face.k2 .ag-ring.r2 { border-color: rgba(255, 220, 140, .45); border-left-color: transparent; border-right-color: transparent; }
+.ag-btn2 .ag-face.k2 .ag-ring.r3 { border-color: rgba(242, 170, 60, .3); }
+.ag-btn2 .ag-face.k2 .ag-disc { background: radial-gradient(circle at 50% 40%, #3A2A0C, #0B0703 72%); box-shadow: 0 0 0 1.5px rgba(242, 193, 78, .8), 0 0 24px rgba(255, 170, 40, .55), inset 0 0 18px rgba(255, 190, 60, .35); }
+.ag-btn2 .ag-face.k2 .ag-disc img { mix-blend-mode: normal; object-fit: cover; transform: scale(1.02); }
+.ag-btn2 .ag-face.k2 .ag-disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 190, .45) 50%, transparent 65%); background-size: 250% 100%; animation: agShine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes agShine { 0%, 40% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+.st-agent .ag-btn.ag-btn2 { animation-delay: .5s; }
+@media (prefers-reduced-motion: reduce) { .ag-btn2 .ag-face.k2 .ag-disc::after { animation: none; } }
+/* 휴대폰 가로: 두 에이전트 단추가 아래 황금띠에 닿지 않게 조금 위로 */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) { .st-agent.wide { bottom: max(30px, env(safe-area-inset-bottom)); } .st-agent.wide .ag-face { width: 72px; } .st-agent.wide .ag-btn.ag-btn2 { margin-top: 0; } }
+/* 케릭에이전트 이름 글자도 에이전트와 같은 크기 */
+.st-agent .ag-btn.ag-btn2 b { font-size: clamp(14px, 1.1vw, 22px); } .st-agent .ag-btn.ag-btn2 small { font-size: clamp(11px, .8vw, 15px); }
+@media (max-aspect-ratio: 1/1) { .st-top .st-agent .ag-btn.ag-btn2 b { font-size: clamp(13px, 3.4vw, 30px); } .st-top .st-agent .ag-btn.ag-btn2 small { font-size: clamp(10px, 2.6vw, 22px); } .st-top .st-agent:not(.wide) .ag-btn.ag-btn2 { margin-top: 2px; } }

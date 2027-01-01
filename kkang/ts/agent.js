@@ -153,7 +153,7 @@ const KKAgent = (() => {
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
   function mount(slots, a) {
     api = a || {}; (Array.isArray(slots) ? slots : [slots]).filter(Boolean).forEach(slot => {
-      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button><button class="ag-btn2" aria-label="케릭에이전트와 대화하기" title="케릭에이전트(군주 · 기사 · 요정 · 마법사 · 몬스터)"><img class="ag-btn2-ic" src="kk-icon-128.png" alt=""><b>케릭에이전트</b></button>`;
+      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button><button class="ag-btn ag-btn2" aria-label="케릭에이전트와 대화하기" title="케릭에이전트(군주 · 기사 · 요정 · 마법사 · 몬스터)"><span class="ag-face k2" aria-hidden="true"><i class="ag-ring r1"></i><i class="ag-ring r2"></i><i class="ag-ring r3"></i><span class="ag-disc"><img src="kk-icon-512.png" alt=""><i class="ag-scan"></i></span></span><b>케릭에이전트</b><small>캐릭터와 함께 대화해요</small></button>`;
       slot.querySelector('.ag-btn').onclick = () => open('fire'); slot.querySelector('.ag-btn2').onclick = () => open('fantasy'); });
   }
 
