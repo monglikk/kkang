@@ -62,7 +62,7 @@
       </div>
       <div class="st-agent" id="stAgent"></div>
       <div class="st-side">
-        <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>로그인 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
+        <div class="st-acts"><button class="st-act fx" id="stFx"></button><button class="st-act" id="stFirst">${IC.home}<span>로그인 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
         ${CLOCK}
       </div>
     </header>
@@ -106,7 +106,7 @@
     clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
     let n = 0;
-    const fall = () => { if (document.hidden || !bg.isConnected) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
+    const fall = () => { if (document.hidden || !bg.isConnected || (window.KKFX && !KKFX.on())) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
       const [x0, y0] = at(from), [x1, y1] = at(to), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, big = Math.min(innerWidth, innerHeight);
       const m = document.createElement('i'); m.className = 'st-meteor'; m.style.width = Math.round(big * .45 + 120) + 'px'; bg.appendChild(m);
       const tf = (x, y) => `translate(${x}px, ${y}px) rotate(${ang}deg) translateX(-100%)`;
@@ -132,7 +132,7 @@
     const spawn = (p, y0) => { const life = 1.6 + Math.random() * 1.6, rise = (1 - top) * H * (pick ? 1 : 1.1);
       const cx = Math.random(); p.x = W * (cx + .06 * Math.sin(cx * 40)); p.y = H + 6; p.vy = rise / life * (.75 + Math.random() * .5); p.l = y0 ? Math.random() * life : 0; p.y -= p.vy * p.l; p.L = life; p.s = (pick ? 30 : 22) + Math.random() * (pick ? 52 : 34); p.w = Math.random() * 6.28; p.f = .6 + Math.random() * 1.4; return p; };
     let last = performance.now();
-    const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; }
+    const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; } if (window.KKFX && !KKFX.on()) { g.clearRect(0, 0, W, H); fireRaf = requestAnimationFrame(step); last = now; return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now; if (++chk % 60 === 0) size();
       while (ps.length < N()) ps.push(spawn({}, 1));
       g.clearRect(0, 0, W, H); const bh = (1 - top) * H * (pick ? .55 : .7), gr = g.createLinearGradient(0, H, 0, H - bh); gr.addColorStop(0, pick ? 'rgba(255,110,30,.42)' : 'rgba(255,110,30,.26)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, H - bh, W, bh); g.globalCompositeOperation = 'lighter'; const A = pick ? .42 : .26;
@@ -201,8 +201,24 @@
   const PPCLOCK = `<div class="pp-clock" role="timer" aria-live="off"><div class="pp-tm"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="pp-dw"><div class="pp-dt" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div></div>`;
   const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${PPCLOCK}${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
       <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
-  const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
+  const deckCard = (x, ic) => `<article class="pc-c${isSample(x) ? ' pc-sample' : ''}"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${isSample(x) ? '<i class="pc-tag">견본</i>' : ''}${E(x.title.replace(/\s*\(견본\)\s*/, ' ').replace(/^견본\s*[—-]\s*/, '').trim())}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
+  /* 교안 카드 묶기: "주제 (1시간)" · "(2시간)" · "(3시간)" 처럼 시간만 다른 교안은 한 장으로 묶고 시간 단추로 고른다.
+     견본 교안(제목에 '견본')은 '견본' 표시를 달고 맨 뒤로 보낸다 */
+  const isSample = x => /견본/.test(x.title || '');
+  function deckCards(list, ic) {
+    const g = new Map(), one = [];
+    list.forEach(x => { const m = /^(.*?)\s*\((\d+)\s*시간\)\s*$/.exec(x.title || ''); if (!m) return one.push(x); const k = m[1].trim(); if (!g.has(k)) g.set(k, []); g.get(k).push({ h: +m[2], x }); });
+    const cards = [];
+    g.forEach((v, k) => { if (v.length < 2) { one.push(v[0].x); return; } v.sort((a, b) => a.h - b.h); cards.push({ k, t: Math.max(...v.map(y => +new Date(y.x.modified || 0))), html: groupCard(k, v, ic) }); });
+    one.forEach(x => cards.push({ k: x.title, t: +new Date(x.modified || 0), s: isSample(x), html: deckCard(x, ic) }));
+    /* 원래 순서(새로 고친 순) 그대로, 견본만 맨 뒤 */
+    const ord = new Map(list.map((x, i) => [x.title, i]));
+    const pos = c => c.html.indexOf('pc-grp') > 0 ? Math.min(...g.get(c.k).map(y => ord.get(y.x.title))) : ord.get(c.k);
+    return cards.sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || pos(a) - pos(b)).map(c => c.html).join('');
+  }
+  const groupCard = (k, v, ic) => `<article class="pc-c pc-grp"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(k)}</b><small>${v.map(y => y.h).join(' · ')}시간 교안 ${v.length}개 · ${v.map(y => (y.x.slides || '?') + '장').join(' / ')}</small></div>
+        <div class="pc-b pc-hrs">${v.map(y => `<span class="pc-hr"><a class="pc-go" href="play.html?deck=${encodeURIComponent(y.x.id)}" data-go title="${E(y.x.title)} 발표">▶ ${y.h}시간</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(y.x.id)}" data-go title="${E(y.x.title)} 편집" aria-label="${y.h}시간 교안 편집">편집</a></span>`).join('')}</div></article>`;
   const subTile = (k, name, list, extra, full) => `<button class="pp-t${list.length ? '' : ' empty'}" data-sub="${E(k)}"${full ? ` data-full="${E(full)}" data-dn="${list.length}"` : ''}><span class="pp-ic">${IC.folder}</span><span class="pp-n"><b>${E(name)}</b><small>${list.length ? `교안 ${list.length}개` : '비어 있음'}</small></span><ul>${list.slice().sort(newest).slice(0, 3).map(x => `<li>${E(x.title)}</li>`).join('') || `<li class="none">${extra || '아직 자료가 없습니다'}</li>`}</ul></button>`;
   /* ── 파일 보관함(비공개 저장소) — 폴더 화면마다 바로가기 칸 + 화면에 끌어다 놓으면 이 폴더에 올리기 ── */
   const IC_FILE = '<svg viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6Z"/><path d="M14 3.5V8h4.5"/><rect x="9" y="12.5" width="6" height="5" rx="1"/><path d="M10.5 12.5v-1a1.5 1.5 0 0 1 3 0v1"/></svg>';
@@ -249,7 +265,7 @@
   const toolTile = (id, ic, t, d) => `<button class="pp-t tool" data-tool="${id}"><span class="pp-ic">${ic}</span><span class="pp-n"><b>${E(t)}</b><small>${E(d)}</small></span></button>`;
   const head = t => `<h2 class="pc-h">${t}</h2>`;
   const after = () => { $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done())); };
-  const privNote = '<p class="pc-priv">이 폴더의 교안은 <b>비공개 저장소</b>(kkang-private)에 저장되어 관리자만 열 수 있습니다. 다만 교안에 넣은 그림은 공개 저장소에 올라가니 비공개 사진은 넣지 마세요.</p>';
+  const privNote = '<p class="pc-priv">이 폴더의 교안은 <b>비공개 저장소</b>(kkang-private)에 저장되어 관리자만 열 수 있습니다. 교안에 새로 넣는 그림도 비공개 저장소에 올라갑니다.</p>';
   function setView(v) { orbitStop(); view = v; box.className = 'start is-ppt is-sec'; box.scrollTop = 0; setTimeout(() => { if (view === v) run(); }, 0); }
   async function listAll() { let all = []; try { all = await TSStore.list(); } catch (e) { } return all; }
   /* 폴더 하나 */
@@ -268,7 +284,7 @@
       const all = await listAll(); let html = '';
       if (sub) {
         const list = all.filter(x => (x.folder || '') === full || F.under(x.folder, full) && x.folder !== full).sort(newest);
-        html = filesTile(full) + `<div class="pp-files" id="ppFiles" data-f="${E(full)}"></div>` + (list.length ? head('교안') + list.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : `<p class="pp-wait" id="ppNoDeck">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`);
+        html = filesTile(full) + (full === '업무보고 / 초과근무' ? toolTile('ot', IC.doc || IC.deck, '초과근무 결과보고 서식 채우기', '가족의 날 · 주말 — 칸만 채우면 한글 파일 완성') : '') + `<div class="pp-files" id="ppFiles" data-f="${E(full)}"></div>` + (list.length ? head('교안') + deckCards(list, IC[sec.ic] || IC.deck) : `<p class="pp-wait" id="ppNoDeck">「${E(sub)}」 에 아직 자료가 없습니다.<br>교안 목록에서 교안의 <b>[⋯] → 폴더 옮기기</b> 를 누르고 <b>${E(full)}</b> 을 고르면 여기에 나옵니다.</p>`);
       } else {
         /* 바로가기 */
         let tools = '';
@@ -282,11 +298,11 @@
         all.forEach(d => { const f = d.folder || ''; if (f.indexOf(sec.n + F.SEP) === 0) { const k = f.slice(sec.n.length + F.SEP.length).split(F.SEP)[0]; if (!known.has(k)) { known.add(k); subs.push({ k, name: k, full: sec.n + F.SEP + k, list: all.filter(z => F.under(z.folder, sec.n + F.SEP + k)) }); } } });
         if (sec.kind === 'edu') { const legacy = {}; all.forEach(d => { const f = d.folder || ''; if (f && F.sectionOf(f) === EDU && f.indexOf(sec.n + F.SEP) !== 0) (legacy[f] = legacy[f] || []).push(d); }); Object.keys(legacy).sort((a, b) => a.localeCompare(b, 'ko')).forEach(f => subs.push({ k: f, name: f, list: legacy[f] })); }
         const direct = all.filter(d => (d.folder || '') === sec.n || (sec.kind === 'edu' && !d.folder)).sort(newest);
-        html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list, '', x.full)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + direct.map(x => deckCard(x, IC[sec.ic] || IC.deck)).join('') : '') + (sec.priv ? privNote : '');
+        html = (tools ? head('바로가기') + tools : '') + (subs.length ? head('세부 폴더') + subs.map(x => subTile(x.k, x.name, x.list, '', x.full)).join('') : '') + (direct.length ? head(sec.kind === 'edu' ? '폴더 없는 교안' : '교안') + deckCards(direct, IC[sec.ic] || IC.deck) : '') + (sec.priv ? privNote : '');
       }
       $('ppGrid').innerHTML = html; after(); filesCount(sub ? full : sec.n);
       $('ppGrid').querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => showSec(sec, b.dataset.sub); });
-      const T = { files: () => { location.href = 'files.html#' + encodeURIComponent(sub ? full : sec.n); }, ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, perf: () => { location.href = 'perf.html'; }, assets: () => { location.href = 'assets.html'; } };
+      const T = { ot: () => { done(); location.href = 'overtime.html'; }, files: () => { location.href = 'files.html#' + encodeURIComponent(sub ? full : sec.n); }, ppt: () => enter(tapF('')), recent: () => enter(tap('[data-nav="recent"]')), new: () => enter(tap('#btNew')), sch: () => { location.href = 'schedule.html'; }, notes: () => { location.href = 'notes.html'; }, perf: () => { location.href = 'perf.html'; }, assets: () => { location.href = 'assets.html'; } };
       $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = T[b.dataset.tool]; });
     })();
     setTimeout(() => { const g = $('ppBack'); if (g) g.focus({ preventScroll: true }); }, 60);
@@ -336,6 +352,13 @@
       if ($('bdClr')) $('bdClr').onclick = e => { e.preventDefault(); if (confirm('이 기기의 활동 기록을 지울까요?')) { LG.clear(); showBoard(); } };
     })();
   }
+  /* 효과 켜기 · 끄기 단추 (관리자 첫 화면의 작은 단추) */
+  function fxBtn(b) {
+    if (!b || !window.KKFX) { if (b) b.hidden = true; return; }
+    const paint = () => { const on = KKFX.on(); b.innerHTML = KKFX.icon(!on) ; b.title = on ? '움직이는 효과 멈추기' : '움직이는 효과 다시 켜기'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'false' : 'true'); b.classList.toggle('off', !on); };
+    paint(); b.onclick = () => { KKFX.set(!KKFX.on()); paint(); const t = document.getElementById('toast'); if (t) { t.textContent = KKFX.on() ? '움직이는 효과를 다시 켰습니다' : '움직이는 효과를 멈췄습니다 (설정에서도 바꿀 수 있어요)'; t.className = 'toast'; t.hidden = false; clearTimeout(fxBtn.t); fxBtn.t = setTimeout(() => { t.hidden = true; }, 2200); } };
+    addEventListener('kkfx', paint);
+  }
   /* 설정 */
   function showSettings() {
     setView('set'); box.innerHTML = frame('설정', '', '첫 화면', false); $('ppBack').onclick = showDash;
@@ -344,10 +367,12 @@
       + toolTile('gh', IC.key, 'GitHub 연결', '교안 저장에 쓰는 연결(토큰)')
       + (A && A.isSet && st === 'admin' ? toolTile('pw', IC.key, '관리자 비밀번호 바꾸기', '다른 기기에는 1~2분 뒤부터') : '')
       + (A && !A.isSet ? toolTile('pwset', IC.key, '관리자 비밀번호 정하기', '아직 비밀번호가 없습니다') : '')
+      + toolTile('fx', IC.check, window.KKFX && !KKFX.on() ? '움직이는 효과 켜기' : '움직이는 효과 멈추기', window.KKFX && !KKFX.on() ? '지금 멈춰 있음 · 누르면 다시 움직임' : '불꽃 · 유성 · 번개 · 회전 · 반짝이')
+      + (st === 'admin' && window.KKBackup ? toolTile('bk', IC.down, '백업 받기', '교안 · 업무보고 · 사진 · 파일 · 이 기기 기록 · ' + KKBackup.lastText()) : '')
       + toolTile('inst', IC.down, '앱 설치', '바탕화면 · 홈 화면에 추가')
       + toolTile('first', IC.home, '로그인 화면', '게스트 · 관리자 고르기로')
       + (st === 'admin' ? toolTile('out', IC.out, '로그아웃', '이 기기에서 관리자 나가기') : '');
-    const S = { dev: () => { done(); location.href = 'device.html'; }, gh: () => enter(tap('#btGh')), inst: () => enter(tap('#btInstall')), first: showPick,
+    const S = { bk: () => KKBackup.run(), fx: () => { KKFX.set(!KKFX.on()); showSettings(); }, dev: () => { done(); location.href = 'device.html'; }, gh: () => enter(tap('#btGh')), inst: () => enter(tap('#btInstall')), first: showPick,
       pw: () => A.askSet('change', () => {}), pwset: () => A.askSet('first', () => location.reload()), out: () => A.askLogout({}, () => { ss(null); location.reload(); }) };
     $('ppGrid').querySelectorAll('[data-tool]').forEach(b => { b.onclick = S[b.dataset.tool]; });
   }
@@ -355,6 +380,7 @@
   function showDash() {
     view = 'dash'; ss('dash'); try { if (location.hash.indexOf('#sec=') === 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) { } box.className = 'start is-dash'; box.innerHTML = DASH(); run();
     $('stMain').onclick = showPpt; $('stFirst').onclick = showPick;
+    fxBtn($('stFx'));
     if (typeof KKAgent !== 'undefined') KKAgent.mount([$('stAgent'), $('stAgent2')], { sec: (n, sub) => showSec(SECS.find(s => s.n === n), sub), settings: showSettings, board: showBoard, first: showPick, newDeck: () => enter(tap('#btNew')), list: () => enter(tapF('')), done });
     if (A && A.state === 'admin') { const o = $('stOut'); o.hidden = false; o.onclick = () => A.askLogout({}, () => { ss(null); location.reload(); }); }
     paint(); setTimeout(() => { const g = $('stMain'); if (g) g.focus({ preventScroll: true }); }, 60);
@@ -405,7 +431,7 @@
     els.forEach(el => { el.addEventListener('pointerenter', () => { hoverNode = true; }); el.addEventListener('pointerleave', () => { hoverNode = false; last = Date.now(); }); });
     stage.addEventListener('pointerdown', () => { last = Date.now(); });
     const auto = now => { if (!stage.isConnected) return; const dt = Math.min(.05, (now - (autoT || now)) / 1000); autoT = now;
-      if (!calm && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
+      if (!calm && !(window.KKFX && !KKFX.on()) && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
       autoRaf = requestAnimationFrame(auto); };
     autoRaf = requestAnimationFrame(auto);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });

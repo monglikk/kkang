@@ -324,7 +324,142 @@ const KKAgent = (() => {
     return answer(`네, <b>${n}</b>(으)로 변신할게요! 10초 뒤에는 다시 알아서 변신하며 돌아다녀요.<br><small>같은 단추를 한 번 더 누르면 바로 풀려요.</small>`);
   }
 
+  /* ── 더 많이 알아듣기: 비슷한 말 · 오타를 고쳐 읽고, 일정 넣기 · 메모 적기 · 발표 열기 · 효과 끄기 · 계산 같은 일을 한다 ── */
+  const SYN = [
+    [/강의\s*자료|발표\s*자료|슬라이드|피피티|ppt|강의안|교재|프레젠테이션/gi, '교안'], [/교얀|교앙|교한|굣안/g, '교안'],
+    [/일졍|일쩡|일전(?=\s*(알려|보여|추가|넣))/g, '일정'], [/풀더|폴다|폴도/g, '폴더'], [/이미지|포토(?!샵)/g, '사진'],
+    [/한글\s*파일|hwpx?|아래아\s*한글/gi, '한글 파일'], [/업무\s*보거|업보(?=\s)/g, '업무보고'], [/정책\s*제얀/g, '정책제안'],
+    [/초과\s*근무|초근|시간\s*외\s*근무|시간외|야근/g, '초과근무'], [/가족의\s*날/g, '가족의날'], [/인수\s*인계/g, '인수인계'],
+    [/스켸줄|스케쥴/g, '스케줄'], [/메몬|매모/g, '메모'], [/사진\s*첩|앨범/g, '사진첩'], [/셋팅|세팅/g, '설정'],
+  ];
+  /* 앞뒤 군말 빼기: "깡이야 혹시 ~ 좀 해 줄 수 있어?" → "~ 해" */
+  function tidy(q) {
+    let x = String(q || '').trim();
+    x = x.replace(/^(깡이\s*야|깡이|야|저기요?|혹시|음+|어+|그럼|그리고|근데|아|자)[\s,!~.]*/g, '').replace(/^(깡이\s*야|혹시|저기)[\s,]*/g, '');
+    x = x.replace(/\s*(좀|한번|한 번|제발)\s+/g, ' ').replace(/\s*(해\s*줄\s*(수\s*)?있(어|나요|니|을까)|해\s*주(실|시)?래요?|해\s*줄래|가능해|가능할까|부탁해|부탁드려요?|부탁합니다|할\s*수\s*있(어|니|나요))\s*[?？!.~]*$/, ' 해줘').trim();
+    SYN.forEach(([r, w]) => { x = x.replace(r, w); });
+    return x;
+  }
+  /* 글자 하나 틀려도 같은 말로 본다(4자 이상) */
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 1) return 9; const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; };
+  function fuzzySection(q) {
+    const ws = String(q).split(/\s+/).map(norm).filter(w => w.length >= 3).map(w => w.replace(/(을|를|이|가|은|는|에|로|으로|폴더|열어줘|열어|보여줘)$/, ''));
+    let best = null;
+    secs().forEach(s => { const c = [[norm(s.n), null]].concat((s.subs || []).map(x => [norm(x.n), x.n]));
+      c.forEach(([m, sub]) => { if (m.length < 4) return; ws.forEach(w => { if (w.length >= 3 && lev(w, m) <= 1 && (!best || m.length > best.m)) best = { s, sub, m: m.length }; }); }); });
+    return best;
+  }
+  /* 날짜 · 시각 알아듣기: 오늘 · 내일 · 모레 · 글피 · 3월 5일 · 5일 · 이번 주 금요일 · 다음 주 월요일 · 오후 3시 반 · 14:30 */
+  function when(q) {
+    let x = ' ' + q + ' ', date = null, time = '';
+    const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), add = n => new Date(d0.getTime() + n * 864e5);
+    const cut = r => { const m = r.exec(x); if (m) x = x.replace(m[0], ' '); return m; };
+    let m;
+    if ((m = cut(/(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\.?/))) date = new Date(+m[1], +m[2] - 1, +m[3]);
+    else if ((m = cut(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/)) || (m = cut(/(?:^|\s)(\d{1,2})\s*[./]\s*(\d{1,2})(?=\s|\.|$)/))) { date = new Date(now.getFullYear(), +m[1] - 1, +m[2]); if (date < add(-60)) date.setFullYear(date.getFullYear() + 1); }
+    else if ((m = cut(/(오늘|금일)/))) date = d0; else if ((m = cut(/(내일|명일)/))) date = add(1); else if ((m = cut(/모레/))) date = add(2); else if ((m = cut(/글피/))) date = add(3);
+    else if ((m = cut(/(이번\s*주|다음\s*주|다다음\s*주|담주)?\s*([월화수목금토일])요일/))) { const want = '일월화수목금토'.indexOf(m[2]); const wk = /다다음/.test(m[1] || '') ? 2 : /다음|담주/.test(m[1] || '') ? 1 : 0; const mon = add(-((now.getDay() + 6) % 7)); let t = new Date(mon.getTime() + (((want + 6) % 7) + wk * 7) * 864e5); if (!m[1] && t < d0) t = new Date(t.getTime() + 7 * 864e5); date = t; }
+    else if ((m = cut(/(?:^|\s)(\d{1,2})\s*일(?!\s*(간|동안|째|치))/))) { date = new Date(now.getFullYear(), now.getMonth(), +m[1]); if (date < d0) date.setMonth(date.getMonth() + 1); }
+    if ((m = cut(/(\d{1,2})\s*:\s*(\d{2})/))) time = p2(+m[1]) + ':' + m[2];
+    else if ((m = cut(/(오전|아침|새벽|오후|저녁|밤|낮)?\s*(\d{1,2})\s*시\s*(반|(\d{1,2})\s*분)?/))) { let h = +m[2]; if (/오후|저녁|밤/.test(m[1] || '') && h < 12) h += 12; if (!m[1] && h >= 1 && h <= 6) h += 12; if (/낮/.test(m[1] || '') && h < 7) h += 12; time = p2(h) + ':' + (m[3] === '반' ? '30' : p2(+(m[4] || 0))); }
+    return { date: date ? ymd(date) : '', time, rest: x.replace(/\s+/g, ' ').trim() };
+  }
+  const niceDay = k => { const d = new Date(k + 'T00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const uid2 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function addSchedule(q) {
+    const w = when(q); if (!w.date) return answer('언제로 넣을까요? 날짜를 함께 말씀해 주세요.<br><small>예) "내일 오후 3시 안전교육 일정 넣어줘", "1월 15일 회의 일정 추가"</small>');
+    const title = w.rest.replace(/\s*(일정|약속|스케줄)?\s*(을|를)?\s*(좀|하나)?\s*(추가|넣|잡|등록|예약|적어|적|기록|만들).*$/, '').replace(/\s*(일정|약속|스케줄)\s*$/, '').replace(/^(에|에는|은|는)\s+/, '').trim() || '일정';
+    const it = { id: uid2(), date: w.date, start: w.time, end: '', title, place: '', memo: '깡이에게 말해서 넣음', updated: new Date().toISOString() };
+    const all = arr('kkang:schedule'); all.push(it); lsSet('kkang:schedule', all);
+    if (typeof KKLOG !== 'undefined') KKLOG.add('sch', '일정 넣기 — ' + title, 'schedule.html');
+    answer(`<b>${niceDay(w.date)}${w.time ? ' ' + w.time : ''}</b>에 「${E(title)}」 일정을 넣었어요.`, [{ t: '스케줄 열기', href: 'schedule.html', pri: 1 }, { t: '취소(지우기)', go: () => { lsSet('kkang:schedule', arr('kkang:schedule').filter(x => x.id !== it.id)); answer('방금 넣은 일정을 지웠어요.'); } }], null, `${niceDay(w.date)}에 ${title} 일정을 넣었어요.`);
+  }
+  function addNote(q) {
+    const body = q.replace(/^(메모|기록|노트)\s*[:：]?\s*/, '').replace(/\s*(이라고|라고)?\s*(메모|기록|적어|적어\s*둬|적어\s*놔|기억)\s*(해)?\s*(줘|주세요|둬|놔|해줘|해)?[?!.]*$/, '').trim();
+    if (!body || body.length < 2) return answer('무엇을 적어 둘까요? "메모: ○○" 처럼 말씀해 주세요.');
+    const now = new Date().toISOString(), it = { id: uid2(), title: body.slice(0, 30), body, tag: '깡이', pin: false, created: now, updated: now };
+    const all = arr('kkang:notes'); all.unshift(it); lsSet('kkang:notes', all);
+    if (typeof KKLOG !== 'undefined') KKLOG.add('note', '메모 — ' + it.title, 'notes.html');
+    answer(`업무수첩에 적어 두었어요: 「${E(body)}」`, [{ t: '업무수첩 열기', href: 'notes.html', pri: 1 }, { t: '취소(지우기)', go: () => { lsSet('kkang:notes', arr('kkang:notes').filter(x => x.id !== it.id)); answer('방금 적은 메모를 지웠어요.'); } }], null, '업무수첩에 적어 두었어요.');
+  }
+  function daysTo(q) {
+    const w = when(q); if (!w.date) return false;
+    const d = Math.round((new Date(w.date + 'T00:00') - new Date(ymd(new Date()) + 'T00:00')) / 864e5);
+    answer(d === 0 ? `${niceDay(w.date)}은 <b>오늘</b>이에요.` : d > 0 ? `${niceDay(w.date)}까지 <b>${d}일</b> 남았어요. (D-${d})` : `${niceDay(w.date)}은 <b>${-d}일 전</b>이었어요.`); return true;
+  }
+  function calc(q) {
+    const x = q.replace(/[×x]/g, '*').replace(/÷/g, '/').replace(/,/g, '').replace(/(은|는|이|가)?\s*(얼마|몇)\s*(야|예요|이야|이에요|지|일까)?\s*[?？]*$/, '').replace(/\s*=\s*[?？]*$/, '').trim();
+    if (!/^[\d\s+\-*/().%]+$/.test(x) || !/\d\s*[+\-*/%]\s*\(?\s*\d/.test(x)) return false;
+    let v; try { v = Function('"use strict";return (' + x + ')')(); } catch (e) { return false; } if (typeof v !== 'number' || !isFinite(v)) return false;
+    answer(`${E(x)} = <b>${(Math.round(v * 1e6) / 1e6).toLocaleString('ko-KR')}</b>`); return true;
+  }
+  async function recentDecks() {
+    let d = []; try { d = typeof TSStore !== 'undefined' ? await TSStore.list() : []; } catch (e) { }
+    d = d.filter(x => x.modified).sort((a, b) => String(b.modified).localeCompare(String(a.modified))).slice(0, 5);
+    if (!d.length) return answer('최근에 고친 교안을 찾지 못했어요.');
+    answer(`최근에 고친 교안이에요.<ul class="ag-ul">${d.map(x => `<li><time>${String(x.modified).slice(5, 10).replace('-', '.')}</time> ${E(x.title)}</li>`).join('')}</ul>`, d.slice(0, 3).map((x, i) => ({ t: '▶ ' + x.title.slice(0, 18), href: 'play.html?deck=' + encodeURIComponent(x.id), pri: i === 0 })));
+  }
+  async function playDeck(q) {
+    const w = term(q.replace(/\s*(교안)?\s*(을|를)?\s*(발표|띄워|틀어|켜|시작|재생)\s*(해|하자|할래|할게)?\s*(줘|주세요)?[?!.]*$/, '')).replace(/교안/g, '').trim();
+    if (w.length < 2) return answer('어떤 교안을 발표할까요? 제목 일부를 말씀해 주세요.<br><small>예) "소화기 사용법 발표해줘"</small>');
+    let d = []; try { d = typeof TSStore !== 'undefined' ? await TSStore.list() : []; } catch (e) { }
+    const ws = words(w), r = d.map(x => ({ x, ...score(ws, [[x.title, 4, '제목'], [x.subtitle, 2, '부제']]) })).filter(y => y.got).sort((a, b) => b.got - a.got || b.pts - a.pts);
+    if (!r.length) return search(w);
+    const x = r[0].x; answer(`「${E(x.title)}」 발표를 열까요?`, [{ t: '▶ 발표 시작', href: 'play.html?deck=' + encodeURIComponent(x.id), pri: 1 }, { t: '편집', href: 'studio.html?deck=' + encodeURIComponent(x.id) }].concat(r.slice(1, 3).map(y => ({ t: y.x.title.slice(0, 20), href: 'play.html?deck=' + encodeURIComponent(y.x.id) }))), null, `${x.title} 발표를 열까요?`);
+  }
+  /* "소방차량 HUD 정책제안 열어줘" 처럼 교안 제목 낱말이 둘 이상 맞으면 폴더 대신 그 교안을 연다 */
+  async function openDeck(q) {
+    const w = term(q.replace(/\s*(교안|자료)?\s*(을|를)?\s*(열어|보여|찾아)\s*(줘|주세요|줄래)?[?!.]*$/, '')).replace(/교안/g, '').trim(), ws = words(w); if (ws.length < 2) return false;
+    let d = []; try { d = typeof TSStore !== 'undefined' ? await TSStore.list() : []; } catch (e) { }
+    const r = d.map(x => ({ x, ...score(ws, [[x.title, 4, '제목'], [x.subtitle, 2, '부제']]) })).filter(y => y.got >= 2 && y.got >= ws.length - 1).sort((a, b) => b.got - a.got || b.pts - a.pts); if (!r.length) return false;
+    const x = r[0].x; answer(`「${E(x.title)}」 교안이에요.`, [{ t: '▶ 발표 시작', href: 'play.html?deck=' + encodeURIComponent(x.id), pri: 1 }, { t: '편집', href: 'studio.html?deck=' + encodeURIComponent(x.id) }].concat(r.slice(1, 3).map(y => ({ t: y.x.title.slice(0, 20), href: 'play.html?deck=' + encodeURIComponent(y.x.id) })))); return true;
+  }
+  /* 못 알아들은 말 — 이 기기에 최근 50개까지 남겨, 나중에 알아듣는 말을 늘릴 때 쓴다 */
+  function miss(q) { const a = arr('kkang:agMiss'); a.unshift({ q: String(q).slice(0, 80), t: new Date().toISOString() }); lsSet('kkang:agMiss', a.slice(0, 50)); }
+  function chat(t) {
+    const R = [
+      [['잘했', '최고', '멋지', '훌륭', '대단', '똑똑', '굿', '짱'], '고마워요! 더 잘 도와 드릴게요. 😊'],
+      [['수고', '고생'], '함께해서 즐거웠어요. 오늘도 수고 많으셨어요!'],
+      [['피곤', '힘들', '지쳐', '졸려', '졸리'], '많이 바쁘셨나 봐요. 잠깐 쉬었다 하세요. 필요하면 "효과 꺼줘"라고 하시면 화면도 조용해져요.'],
+      [['심심', '놀아', '재밌는', '재미있는'], '그럼 제 변신을 볼래요? "분신술"이나 "합체해 줘"라고 말해 보세요!'],
+      [['배고', '점심', '저녁뭐', '밥'], '식사는 꼭 챙기세요! 잡동사니 폴더에 제주 맛집 교안도 있어요.'],
+      [['사랑', '좋아해', '귀여'], '저도 함께 일하는 게 좋아요! 🧡'],
+      [['미안', '죄송'], '괜찮아요. 천천히 말씀해 주세요.'],
+      [['누가만들', '만든사람', '누가개발'], 'KKANG 은 강사님이 직접 기획하고, Claude(깡이)가 함께 만든 앱이에요.'],
+      [['뭐해', '뭐하니', '뭐하고있'], '강사님 말씀을 기다리고 있었어요. 무엇을 도와 드릴까요?'],
+      [['잘자', '퇴근', '안녕히', '바이', '다음에봐'], '오늘도 고생 많으셨어요. 다음에 또 불러 주세요!'],
+      [['좋은아침', '굿모닝', '좋은하루'], '좋은 하루 되세요! 오늘 일정을 알려 드릴까요?'],
+    ];
+    for (const [ws, a] of R) if (ws.some(w => t.includes(w))) { answer(a, [], chipsHome()); return true; }
+    return false;
+  }
+  async function moreIntents(q, t) {
+    /* 무엇을 할 수 있는지 (다른 찾기보다 먼저) */
+    /* 움직이는 효과 켜기 · 끄기 */
+    if (/효과|번개|유성|불꽃|애니메이션|움직임|반짝/.test(t) && window.KKFX) {
+      if (/꺼|끄|멈|정지|없애|그만|줄여|조용/.test(t)) { KKFX.set(false); answer('움직이는 효과를 멈췄어요. 다시 켜려면 "효과 켜줘"라고 하시거나 관리자 첫 화면의 작은 단추를 누르세요.'); return true; }
+      if (/켜|다시|살려|보여|움직여/.test(t)) { KKFX.set(true); answer('움직이는 효과를 다시 켰어요.'); return true; }
+    }
+    if (has(t, '백업')) { answer('설정의 <b>백업 받기</b>를 누르면 비공개 보관함(업무보고 · 사진 · 파일)과 교안 전체를 압축 파일 하나로 내려받아요. 한 달에 한 번 받아 두시길 권해요.', [{ t: '지금 백업 받기', go: () => window.KKBackup ? KKBackup.run() : api.settings && api.settings(), pri: 1 }, { t: '설정 열기', go: () => api.settings && api.settings() }]); return true; }
+    if (has(t, '초과근무', '가족의날') && /서식|보고|만들|작성|쓰|결과|증빙|채우/.test(t)) { answer('<b>초과근무 결과보고</b>(가족의날 · 주말) 서식 채우기 화면을 열게요. 일시 · 장소 · 인원 · 내용 · 사진만 넣으면 한글 파일이 만들어져요.', [{ t: '서식 채우기 열기', href: 'overtime.html', pri: 1 }, { t: '초과근무 폴더', go: () => api.sec && api.sec('업무보고', '초과근무') }]); return true; }
+    if (has(t, '못알아들은', '못알아들', '모르는말')) { const a = arr('kkang:agMiss'); answer(a.length ? `제가 못 알아들은 말이에요(이 기기 기준, 최근 ${Math.min(10, a.length)}개).<ul class="ag-ul">${a.slice(0, 10).map(x => `<li>${E(x.q)}</li>`).join('')}</ul><small>이 목록을 Claude 에게 보여 주시면 알아듣는 말을 더 늘릴 수 있어요.</small>` : '아직 못 알아들은 말이 없어요.'); return true; }
+    if (/(일정|약속|스케줄|회의|교육|출장|행사|미팅).*(추가|넣어|넣기|잡아|등록|예약|적어)|(추가|넣어|잡아|등록)\s*.*(일정|약속)/.test(t) || /^(일정|약속)(추가|넣|잡|등록)/.test(t)) { addSchedule(q); return true; }
+    if (/^(메모|기록|노트)[:：]/.test(t) || /(메모|기록|적어|기억)(해|둬|놔)(줘|주세요|둬)?[?!.]*$/.test(t) || /라고(메모|적어)/.test(t)) { addNote(q); return true; }
+    if (/(며칠|몇일|디데이|d-?day)/i.test(t) && /(남|후|뒤|까지|디데이|d-?day)/i.test(t)) { if (daysTo(q)) return true; }
+    if (calc(q)) return true;
+    if (has(t, '최근교안', '최근에만든', '최근에고친', '요즘교안', '마지막교안', '방금만든교안', '새로만든교안', '최근수정')) { await recentDecks(); return true; }
+    if (/(발표|띄워|틀어|재생)(해|하자|할래|할게|시작)?(줘|주세요)?[?!.]*$/.test(t) && !has(t, '발표자료')) { await playDeck(q); return true; }
+    if (/(열어|보여|찾아)(줘|주세요|줄래)?[?!.]*$/.test(t) && !has(t, '폴더', '목록', '일정', '메모', '사진', '파일')) { if (await openDeck(q)) return true; }
+    if (has(t, '일정', '스케줄', '약속')) { const w = when(q); if (w.date && w.date !== ymd(new Date())) { const l = arr('kkang:schedule').filter(x => x.date === w.date).sort((a, b) => (a.start || '').localeCompare(b.start || '')); answer(l.length ? `${niceDay(w.date)} 일정은 <b>${l.length}건</b>이에요.<ul class="ag-ul">${l.map(x => `<li><time>${x.start ? E(x.start) : '종일'}</time> ${E(x.title)}${x.place ? ' · ' + E(x.place) : ''}</li>`).join('')}</ul>` : `${niceDay(w.date)}에는 일정이 없어요.`, [{ t: '스케줄 열기', href: 'schedule.html', pri: 1 }]); return true; } }
+    if (chat(t)) return true;
+    return false;
+  }
+  const HELP_RE = /^(깡이야?|너|넌|깡이는|에이전트)?(는|야)?(뭘|뭐|무엇을|무얼|어떤걸|어떤것을|어떤일을?|어떤기능을?)(할수|해줄수|도와줄수)(있|있어|있니|있나|있어요|있나요)|^(도움말|사용법|기능|명령어|할수있는것|할수있는일)(알려|보여|목록|좀)?/;
   async function reply(q, t) {
+    if (HELP_RE.test(norm(q).replace(/[?？!.~]/g, ''))) return help();
+    q = tidy(q); t = norm(q);
+    if (await moreIntents(q, t)) return;
     { const k = formIntent(t); if (k && !/교안|자료|문서|메모|일정|사진|폴더|파일|찾/.test(t)) return doForm(k); }
     if (/^(안녕|하이|hi|hello|반가)/.test(t)) return answer(`안녕하세요! 저는 ${NAME}예요. 기능을 찾거나, 교안 · 일정 · 메모 · 사진을 찾아 열어 드릴게요.`);
     if (has(t, '고마', '감사', '땡큐', 'thank')) return answer('천만에요. 언제든 불러 주세요! 🙂');
@@ -340,7 +475,7 @@ const KKAgent = (() => {
     /* 사진 폴더 */
     if (has(t, '사진') && (has(t, '올리', '업로드') || term(q) === '사진')) return answer('사진첩에서 <b>[사진 올리기]</b>를 누르고 사진을 고르면 돼요. 올린 사진은 다른 기기에서도 보이고 내려받을 수 있어요.<br><small>올리는 기기에는 GitHub 연결이 필요해요. 얼굴 · 개인정보가 담긴 사진은 올리지 마세요.</small>', [{ t: '사진첩 열기', href: 'photos.html', pri: 1 }, { t: '지휘역량강화센터 사진', href: 'photos.html#' + encodeURIComponent('소방학교 지휘역량강화센터') }]);
     /* 폴더 이름 (세부 폴더 포함) */
-    const sec = matchSection(t);
+    const sec = matchSection(t) || fuzzySection(q);
     if (sec) return openSection(sec.s, sec.sub);
     /* 기능 */
     const f = FEATURES.map(x => ({ x, s: x.k.reduce((v, k) => v + (t.includes(norm(k)) ? norm(k).length : 0), 0) })).sort((a, b) => b.s - a.s)[0];
@@ -350,7 +485,7 @@ const KKAgent = (() => {
     return search(term(q) || q);
   }
   function help() {
-    answer(`이런 걸 할 수 있어요.<ul class="ag-ul"><li><b>폴더 열기</b> — "업무보고 열어줘", "정책제안 폴더"</li><li><b>교안 찾기</b> — "응급처치 교안 찾아줘"</li><li><b>일정 · 메모</b> — "오늘 일정", "회의 메모 찾아줘"</li><li><b>방금 한 일</b> — "아까 뭐 했어?"</li><li><b>기능 찾기</b> — "사진 올리기", "비밀번호 바꾸기", "실적 입력", "자산"</li><li><b>변신</b> — "헬기로 변신해 줘", "로봇개로 바꿔 줘", "분신술", "합체해 줘", "원래대로"</li><li><b>그 밖</b> — 시간 · 날짜 · 인천 날씨</li></ul><small>🎤 단추를 누르면 말로 물어볼 수 있어요.</small>`, [], chipsHome(), '폴더 열기, 교안 찾기, 일정과 메모 확인, 방금 한 일, 기능 찾기를 도와 드려요.');
+    answer(`이런 걸 할 수 있어요.<ul class="ag-ul"><li><b>폴더 열기</b> — "업무보고 열어줘", "정책제안 폴더"</li><li><b>교안 찾기</b> — "응급처치 교안 찾아줘"</li><li><b>일정 · 메모</b> — "오늘 일정", "회의 메모 찾아줘"</li><li><b>방금 한 일</b> — "아까 뭐 했어?"</li><li><b>기능 찾기</b> — "사진 올리기", "비밀번호 바꾸기", "실적 입력", "자산"</li><li><b>변신</b> — "헬기로 변신해 줘", "로봇개로 바꿔 줘", "분신술", "합체해 줘", "원래대로"</li><li><b>일정 넣기</b> — "내일 오후 3시 안전교육 일정 넣어줘", "다음 주 금요일 회의 추가"</li><li><b>메모 적기</b> — "메모: 소화기 20개 점검", "장비 반납 메모해줘"</li><li><b>발표 바로 열기</b> — "소화기 사용법 발표해줘", "최근 교안"</li><li><b>서식 · 백업</b> — "초과근무 서식 만들어줘", "백업 받기"</li><li><b>효과</b> — "효과 꺼줘", "효과 켜줘"</li><li><b>그 밖</b> — 시간 · 날짜 · 인천 날씨 · "1월 20일까지 며칠 남았어?" · "125*8" 계산</li></ul><small>비슷한 말이나 글자 하나 틀린 말도 알아들어요(예: 강의자료 → 교안, 풀더 → 폴더). 다만 저는 정해 둔 말을 알아듣는 길잡이라서, 어려운 질문은 Claude 에게 물어봐 주세요.</small><br><small>🎤 단추를 누르면 말로 물어볼 수 있어요.</small>`, [], chipsHome(), '폴더 열기, 교안 찾기, 일정과 메모 확인, 방금 한 일, 기능 찾기를 도와 드려요.');
   }
   function recent() {
     const L = typeof KKLOG !== 'undefined' ? KKLOG : null, ses = L ? L.sessions() : []; if (!ses.length) return answer('아직 이 기기에 남은 기록이 없어요. 폴더를 열거나 교안 · 일정 · 사진을 다루면 기억해 둘게요.');
@@ -429,6 +564,7 @@ const KKAgent = (() => {
     const keep = l => top >= 2 ? l.filter(y => y.got === top) : l;
     const [d2, n2, s2, p2_, f2, g2] = [D, N, S, P, F, G].map(keep), n = d2.length + n2.length + s2.length + p2_.length + f2.length + g2.length;
     const label = ws.map(v => v[0]).join(' · ');
+    if (!n) miss(w);
     if (!n) return answer(`「${E(label)}」(으)로는 모든 폴더의 교안(본문 포함) · 메모 · 일정 · 실적 · 사진 · 파일에서 찾지 못했어요.<br><small>다른 낱말로 말씀해 주시거나, 아래에서 골라 보세요.</small>`, [], chipsHome(), `${label}로는 찾지 못했어요.`);
     const acts = [];
     const part = (title, list, f) => list.length ? `<p class="ag-h">${title} ${list.length}</p><ul class="ag-ul">${list.map(f).join('')}</ul>` : '';

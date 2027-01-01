@@ -32,7 +32,7 @@ const TSStore = (() => {
 
   /* ---------- 비공개 교안 ----------
      업무보고 · 실적관리 · 개인관리(앱에서 '비공개'인 폴더)의 교안은 공개 저장소가 아니라 비공개 저장소(kkang-private)의 decks/ 에 둔다.
-     공개 앱 주소로는 받을 수 없고, 이 기기의 GitHub 열쇠(토큰)로 관리자만 읽고 쓴다. (그림은 지금처럼 공개 저장소 media/ 에 올린다) */
+     공개 앱 주소로는 받을 수 없고, 이 기기의 GitHub 열쇠(토큰)로 관리자만 읽고 쓴다. (그림도 비공개 저장소 media/ 에 올린다 — 'priv:media/…') */
   const PRIV_ROOTS = ['업무보고', '정책제안', '업무 인수인계', '실적관리', '개인관리'];
   const isPriv = f => { f = String(f || ''); return PRIV_ROOTS.some(r => f === r || f.indexOf(r + ' / ') === 0); };
   const canPriv = () => !!repo().token && !(typeof TSAccess !== 'undefined' && TSAccess.isGuest);
@@ -63,7 +63,19 @@ const TSStore = (() => {
   async function unwrap(d, id) { if (!d) return d; d.id = id; if (!d.enc) return d; const A = typeof TSAccess !== 'undefined' ? TSAccess : null; if (A) await A.ready;
     const o = A && A.hasKey ? await A.decryptJson(d) : null; if (o) { o.id = id; o.modified = d.modified || o.modified; return o; }
     return { app: 'taestep', id, title: d.title || id, folder: d.folder || '', theme: d.theme, modified: d.modified || '', locked: true, n: d.n || 0, slides: [] }; }
-  async function privDeck(id) { await accReady(); if (!canPriv()) return null; try { const f = await getFile(dPath(id, true), null, true); if (f) { privIds.add(id); return await unwrap(JSON.parse(await fileText(f, true)), id); } } catch (e) { } return null; }
+  /* 비공개 교안의 그림: 비공개 저장소 media/ 에 두고, 교안에는 'priv:media/…' 로 적는다.
+     열 때 열쇠(토큰)로 받아 그림 글(data:)로 바꾸고, 저장할 때 다시 'priv:…' 로 되돌린다(같은 그림을 또 올리지 않음) */
+  const PRIV_SRC = 'priv:', pmap = new Map(), pcache = new Map();
+  const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+  const holders = d => { const h = []; if (!d) return h; if (d.bg) h.push(d.bg); (d.slides || []).forEach(sl => { if (sl.bg) h.push(sl.bg); if (sl.image) h.push(sl.image); (sl.els || []).forEach(e => { if (e && e.type === 'image') h.push(e); }); }); return h.filter(x => x && typeof x.src === 'string'); };
+  async function privImg(path) {
+    if (pcache.has(path)) return pcache.get(path);
+    const pr = (async () => { const f = await getFile(path, null, true); if (!f) return null; let c = f.content; if (!c) { const b = await api(`${base(true)}/git/blobs/${f.sha}`, null, true); c = b && b.content; } if (!c) return null;
+      const ext = (path.split('.').pop() || '').toLowerCase(), url = `data:${MIME[ext] || 'image/jpeg'};base64,${c.replace(/\s/g, '')}`; pmap.set(url, PRIV_SRC + path); return url; })().catch(() => null);
+    pcache.set(path, pr); return pr;
+  }
+  async function resolvePriv(d) { await Promise.all(holders(d).filter(x => x.src.indexOf(PRIV_SRC) === 0).map(async x => { const u = await privImg(x.src.slice(PRIV_SRC.length)); if (u) x.src = u; })); return d; }
+  async function privDeck(id) { await accReady(); if (!canPriv()) return null; try { const f = await getFile(dPath(id, true), null, true); if (f) { privIds.add(id); return await resolvePriv(await unwrap(JSON.parse(await fileText(f, true)), id)); } } catch (e) { } return null; }
   async function repoDeck(id) { if (privIds.has(id)) { const d = await privDeck(id); if (d) return d; }
     try { const r = await fetch(bust('decks/' + encodeURIComponent(id) + '.json'), { cache: 'no-store' }); if (r.ok) return await unwrap(await r.json(), id); } catch (e) { }
     return privIds.has(id) ? null : privDeck(id); }
@@ -127,17 +139,21 @@ const TSStore = (() => {
     const path = dPath(deck.id, P); const cur = await remote(deck.id); const moved = !!cur && cur.priv !== P; const here = moved ? await remoteIn(deck.id, P) : cur;
     if (deck.locked || (cur && cur.deck && cur.deck.locked)) throw err('이 교안은 암호화되어 있는데 열쇠가 없어 저장할 수 없습니다 — 관리자로 다시 들어가거나 복구 키로 비밀번호를 다시 정해 주세요', { code: 'nokey' });
     if (cur && cur.deck && !(opt && opt.force) && (cur.deck.modified || '') !== (deck._base || '') && !same(cur.deck, deck)) throw err('이 교안이 다른 곳에서 먼저 저장되었습니다', { code: 'conflict', remote: cur.deck });
-    let n = 0;
+    let n = 0; const back = []; /* 비공개: 저장본에는 'priv:…', 이 화면에는 계속 그림이 보이게 나중에 되돌린다 */
     const up = async holder => {
       if (!holder || !/^data:image\//.test(holder.src || '')) return;
+      if (P && pmap.has(holder.src)) { back.push([holder, holder.src]); holder.src = pmap.get(holder.src); return; } // 이미 비공개 저장소에 있는 그림
       const m = holder.src.match(/^data:image\/([\w+]+);base64,(.+)$/); if (!m) return;
       const name = `media/${fileId(deck.id).replace(/\s/g, '-')}-${Date.now().toString(36)}${n++}.${m[1] === 'jpeg' ? 'jpg' : m[1].replace('+xml', '')}`;
-      say(`그림 올리는 중… (${n})`); await put(ROOT + name, m[2], `TAESTEP 그림: ${deck.title}`); holder.src = name;
+      say(`그림 올리는 중… (${n})`);
+      if (P) { await putFile(name, m[2], `KKANG 비공개 교안 그림: ${deck.title}`, undefined, true); const ps = PRIV_SRC + name; pmap.set(holder.src, ps); pcache.set(name, Promise.resolve(holder.src)); back.push([holder, holder.src]); holder.src = ps; return; }
+      await put(ROOT + name, m[2], `TAESTEP 그림: ${deck.title}`); holder.src = name;
     };
-    if (deck.bg) await up(deck.bg);
-    for (const s of deck.slides) { await up(s.bg); await up(s.image); for (const e of (s.els || [])) if (e.type === 'image') await up(e); }
+    try { if (deck.bg) await up(deck.bg);
+    for (const s of deck.slides) { await up(s.bg); await up(s.image); for (const e of (s.els || [])) if (e.type === 'image') await up(e); } } catch (e) { back.forEach(([h, u]) => { h.src = u; }); throw e; }
     say('교안 올리는 중…');
     const out = JSON.parse(JSON.stringify(deck)); out.modified = new Date().toISOString(); delete out._base; delete out._synced;
+    back.forEach(([h, u]) => { h.src = u; });
     /* 잠근 폴더의 교안은 내용을 암호화해서 올린다 (겉에는 제목 · 폴더 · 장 수만) */
     const A = typeof TSAccess !== 'undefined' ? TSAccess : null; let body = out;
     if (A && A.isLocked(out.folder)) { const c = await A.encryptJson(out); body = { app: 'taestep', v: 1, enc: 1, id: out.id, title: out.title, folder: out.folder, theme: out.theme, modified: out.modified, n: out.slides.length, iv: c.iv, ct: c.ct }; }

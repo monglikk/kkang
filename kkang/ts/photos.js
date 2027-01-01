@@ -218,18 +218,42 @@
   function closeView() { pv.hidden = true; pv.innerHTML = ''; document.body.classList.remove('ph-open'); }
   function paintView() {
     const x = vl[vi]; if (!x) return closeView();
-    pv.innerHTML = `<div class="ph-vt"><div class="ph-vn"><b>${E(x.name)}</b><small>${day(x.added)}${x.w ? ` · ${x.w}×${x.h}` : ''}${x.size ? ' · ' + kb(x.size) : ''} · ${vi + 1}/${vl.length}</small></div>
+    pv.innerHTML = `<div class="ph-vt"><div class="ph-vn"><b>${E(x.name)}</b><small>${day(x.added)}${x.w ? ` · ${x.w}×${x.h}` : ''}${x.size ? ' · ' + kb(x.size) : ''} · ${vi + 1}/${vl.length}<span class="ph-tip"> · 두 번 눌러 확대 · 옆으로 밀어 넘기기</span></small></div>
       <button class="my-btn pri" id="vDl">${IC.down}<span>내려받기</span></button><button class="my-btn" id="vMv">${IC.move}<span>옮기기</span></button><button class="my-btn danger" id="vDel">${IC.trash}<span>지우기</span></button><button class="my-btn ghost" id="vX" aria-label="닫기">${IC.x}</button></div>
       <div class="ph-vi"><img data-p="${E(x.thumb)}" class="ph-lo" alt=""><img data-p="${E(x.file)}" class="ph-hi" alt="${E(x.name)}"></div>
       ${vi > 0 ? `<button class="ph-nav l" id="vL" aria-label="앞 사진">${IC.left}</button>` : ''}${vi < vl.length - 1 ? `<button class="ph-nav r" id="vR" aria-label="다음 사진">${IC.right}</button>` : ''}`;
     imgFill(pv); const hi = pv.querySelector('.ph-hi'); /* 'hi' 는 아이콘 CSS(.hi = 16px)와 겹쳐서 ph- 를 붙임 */ hi.addEventListener('load', () => pv.querySelector('.ph-vi').classList.add('ok'));
     $('vX').onclick = closeView; $('vDl').onclick = () => download([x]); $('vMv').onclick = () => moveTo([x]); $('vDel').onclick = () => remove([x]);
     if ($('vL')) $('vL').onclick = () => { vi--; paintView(); }; if ($('vR')) $('vR').onclick = () => { vi++; paintView(); };
+    zoomOn(pv.querySelector('.ph-vi'));
+  }
+  /* 확대: 두 손가락 벌리기 · 두 번 누르기(두 번 클릭) · 마우스 휠 · 확대한 채 끌어 옮기기 — 원래 크기일 때만 옆으로 밀어 넘긴다 */
+  let zm = { s: 1, x: 0, y: 0 };
+  const zoomed = () => zm.s > 1.02;
+  function zoomOn(box) {
+    if (!box) return; zm = { s: 1, x: 0, y: 0 }; const imgs = [...box.querySelectorAll('img')], pts = new Map(); let pin = null, pan = null, tapT = 0, tapX = 0, tapY = 0;
+    const lim = () => { const r = box.getBoundingClientRect(), mx = r.width * (zm.s - 1) / 2, my = r.height * (zm.s - 1) / 2; zm.x = Math.max(-mx, Math.min(mx, zm.x)); zm.y = Math.max(-my, Math.min(my, zm.y)); };
+    const put = (anim) => { if (zm.s < 1.02) zm = { s: 1, x: 0, y: 0 }; lim(); imgs.forEach(i => { i.style.transition = anim ? 'transform .2s ease-out' : 'none'; i.style.transform = `translate(${zm.x}px, ${zm.y}px) scale(${zm.s})`; }); box.classList.toggle('zoom', zoomed()); };
+    /* 한 점(cx, cy)을 기준으로 확대 · 축소 */
+    const at = (ns, cx, cy, anim) => { const r = box.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); ns = Math.max(1, Math.min(5, ns)); const k = ns / zm.s; zm.x = ox - (ox - zm.x) * k; zm.y = oy - (oy - zm.y) * k; zm.s = ns; put(anim); };
+    box.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { box.setPointerCapture(e.pointerId); } catch (er) { }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: zm.s, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; pan = null; }
+      else if (zoomed()) pan = { x: e.clientX, y: e.clientY, zx: zm.x, zy: zm.y }; });
+    box.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pin && pts.size >= 2) { const [a, b] = [...pts.values()]; at(pin.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / (pin.d || 1), pin.cx, pin.cy, false); }
+      else if (pan) { zm.x = pan.zx + e.clientX - pan.x; zm.y = pan.zy + e.clientY - pan.y; put(false); } });
+    const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pin = null; if (!pts.size) { pan = null; put(true); }
+      /* 두 번 누르기: 원래 크기 ↔ 2.5배 */
+      if (e.type === 'pointerup' && e.pointerType !== 'mouse') { const now = Date.now(); if (now - tapT < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { tapT = 0; zoomed() ? (zm = { s: 1, x: 0, y: 0 }, put(true)) : at(2.5, e.clientX, e.clientY, true); } else { tapT = now; tapX = e.clientX; tapY = e.clientY; } } };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('dblclick', e => { e.preventDefault(); zoomed() ? (zm = { s: 1, x: 0, y: 0 }, put(true)) : at(2.5, e.clientX, e.clientY, true); });
+    box.addEventListener('wheel', e => { e.preventDefault(); at(zm.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), e.clientX, e.clientY, true); }, { passive: false });
+    put(false);
   }
   document.addEventListener('keydown', e => { if (!modal.hidden) { if (e.key === 'Escape') close(); return; } if (pv.hidden) return; if (e.key === 'Escape') closeView(); if (e.key === 'ArrowLeft' && vi > 0) { vi--; paintView(); } if (e.key === 'ArrowRight' && vi < vl.length - 1) { vi++; paintView(); } });
-  pv.addEventListener('touchstart', e => { tx0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  pv.addEventListener('touchstart', e => { tx0 = e.touches.length === 1 && !zoomed() ? e.touches[0].clientX : null; }, { passive: true }); pv.addEventListener('touchmove', e => { if (e.touches.length > 1 || zoomed()) tx0 = null; }, { passive: true });
   pv.addEventListener('touchend', e => { if (tx0 == null) return; const d = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(d) < 50) return; if (d < 0 && vi < vl.length - 1) { vi++; paintView(); } else if (d > 0 && vi > 0) { vi--; paintView(); } });
-  pv.addEventListener('click', e => { if (e.target === pv || e.target.classList.contains('ph-vi')) closeView(); });
+  pv.addEventListener('click', e => { if (zoomed()) return; if (e.target === pv) closeView(); });
 
   /* 열쇠가 없거나 비공개 저장소를 못 열면: 그 자리에서 열쇠를 만들고 붙여 넣는 안내 */
   function lockView(st) {

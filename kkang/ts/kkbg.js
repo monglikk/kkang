@@ -2,6 +2,17 @@
    교안 목록(index.html, 어두운 화면) 과 개인관리 · 사진첩 · 파일 보관함 화면(body.my)에 붙는다.
    시작 화면(관리자 첫 화면 · 폴더 화면)은 start.js 가 따로 그리므로, 시작 화면이 떠 있는 동안에는 유성을 쉰다. */
 'use strict';
+/* 움직이는 효과(불꽃 · 유성 · 번개 · 회전 빛 · 반짝이 · 폴더 자동 회전) 켜기 · 끄기 — 이 기기에 기억한다.
+   KKFX.on() 켜져 있는가 · KKFX.set(true/false) 바꾸기 · 바뀌면 window 에 'kkfx' 알림 */
+window.KKFX = (() => {
+  const K = 'kkang:fx', get = () => { try { return localStorage.getItem(K) !== 'off'; } catch (e) { return true; } };
+  const mark = () => document.documentElement.classList.toggle('fx-off', !get()); mark();
+  return { on: get, set(v) { try { localStorage.setItem(K, v ? 'on' : 'off'); } catch (e) { } mark(); dispatchEvent(new Event('kkfx')); },
+    /* 켜고 끄는 단추 그림 · 글 */
+    icon: on => on ? '<svg class="hi" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/></svg>' : '<svg class="hi" viewBox="0 0 24 24"><rect x="7" y="6" width="3.2" height="12" rx="1"/><rect x="13.8" y="6" width="3.2" height="12" rx="1"/></svg>' };
+})();
+addEventListener('storage', e => { if (e.key === 'kkang:fx') { document.documentElement.classList.toggle('fx-off', e.newValue === 'off'); dispatchEvent(new Event('kkfx')); } });
+
 /* 번개 — 가끔(3~5초마다) 화면 위쪽에서 갈라지는 번개가 나타났다 사라진다 (화면 깜빡임 없음). 시작 화면(start.js)도 같이 쓴다.
    KKBolt(바탕 요소, 지금 그려도 되는지) → 멈추는 함수. 움직임 줄이기 설정이면 그리지 않는다 */
 window.KKBolt = (host, ok) => {
@@ -12,7 +23,7 @@ window.KKBolt = (host, ok) => {
   const down = (x, H, step) => { const pts = [[x, -20]]; let y = -20, ang = Math.PI / 2; while (y < H + 20) { const st = R(step * .6, step * 1.4); ang = Math.PI / 2 + Math.max(-.7, Math.min(.7, ang - Math.PI / 2 + R(-.55, .55))); x += Math.cos(ang) * st; y += Math.sin(ang) * st; x = Math.max(8, Math.min(innerWidth - 8, x)); pts.push([x, y]); } return pts; };
   const line = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
   const strike = () => {
-    if (document.hidden || !host.isConnected || (ok && !ok())) return;
+    if (document.hidden || !host.isConnected || !KKFX.on() || (ok && !ok())) return;
     const W = innerWidth, H = innerHeight, x0 = W * R(.12, .88), main = down(x0, H, Math.max(22, H / 18));
     let d = `<path class="c" d="${line(main)}"/>`;
     for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) { const at = main[2 + (Math.random() * (main.length * .7) | 0)]; if (!at) continue; d += `<path class="c br" d="${line(zig(at[0], at[1], H * R(.15, .35), Math.PI / 2 + (Math.random() < .5 ? -1 : 1) * R(.5, 1.1), Math.max(12, H / 34)))}"/>`; }
@@ -34,7 +45,7 @@ window.KKMeteor = (host, ok) => {
   const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
   let n = 0;
   const fall = () => {
-    if (document.hidden || !host.isConnected || (ok && !ok())) return;
+    if (document.hidden || !host.isConnected || !KKFX.on() || (ok && !ok())) return;
     const R = (a, c) => a + Math.random() * (c - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)];
     const [x0, y0] = at(from), [x1, y1] = at(to), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, big = Math.min(innerWidth, innerHeight);
     const m = document.createElement('i'); m.className = 'st-meteor'; m.style.width = Math.round(big * .45 + 120) + 'px'; host.appendChild(m);

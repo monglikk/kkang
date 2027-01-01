@@ -1919,3 +1919,18 @@ body.my.kkx-on { padding-bottom: 30px; }
 .ag-fx > .st-meteor { position: absolute; left: 0; top: 0; height: 4px; margin-top: -2px; transform-origin: 0 50%; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, rgba(255,140,60,0) 0, rgba(255,170,90,.35) 45%, rgba(255,230,190,.9) 88%, #fff 100%); filter: drop-shadow(0 0 6px rgba(255,190,120,.9)) drop-shadow(0 0 18px rgba(255,120,40,.6)); will-change: transform, opacity; }
 .ag-fx > .st-meteor::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff6e0 30%, rgba(255,190,110,.7) 55%, rgba(255,120,40,0) 75%); box-shadow: 0 0 22px 8px rgba(255,170,80,.55); }
 .ag-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+/* 움직이는 효과 멈춤 (KKFX) — 바탕의 불꽃 · 유성 · 번개 · 회전 빛 · 반짝이를 멈춘다. 글자 · 단추는 그대로 */
+html.fx-off canvas.st-fire, html.fx-off .st-meteor, html.fx-off .kk-bolt { display: none !important; }
+html.fx-off .st-bg *, html.fx-off .kkx *, html.fx-off .ag-bg *, html.fx-off .st-emblem *, html.fx-off .pp-emb *, html.fx-off .st-pick-emb *, html.fx-off .st-dash, html.fx-off .kk-gold > i, html.fx-off .ag-face .ag-ring, html.fx-off .ag-face .ag-scan, html.fx-off .st-sweep { animation-play-state: paused !important; }
+/* 관리자 첫 화면의 작은 효과 단추 */
+.st-act.fx { width: auto; aspect-ratio: 1; padding: 0; justify-content: center; }
+.st-act.fx .hi { width: 18px; height: 18px; } .st-act.fx.off { color: #FFB27A; border-color: rgba(255, 150, 80, .5); }
+@media (max-width: 560px) { .st-act.fx { height: 34px; } .st-act.fx .hi { width: 16px; height: 16px; } }
+/* 시간별 교안 묶음 카드 · 견본 표시 */
+.pc-hrs { flex-wrap: wrap; gap: 10px; }
+.pc-hr { display: inline-flex; gap: 0; border-radius: 10px; overflow: hidden; }
+.pc-hr .pc-go { border-radius: 10px 0 0 10px; padding: 0 14px; }
+.pc-hr .pc-ed { border-radius: 0 10px 10px 0; padding: 0 12px; border-left: 0; font-size: 13px; }
+.pc-tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: rgba(255, 190, 120, .16); border: 1px solid rgba(255, 190, 120, .45); color: #FFC892; font-style: normal; font-size: .78em; font-weight: 800; vertical-align: 2px; }
+.pc-c.pc-sample { opacity: .82; border-style: dashed; }
+@media (max-aspect-ratio: 1/1) { .pc-hr .pc-go { padding: 0 clamp(10px, 2.6vw, 24px); } .pc-hr .pc-ed { padding: 0 clamp(8px, 2vw, 18px); font-size: clamp(12px, 3vw, 24px); } }

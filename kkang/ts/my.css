@@ -147,3 +147,27 @@ body.fl-dragging::after { content: '여기에 놓으면 올라갑니다'; positi
 .fl-th img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .fl-th img:not([src]) { visibility: hidden; }
 @media (max-width: 560px) { .fl-th { width: 56px; height: 56px; } }
+/* 사진 확대 */
+.ph-vi { touch-action: none; cursor: zoom-in; } .ph-vi.zoom { cursor: grab; } .ph-vi.zoom:active { cursor: grabbing; }
+.ph-vi img { transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
+@media (max-width: 560px) { .ph-tip { display: none; } }
+/* 초과근무 결과보고 서식 채우기 (overtime.html) */
+.ot-main { max-width: 980px; margin: 0 auto; }
+.ot-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 18px; margin-bottom: 16px; }
+.ot-card h2 { margin: 0 0 12px; font-size: 20px; } .ot-card h2 small { font-size: 15px; color: #FFB27A; font-weight: 700; }
+.ot-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 12px; } .ot-f.w { grid-column: 1 / -1; }
+.ot-f select, .ot-row input, .ot-li input, .ot-pic input, .ot-pic select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--tx); color-scheme: dark; min-width: 0; }
+.ot-tot { align-self: end; margin: 0 0 18px; font-size: 16px; } .ot-tot b { color: #FFB27A; }
+.ot-lab { display: block; font-size: 14px; font-weight: 700; color: #D6DBE6; margin: 6px 0; }
+.ot-row { padding: 10px; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 8px; display: grid; gap: 8px; } .ot-row .grow { flex: 1; } .ot-row input[type=time] { width: 124px; }
+.ot-li { margin-bottom: 8px; } .ot-li input { flex: 1; } .ot-list { margin-bottom: 10px; } .ot-add { margin-left: 0 !important; }
+.ot-help { color: #B8BFCC; font-size: 14px; margin: 0 0 12px; line-height: 1.55; }
+.ot-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.ot-pic { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .3); } .ot-pic img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ot-pic figcaption { display: grid; gap: 6px; padding: 8px; } .ot-pic .my-btn { margin-left: 0; }
+.ot-up { margin-left: 0 !important; cursor: pointer; }
+.ot-go { display: flex; gap: 10px; justify-content: flex-end; margin: 6px 0 16px; position: sticky; bottom: 10px; z-index: 3; } .ot-go .my-btn { height: 50px; padding: 0 22px; font-size: 17px; margin-left: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.ot-prev p { margin: 4px 0; white-space: pre-wrap; font-size: 15px; } .ot-done a { margin-left: 0; }
+@media (max-width: 560px) { .ot-card { padding: 14px; } .ot-row .my-row { flex-wrap: wrap; } .ot-row input[type=time] { width: calc(50% - 20px); } .ot-row .grow { flex-basis: 100%; } .ot-go .my-btn { flex: 1; } }
+.ot-go { background: rgba(12, 10, 9, .92); border: 1px solid var(--line); border-radius: 14px; padding: 8px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (max-height: 500px) { .ot-go { bottom: 6px; padding: 6px; } .ot-go .my-btn { height: 40px; font-size: 15px; padding: 0 16px; } }
