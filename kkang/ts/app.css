@@ -1903,3 +1903,8 @@ body.my.kkx-on { padding-bottom: 30px; }
 /* 케릭에이전트 이름 글자도 에이전트와 같은 크기 */
 .st-agent .ag-btn.ag-btn2 b { font-size: clamp(14px, 1.1vw, 22px); } .st-agent .ag-btn.ag-btn2 small { font-size: clamp(11px, .8vw, 15px); }
 @media (max-aspect-ratio: 1/1) { .st-top .st-agent .ag-btn.ag-btn2 b { font-size: clamp(13px, 3.4vw, 30px); } .st-top .st-agent .ag-btn.ag-btn2 small { font-size: clamp(10px, 2.6vw, 22px); } .st-top .st-agent:not(.wide) .ag-btn.ag-btn2 { margin-top: 2px; } }
+/* 에이전트 ↔ 케릭에이전트 바로 바꾸기 단추 (머리줄 오른쪽) */
+.ag-sw { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 5px; border-radius: 999px; border: 1px solid rgba(242, 193, 78, .55); background: linear-gradient(135deg, rgba(60, 34, 10, .85), rgba(24, 12, 4, .85)); color: #FFE2B8; font: inherit; font-size: 15px; font-weight: 800; letter-spacing: .02em; cursor: pointer; flex: none; box-shadow: 0 0 14px rgba(255, 160, 50, .25); transition: transform .15s, box-shadow .15s; }
+.ag-sw img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(242, 193, 78, .8); }
+.ag-sw:hover, .ag-sw:focus-visible { transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 170, 60, .5); }
+@media (max-width: 560px) { .ag-sw { padding: 0 4px; width: 44px; justify-content: center; } .ag-sw span { display: none; } }

@@ -166,7 +166,7 @@ const KKAgent = (() => {
     panel = document.createElement('section'); panel.className = 'ag-full' + (theme === 'fantasy' ? ' ag-fantasy' : ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div><div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div><div class="kk-gold b" aria-hidden="true"><i class="r"></i><i class="l"></i></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>${theme === 'fantasy' ? '케릭에이전트' : 'KKANG 에이전트'}</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
-        <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
+        ${theme === 'fantasy' ? '<button class="ag-sw" id="agSw" title="KKANG 에이전트로 바로 가기" aria-label="에이전트로 바꾸기"><img src="media/agent-emblem.webp" alt=""><span>에이전트</span></button>' : '<button class="ag-sw" id="agSw" title="케릭에이전트로 바로 가기" aria-label="케릭에이전트로 바꾸기"><img src="kk-icon-128.png" alt=""><span>케릭에이전트</span></button>'}<button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
       <div class="ag-chips ag-chips-top" id="agChips"></div>
       <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
         <div class="ag-talk"><div class="ag-prev" id="agPrev"></div><div class="ag-you" id="agYou" hidden></div><div class="ag-say" id="agSay" aria-live="polite"></div></div></div>
@@ -182,6 +182,7 @@ const KKAgent = (() => {
     addEventListener('pointermove', look, { passive: true }); addEventListener('touchstart', look, { passive: true });
     setTimeout(wave, 500); emoLoop();
     panel.querySelector('#agX').onclick = close;
+    panel.querySelector('#agSw').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); open(theme === 'fantasy' ? 'fire' : 'fantasy'); }; // 에이전트 ↔ 케릭에이전트 바로 바꾸기
     const hb = panel.querySelector('#agHistBox'); panel.querySelector('#agHist').onclick = () => { hb.hidden = !hb.hidden; log.scrollTop = log.scrollHeight; }; panel.querySelector('#agHistX').onclick = () => { hb.hidden = true; };
     panel.querySelector('#agVoice').onclick = e => { speak = !speak; try { localStorage.setItem('kkang:agent:voice', JSON.stringify(speak)); } catch (x) { } e.currentTarget.innerHTML = speak ? IC.vol : IC.mute; if (!speak && window.speechSynthesis) speechSynthesis.cancel(); };
     panel.querySelector('#agForm').onsubmit = e => { e.preventDefault(); const q = panel.querySelector('#agQ'); const t = q.value.trim(); if (!t) return; q.value = ''; ask(t); };
