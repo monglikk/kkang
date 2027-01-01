@@ -2,6 +2,30 @@
    교안 목록(index.html, 어두운 화면) 과 개인관리 · 사진첩 · 파일 보관함 화면(body.my)에 붙는다.
    시작 화면(관리자 첫 화면 · 폴더 화면)은 start.js 가 따로 그리므로, 시작 화면이 떠 있는 동안에는 유성을 쉰다. */
 'use strict';
+/* 번개 — 가끔(7~16초마다) 화면 위쪽에서 갈라지는 번개가 '번쩍' 하고 지나간다. 시작 화면(start.js)도 같이 쓴다.
+   KKBolt(바탕 요소, 지금 그려도 되는지) → 멈추는 함수. 움직임 줄이기 설정이면 그리지 않는다 */
+window.KKBolt = (host, ok) => {
+  if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => { };
+  const NS = 'http://www.w3.org/2000/svg', R = (a, b) => a + Math.random() * (b - a);
+  const zig = (x, y, len, ang, step) => { const pts = [[x, y]]; let d = 0; while (d < len) { const s = R(step * .5, step * 1.3); d += s; ang += R(-.5, .5); x += Math.cos(ang) * s; y += Math.sin(ang) * s; pts.push([x, y]); } return pts; };
+  const line = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+  const strike = () => {
+    if (document.hidden || !host.isConnected || (ok && !ok())) return;
+    const W = innerWidth, H = innerHeight, x0 = W * R(.12, .88), main = zig(x0, -10, H * R(.45, .8), Math.PI / 2 + R(-.25, .25), Math.max(18, H / 22));
+    let d = `<path class="c" d="${line(main)}"/>`;
+    for (let k = 0, n = 1 + (Math.random() * 3 | 0); k < n; k++) { const at = main[2 + (Math.random() * (main.length - 4) | 0)]; if (!at) continue; d += `<path class="c br" d="${line(zig(at[0], at[1], H * R(.1, .25), Math.PI / 2 + (Math.random() < .5 ? -1 : 1) * R(.5, 1.1), Math.max(12, H / 34)))}"/>`; }
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'kk-bolt'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.innerHTML = d; host.appendChild(svg);
+    const fl = document.createElement('i'); fl.className = 'kk-flash'; fl.style.setProperty('--x', (x0 / W * 100).toFixed(1) + '%'); host.appendChild(fl);
+    const two = Math.random() < .55, t = two ? [0, .06, .14, .24, .32, 1] : [0, .07, .2, 1];
+    const op = two ? [0, 1, .15, .9, .6, 0] : [0, 1, .7, 0], fo = two ? [0, .3, .05, .22, .1, 0] : [0, .28, .12, 0];
+    const dur = R(650, 950);
+    svg.animate(op.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => svg.remove();
+    fl.animate(fo.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => fl.remove();
+  };
+  let tm = 0; const next = () => { tm = setTimeout(() => { strike(); next(); }, R(7000, 16000)); };
+  tm = setTimeout(() => { strike(); next(); }, R(2500, 5000));
+  return () => clearTimeout(tm);
+};
 (() => {
   const go = () => {
     const b = document.body; if (!b || b.classList.contains('kkx-on')) return;
@@ -29,6 +53,7 @@
     /* 1.8초마다 1~3개가 조금씩 시차를 두고 함께 떨어진다 */
     const burst = () => { const k = Math.random() < .4 ? 1 : Math.random() < .6 ? 2 : 3; for (let i = 0; i < k; i++) setTimeout(fall, i ? 180 + Math.random() * 520 * i : 0); };
     burst(); setInterval(burst, 1800);
+    KKBolt(bg, () => !document.documentElement.classList.contains('at-start'));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

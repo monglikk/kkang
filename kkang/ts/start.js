@@ -100,7 +100,7 @@
   const tick = () => { const d = new Date(); if (!$('stHm')) return; $('stHm').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`; $('stS').textContent = ':' + p2(d.getSeconds()); $('stDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY[d.getDay()]}요일`; };
   let timer = 0; const run = () => { clearInterval(timer); tick(); wx(); timer = setInterval(tick, 1000); fireFx(); meteorFx(); };
   /* 바탕 아래쪽에서 타오르는 불꽃: 첫 화면은 날씨 줄 높이까지, 폴더 화면은 아래쪽에 은은하게 */
-  let fireRaf = 0, metT = 0;
+  let fireRaf = 0, metT = 0, boltStop = null;
   /* 큰 유성: 3초마다 화면 전체를 1시 → 8시, 10시 → 4시 쪽으로 번갈아 떨어진다 (첫 화면 · 관리자 첫 화면) */
   function meteorFx() {
     clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -115,6 +115,7 @@
     /* 1.8초마다 1~3개가 조금씩 시차를 두고 함께 떨어진다 */
     const burst = () => { const k = Math.random() < .4 ? 1 : Math.random() < .6 ? 2 : 3; for (let i = 0; i < k; i++) setTimeout(fall, i ? 180 + Math.random() * 520 * i : 0); };
     burst(); metT = setInterval(burst, 1800);
+    if (boltStop) boltStop(); boltStop = window.KKBolt ? KKBolt(bg) : null; // 가끔 번쩍하는 번개
   }
   function fireFx() {
     cancelAnimationFrame(fireRaf); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash')) return;

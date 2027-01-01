@@ -220,9 +220,9 @@
     const x = vl[vi]; if (!x) return closeView();
     pv.innerHTML = `<div class="ph-vt"><div class="ph-vn"><b>${E(x.name)}</b><small>${day(x.added)}${x.w ? ` · ${x.w}×${x.h}` : ''}${x.size ? ' · ' + kb(x.size) : ''} · ${vi + 1}/${vl.length}</small></div>
       <button class="my-btn pri" id="vDl">${IC.down}<span>내려받기</span></button><button class="my-btn" id="vMv">${IC.move}<span>옮기기</span></button><button class="my-btn danger" id="vDel">${IC.trash}<span>지우기</span></button><button class="my-btn ghost" id="vX" aria-label="닫기">${IC.x}</button></div>
-      <div class="ph-vi"><img data-p="${E(x.thumb)}" class="lo" alt=""><img data-p="${E(x.file)}" class="hi" alt="${E(x.name)}"></div>
+      <div class="ph-vi"><img data-p="${E(x.thumb)}" class="ph-lo" alt=""><img data-p="${E(x.file)}" class="ph-hi" alt="${E(x.name)}"></div>
       ${vi > 0 ? `<button class="ph-nav l" id="vL" aria-label="앞 사진">${IC.left}</button>` : ''}${vi < vl.length - 1 ? `<button class="ph-nav r" id="vR" aria-label="다음 사진">${IC.right}</button>` : ''}`;
-    imgFill(pv); const hi = pv.querySelector('.hi'); hi.addEventListener('load', () => pv.querySelector('.ph-vi').classList.add('ok'));
+    imgFill(pv); const hi = pv.querySelector('.ph-hi'); /* 'hi' 는 아이콘 CSS(.hi = 16px)와 겹쳐서 ph- 를 붙임 */ hi.addEventListener('load', () => pv.querySelector('.ph-vi').classList.add('ok'));
     $('vX').onclick = closeView; $('vDl').onclick = () => download([x]); $('vMv').onclick = () => moveTo([x]); $('vDel').onclick = () => remove([x]);
     if ($('vL')) $('vL').onclick = () => { vi--; paintView(); }; if ($('vR')) $('vR').onclick = () => { vi++; paintView(); };
   }
