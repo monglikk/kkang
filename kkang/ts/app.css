@@ -1937,3 +1937,11 @@ html.fx-off .st-bg *, html.fx-off .kkx *, html.fx-off .ag-bg *, html.fx-off .st-
 .pc-tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: rgba(255, 190, 120, .16); border: 1px solid rgba(255, 190, 120, .45); color: #FFC892; font-style: normal; font-size: .78em; font-weight: 800; vertical-align: 2px; }
 .pc-c.pc-sample { opacity: .82; border-style: dashed; }
 @media (max-aspect-ratio: 1/1) { .pc-hr .pc-go { padding: 0 clamp(10px, 2.6vw, 24px); } .pc-hr .pc-ed { padding: 0 clamp(8px, 2vw, 18px); font-size: clamp(12px, 3vw, 24px); } }
+/* 스크롤이 매끄럽게 (2027. 1.)
+   · 심벌의 빛 번짐은 그림(home-bg-warm-glow.webp)에 미리 입혀 두고, 돌 때마다 다시 그리는 filter 는 뺀다
+   · 손가락으로 미는 동안(html.kk-scroll)에는 바탕 움직임을 잠깐 멈춘다
+   · 휴대폰에서 끝에 닿았을 때 화면이 고무줄처럼 늘어나는(흔들려 보이는) 효과를 끈다 */
+.st-emblem img, .start.is-ppt .pp-emb img, .kkx-emb img, .ag-logo img, .ag-full .ag-bg .ag-logo img { filter: none !important; }
+.st-emblem img, .start.is-ppt .pp-emb img, .kkx-emb img { will-change: transform; }
+html.kk-scroll .st-bg *, html.kk-scroll .kkx *, html.kk-scroll .pp-emb *, html.kk-scroll .st-emblem *, html.kk-scroll .st-sweep, html.kk-scroll .kk-gold > i::after, html.kk-scroll .kk-bolt, html.kk-scroll .kk-bolt * { animation-play-state: paused !important; }
+html, body, html.at-start .start { overscroll-behavior: none; }

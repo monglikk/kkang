@@ -68,7 +68,7 @@
     </header>
     <div class="st-agent wide" id="stAgent2"></div>
     <main class="st-stage" id="stStage">
-      <div class="st-emblem" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div>
+      <div class="st-emblem" aria-hidden="true"><img src="home-bg-warm-glow.webp" alt=""><i class="st-sweep"></i></div>
       <svg class="st-ring" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="stRg" x1="0" x2="1"><stop offset="0" stop-color="#FF8A3D" stop-opacity="0"/><stop offset=".5" stop-color="#FFB86B"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></linearGradient>
         <radialGradient id="stDisc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".22"/><stop offset=".7" stop-color="#FF6A00" stop-opacity=".06"/><stop offset="1" stop-color="#FF6A00" stop-opacity="0"/></radialGradient></defs>
@@ -106,7 +106,7 @@
     clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
     let n = 0;
-    const fall = () => { if (document.hidden || !bg.isConnected || (window.KKFX && !KKFX.on())) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
+    const fall = () => { if (document.hidden || !bg.isConnected || (window.KKFX && !KKFX.on()) || (window.KKScroll && KKScroll.busy())) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
       const [x0, y0] = at(from), [x1, y1] = at(to), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, big = Math.min(innerWidth, innerHeight);
       const m = document.createElement('i'); m.className = 'st-meteor'; m.style.width = Math.round(big * .45 + 120) + 'px'; bg.appendChild(m);
       const tf = (x, y) => `translate(${x}px, ${y}px) rotate(${ang}deg) translateX(-100%)`;
@@ -132,7 +132,7 @@
     const spawn = (p, y0) => { const life = 1.6 + Math.random() * 1.6, rise = (1 - top) * H * (pick ? 1 : 1.1);
       const cx = Math.random(); p.x = W * (cx + .06 * Math.sin(cx * 40)); p.y = H + 6; p.vy = rise / life * (.75 + Math.random() * .5); p.l = y0 ? Math.random() * life : 0; p.y -= p.vy * p.l; p.L = life; p.s = (pick ? 30 : 22) + Math.random() * (pick ? 52 : 34); p.w = Math.random() * 6.28; p.f = .6 + Math.random() * 1.4; return p; };
     let last = performance.now();
-    const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; } if (window.KKFX && !KKFX.on()) { g.clearRect(0, 0, W, H); fireRaf = requestAnimationFrame(step); last = now; return; }
+    const step = now => { if (!cv.isConnected) { removeEventListener('resize', size); return; } if (window.KKScroll && KKScroll.busy()) { fireRaf = requestAnimationFrame(step); last = now; return; } if (window.KKFX && !KKFX.on()) { g.clearRect(0, 0, W, H); fireRaf = requestAnimationFrame(step); last = now; return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now; if (++chk % 60 === 0) size();
       while (ps.length < N()) ps.push(spawn({}, 1));
       g.clearRect(0, 0, W, H); const bh = (1 - top) * H * (pick ? .55 : .7), gr = g.createLinearGradient(0, H, 0, H - bh); gr.addColorStop(0, pick ? 'rgba(255,110,30,.42)' : 'rgba(255,110,30,.26)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, H - bh, W, bh); g.globalCompositeOperation = 'lighter'; const A = pick ? .42 : .26;
@@ -199,7 +199,7 @@
   const dayS = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
   const ymdS = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
   const PPCLOCK = `<div class="pp-clock" role="timer" aria-live="off"><div class="pp-tm"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="pp-dw"><div class="pp-dt" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div></div>`;
-  const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${PPCLOCK}${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
+  const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm-glow.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${PPCLOCK}${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
       <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
   const deckCard = (x, ic) => `<article class="pc-c${isSample(x) ? ' pc-sample' : ''}"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${isSample(x) ? '<i class="pc-tag">견본</i>' : ''}${E(x.title.replace(/\s*\(견본\)\s*/, ' ').replace(/^견본\s*[—-]\s*/, '').trim())}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
@@ -431,7 +431,7 @@
     els.forEach(el => { el.addEventListener('pointerenter', () => { hoverNode = true; }); el.addEventListener('pointerleave', () => { hoverNode = false; last = Date.now(); }); });
     stage.addEventListener('pointerdown', () => { last = Date.now(); });
     const auto = now => { if (!stage.isConnected) return; const dt = Math.min(.05, (now - (autoT || now)) / 1000); autoT = now;
-      if (!calm && !(window.KKFX && !KKFX.on()) && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
+      if (!calm && !(window.KKFX && !KKFX.on()) && !(window.KKScroll && KKScroll.busy()) && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
       autoRaf = requestAnimationFrame(auto); };
     autoRaf = requestAnimationFrame(auto);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
