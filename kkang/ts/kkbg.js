@@ -2,7 +2,7 @@
    교안 목록(index.html, 어두운 화면) 과 개인관리 · 사진첩 · 파일 보관함 화면(body.my)에 붙는다.
    시작 화면(관리자 첫 화면 · 폴더 화면)은 start.js 가 따로 그리므로, 시작 화면이 떠 있는 동안에는 유성을 쉰다. */
 'use strict';
-/* 번개 — 가끔(7~16초마다) 화면 위쪽에서 갈라지는 번개가 '번쩍' 하고 지나간다. 시작 화면(start.js)도 같이 쓴다.
+/* 번개 — 가끔(3~5초마다) 화면 위쪽에서 갈라지는 번개가 '번쩍' 하고 지나간다. 시작 화면(start.js)도 같이 쓴다.
    KKBolt(바탕 요소, 지금 그려도 되는지) → 멈추는 함수. 움직임 줄이기 설정이면 그리지 않는다 */
 window.KKBolt = (host, ok) => {
   if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => { };
@@ -25,8 +25,8 @@ window.KKBolt = (host, ok) => {
     svg.animate(op.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => svg.remove();
     fl.animate(fo.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => fl.remove();
   };
-  let tm = 0; const next = () => { tm = setTimeout(() => { strike(); next(); }, R(7000, 16000)); };
-  tm = setTimeout(() => { strike(); next(); }, R(2500, 5000));
+  let tm = 0; const next = () => { tm = setTimeout(() => { strike(); next(); }, R(3000, 5000)); };
+  tm = setTimeout(() => { strike(); next(); }, R(1500, 3000));
   return () => clearTimeout(tm);
 };
 (() => {
