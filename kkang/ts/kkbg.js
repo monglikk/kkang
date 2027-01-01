@@ -8,17 +8,20 @@ window.KKBolt = (host, ok) => {
   if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => { };
   const NS = 'http://www.w3.org/2000/svg', R = (a, b) => a + Math.random() * (b - a);
   const zig = (x, y, len, ang, step) => { const pts = [[x, y]]; let d = 0; while (d < len) { const s = R(step * .5, step * 1.3); d += s; ang += R(-.5, .5); x += Math.cos(ang) * s; y += Math.sin(ang) * s; pts.push([x, y]); } return pts; };
+  /* 큰 줄기: 화면 맨 위에서 맨 아래 끝까지 — 좌우로 흔들리되 아래로만 내려간다 */
+  const down = (x, H, step) => { const pts = [[x, -20]]; let y = -20, ang = Math.PI / 2; while (y < H + 20) { const st = R(step * .6, step * 1.4); ang = Math.PI / 2 + Math.max(-.7, Math.min(.7, ang - Math.PI / 2 + R(-.55, .55))); x += Math.cos(ang) * st; y += Math.sin(ang) * st; x = Math.max(8, Math.min(innerWidth - 8, x)); pts.push([x, y]); } return pts; };
   const line = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
   const strike = () => {
     if (document.hidden || !host.isConnected || (ok && !ok())) return;
-    const W = innerWidth, H = innerHeight, x0 = W * R(.12, .88), main = zig(x0, -10, H * R(.45, .8), Math.PI / 2 + R(-.25, .25), Math.max(18, H / 22));
+    const W = innerWidth, H = innerHeight, x0 = W * R(.12, .88), main = down(x0, H, Math.max(22, H / 18));
     let d = `<path class="c" d="${line(main)}"/>`;
-    for (let k = 0, n = 1 + (Math.random() * 3 | 0); k < n; k++) { const at = main[2 + (Math.random() * (main.length - 4) | 0)]; if (!at) continue; d += `<path class="c br" d="${line(zig(at[0], at[1], H * R(.1, .25), Math.PI / 2 + (Math.random() < .5 ? -1 : 1) * R(.5, 1.1), Math.max(12, H / 34)))}"/>`; }
+    for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) { const at = main[2 + (Math.random() * (main.length * .7) | 0)]; if (!at) continue; d += `<path class="c br" d="${line(zig(at[0], at[1], H * R(.15, .35), Math.PI / 2 + (Math.random() < .5 ? -1 : 1) * R(.5, 1.1), Math.max(12, H / 34)))}"/>`; }
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'kk-bolt'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.innerHTML = d; host.appendChild(svg);
     const fl = document.createElement('i'); fl.className = 'kk-flash'; fl.style.setProperty('--x', (x0 / W * 100).toFixed(1) + '%'); host.appendChild(fl);
-    const two = Math.random() < .55, t = two ? [0, .06, .14, .24, .32, 1] : [0, .07, .2, 1];
-    const op = two ? [0, 1, .15, .9, .6, 0] : [0, 1, .7, 0], fo = two ? [0, .3, .05, .22, .1, 0] : [0, .28, .12, 0];
-    const dur = R(650, 950);
+    /* 번쩍(밝게 잠깐 머묾) → 한 번 더 깜빡 → 천천히 사라짐 */
+    const two = Math.random() < .6, t = two ? [0, .03, .14, .2, .27, .45, 1] : [0, .03, .22, .5, 1];
+    const op = two ? [0, 1, 1, .15, 1, .75, 0] : [0, 1, 1, .6, 0], fo = two ? [0, .32, .18, .04, .26, .08, 0] : [0, .3, .16, .06, 0];
+    const dur = R(1000, 1300);
     svg.animate(op.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => svg.remove();
     fl.animate(fo.map((o, i) => ({ opacity: o, offset: t[i] })), { duration: dur, easing: 'linear' }).onfinish = () => fl.remove();
   };
