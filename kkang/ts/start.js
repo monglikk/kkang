@@ -55,7 +55,7 @@
   const DASH = () => `${BG}${GOLD}
     <header class="st-top">
       <div class="st-hello">
-        <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
+        <div class="st-brand"><img src="kk-icon-128.png" alt=""><b>KKANG</b></div>
         <h1 class="st-title"><em>깡</em> 업무 통합 관리</h1>
         <p class="st-greet" id="stGreet">안녕하세요.</p>
         <a class="st-cont" id="stCont" hidden></a>
@@ -85,7 +85,7 @@
   /* ① 처음 화면 — 게스트 · 관리자 고르기 */
   const PICK = () => `${BG}${GOLD}
     <div class="st-pick">
-      <div class="st-brand"><img src="icon.svg" alt=""><b>KKANG</b></div>
+      <div class="st-brand"><img src="kk-icon-128.png" alt=""><b>KKANG</b></div>
       <div class="st-pick-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div>
       ${CLOCK}
       <div class="st-cards">
@@ -103,7 +103,7 @@
   let fireRaf = 0, metT = 0;
   /* 큰 유성: 3초마다 화면 전체를 1시 → 8시, 10시 → 4시 쪽으로 번갈아 떨어진다 (첫 화면 · 관리자 첫 화면) */
   function meteorFx() {
-    clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    clearInterval(metT); const bg = box.querySelector('.st-bg'); if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const at = h => { const a = h / 12 * Math.PI * 2; return [innerWidth * (.5 + .5 * 1.25 * Math.sin(a)), innerHeight * (.5 - .5 * 1.25 * Math.cos(a))]; };
     let n = 0;
     const fall = () => { if (document.hidden || !bg.isConnected) return; const R = (a, b) => a + Math.random() * (b - a), [from, to] = n++ % 2 ? [R(9.3, 11.8), R(3.2, 6)] : [R(.2, 2.7), R(6, 8.8)]; /* 왼쪽 위 → 오른쪽 아래, 오른쪽 위 → 왼쪽 아래를 번갈아, 각도는 매번 다르게 */
@@ -112,7 +112,9 @@
       const tf = (x, y) => `translate(${x}px, ${y}px) rotate(${ang}deg) translateX(-100%)`;
       const an = m.animate([{ transform: tf(x0, y0), opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .75 }, { transform: tf(x1, y1), opacity: 0 }], { duration: 1400 + Math.random() * 700, easing: 'cubic-bezier(.35,.1,.6,1)' });
       an.onfinish = () => m.remove(); };
-    fall(); metT = setInterval(fall, 3000);
+    /* 1.8초마다 1~3개가 조금씩 시차를 두고 함께 떨어진다 */
+    const burst = () => { const k = Math.random() < .4 ? 1 : Math.random() < .6 ? 2 : 3; for (let i = 0; i < k; i++) setTimeout(fall, i ? 180 + Math.random() * 520 * i : 0); };
+    burst(); metT = setInterval(burst, 1800);
   }
   function fireFx() {
     cancelAnimationFrame(fireRaf); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash')) return;
@@ -189,13 +191,14 @@
     };
     setTimeout(() => { const g = $('stGuest'); if (g) g.focus({ preventScroll: true }); }, 60);
   }
-  /* ③ 폴더 화면 — 원판의 11개 폴더(folders.js). 세부 폴더 · 바로가기 · 그 폴더의 교안(문서) */
+  /* ③ 폴더 화면 — 원판의 10개 폴더(folders.js). 세부 폴더 · 바로가기 · 그 폴더의 교안(문서) */
   const F = typeof KKF !== 'undefined' ? KKF : { SECTIONS: [], SEP: ' / ', under: () => false, sectionOf: () => null, folderOf: (s, x) => s.n + ' / ' + x.n };
   const SECS = F.SECTIONS, EDU = SECS.find(x => x.kind === 'edu');
   const newest = (a, b) => (b.modified || '').localeCompare(a.modified || '');
   const dayS = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
   const ymdS = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-  const frame = (title, sub, backLabel, manage) => `${BG}<header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
+  const PPCLOCK = `<div class="pp-clock" role="timer" aria-live="off"><div class="pp-tm"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="pp-dw"><div class="pp-dt" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div></div>`;
+  const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}${PPCLOCK}</header>
       <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
   const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
@@ -246,7 +249,7 @@
   const head = t => `<h2 class="pc-h">${t}</h2>`;
   const after = () => { $('ppGrid').querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => done())); };
   const privNote = '<p class="pc-priv">이 앱의 교안(문서)은 공개 저장소에 올라갑니다 — 개인정보 · 비공개 내용은 넣지 마세요.</p>';
-  function setView(v) { orbitStop(); view = v; box.className = 'start is-ppt is-sec'; box.scrollTop = 0; }
+  function setView(v) { orbitStop(); view = v; box.className = 'start is-ppt is-sec'; box.scrollTop = 0; setTimeout(() => { if (view === v) run(); }, 0); }
   async function listAll() { let all = []; try { all = await TSStore.list(); } catch (e) { } return all; }
   /* 폴더 하나 */
   function showSec(sec, sub) {
@@ -416,7 +419,7 @@
     if (!guest) $('stGreet').hidden = true; /* 관리자 화면에는 인사말을 두지 않는다(화면을 가린다) */
     const rec = lsj('taestep:recent', []).map(id => all.find(x => x.id === id)).filter(Boolean)[0];
     const c = $('stCont'); if (rec) { c.hidden = false; c.href = 'play.html?deck=' + encodeURIComponent(rec.id); c.innerHTML = `<small>이어서 보기</small><b>${E(rec.title)}</b><i>▶ 발표</i>`; c.onclick = () => done(); }
-    /* 원판 둘레의 11개 폴더 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다 */
+    /* 원판 둘레의 10개 폴더 — 옆으로 밀거나(끌기) ← → 키로 돌릴 때만 돈다 */
     const sch = lsj('kkang:schedule', []), td = (d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(new Date());
     const todayN = Array.isArray(sch) ? sch.filter(x => x.date === td).length : 0;
     const cnt = {}; all.forEach(x => { const s = F.sectionOf(x.folder); if (s) cnt[s.n] = (cnt[s.n] || 0) + 1; });

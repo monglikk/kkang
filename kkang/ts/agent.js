@@ -153,7 +153,7 @@ const KKAgent = (() => {
     fig.style.setProperty('--ex', (x / d * 4 * k).toFixed(2) + 'px'); fig.style.setProperty('--ey', (y / d * 2.5 * k).toFixed(2) + 'px'); }
   function mount(slots, a) {
     api = a || {}; (Array.isArray(slots) ? slots : [slots]).filter(Boolean).forEach(slot => {
-      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button><button class="ag-btn2" aria-label="판타지 에이전트와 대화하기" title="판타지 에이전트(군주 · 기사 · 요정 · 마법사 · 몬스터)"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 21l5.5 6.5L19.5 15l4.5 12.5L28.5 15l5 12.5L39 21l-3 15H12z" fill="#F2C14E" stroke="#8A5A16" stroke-width="1.2" stroke-linejoin="round"/><rect x="12" y="36" width="24" height="5" rx="1.6" fill="#F2C14E"/><circle cx="24" cy="31" r="2.4" fill="#D8242C"/><circle cx="16.5" cy="32" r="1.6" fill="#7FE6FF"/><circle cx="31.5" cy="32" r="1.6" fill="#7FE6FF"/></svg><b>판타지</b></button>`;
+      slot.innerHTML = `<button class="ag-btn" aria-label="에이전트 ${NAME}와 대화하기" title="에이전트와 대화하기">${face('sm')}<b>에이전트</b><small>무엇이든 물어보세요</small></button><button class="ag-btn2" aria-label="케릭에이전트와 대화하기" title="케릭에이전트(군주 · 기사 · 요정 · 마법사 · 몬스터)"><img class="ag-btn2-ic" src="kk-icon-128.png" alt=""><b>케릭에이전트</b></button>`;
       slot.querySelector('.ag-btn').onclick = () => open('fire'); slot.querySelector('.ag-btn2').onclick = () => open('fantasy'); });
   }
 
@@ -165,7 +165,7 @@ const KKAgent = (() => {
     if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); emoLoop(); setTimeout(wave, 300); focusIn(); return; }
     panel = document.createElement('section'); panel.className = 'ag-full' + (theme === 'fantasy' ? ' ag-fantasy' : ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
     panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div><div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div><div class="kk-gold b" aria-hidden="true"><i class="r"></i><i class="l"></i></div>
-      <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>${theme === 'fantasy' ? '판타지 에이전트' : 'KKANG 에이전트'}</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
+      <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>${theme === 'fantasy' ? '케릭에이전트' : 'KKANG 에이전트'}</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         <button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
       <div class="ag-chips ag-chips-top" id="agChips"></div>
       <div class="ag-scene"><div class="ag-figwrap" id="agFigWrap"><i class="ag-pad" aria-hidden="true"></i></div>
