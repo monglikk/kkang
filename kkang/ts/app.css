@@ -1868,3 +1868,22 @@ body.ag-on .start, body.ag-on .start *, body.ag-on .stage, body.ag-on .stage * {
 .ag-btn2:hover .ag-btn2-ic, .ag-btn2:focus-visible .ag-btn2-ic { transform: scale(1.08); }
 .st-agent.wide .ag-btn2 .ag-btn2-ic { width: 46px; height: 46px; border-radius: 12px; }
 @media (max-aspect-ratio: 1/1) { .st-top .st-agent:not(.wide) .ag-btn2 .ag-btn2-ic { width: 42px; height: 42px; border-radius: 11px; } }
+/* 공통 바탕(kkbg.js): 교안 목록 · 사진첩 · 파일 보관함 · 개인관리 화면 */
+.kkx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.kkx-emb { position: absolute; left: 50%; top: 56%; width: min(92vw, 150vh); transform: translate(-50%, -50%); opacity: .5; perspective: 1800px; }
+.kkx-emb img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 6px rgba(255, 140, 60, .9)) drop-shadow(0 0 22px rgba(255, 100, 20, .55)) brightness(1.15) saturate(1.2); }
+.kkx-emb img, .kkx-emb .st-sweep { animation: stSpinY 30s linear infinite; transform-style: preserve-3d; backface-visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .kkx-emb img, .kkx-emb .st-sweep { animation: none; } }
+.kkx > .st-meteor { position: absolute; left: 0; top: 0; height: 4px; margin-top: -2px; transform-origin: 0 50%; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, rgba(255,140,60,0) 0, rgba(255,170,90,.35) 45%, rgba(255,230,190,.9) 88%, #fff 100%); filter: drop-shadow(0 0 6px rgba(255,190,120,.9)) drop-shadow(0 0 18px rgba(255,120,40,.6)); will-change: transform, opacity; }
+.kkx > .st-meteor::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff6e0 30%, rgba(255,190,110,.7) 55%, rgba(255,120,40,0) 75%); box-shadow: 0 0 22px 8px rgba(255,170,80,.55); }
+body.kkx-on > .kk-gold.kkx-g { z-index: 40; }
+html.at-start body.kkx-on > .kk-gold.kkx-g { display: none; }
+body.kkx-on .hm-main, body.home.dk.kkx-on .hm-main { background: none; }
+body.home.dk.kkx-on .hm-top { height: 78px; padding-top: 22px; }
+body.home.dk.kkx-on .hm-wrap { height: calc(100% - 79px); }
+body.home.dk.kkx-on .hm-main { padding-bottom: 70px; }
+body.home.dk.kkx-on .hm-side { padding-bottom: 34px; }
+body.home.dk.kkx-on .deck, body.home.dk.kkx-on .hm-rc { background: linear-gradient(160deg, rgba(40, 26, 19, .74), rgba(20, 13, 10, .78)); }
+body.my.kkx-on .my-top { padding-top: max(28px, env(safe-area-inset-top)); }
+body.my.kkx-on { padding-bottom: 30px; }
+@media (max-width: 860px) { body.home.dk.kkx-on .hm-top { height: auto; padding-top: 26px; } body.home.dk.kkx-on .hm-wrap { height: auto; } }

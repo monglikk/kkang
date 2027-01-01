@@ -62,7 +62,7 @@
       </div>
       <div class="st-agent" id="stAgent"></div>
       <div class="st-side">
-        <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>처음 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
+        <div class="st-acts"><button class="st-act" id="stFirst">${IC.home}<span>로그인 화면</span></button><button class="st-act out" id="stOut" hidden>${IC.out}<span>로그아웃</span></button></div>
         ${CLOCK}
       </div>
     </header>
@@ -198,7 +198,7 @@
   const dayS = v => { const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
   const ymdS = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
   const PPCLOCK = `<div class="pp-clock" role="timer" aria-live="off"><div class="pp-tm"><span id="stHm"></span><span class="sec" id="stS"></span></div><div class="pp-dw"><div class="pp-dt" id="stDate"></div><div class="st-wx" id="stWx" hidden></div></div></div>`;
-  const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}${PPCLOCK}</header>
+  const frame = (title, sub, backLabel, manage) => `${BG}${GOLD}<div class="pp-emb" aria-hidden="true"><img src="home-bg-warm.webp" alt=""><i class="st-sweep"></i></div><header class="pp-top"><button class="st-act" id="ppBack">${IC.back}<span>${E(backLabel)}</span></button><h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>${PPCLOCK}${manage ? `<button class="st-act" id="ppAll">${IC.folder}<span>목록에서 관리</span></button>` : ''}</header>
       <main class="pp-grid pc-grid" id="ppGrid"><p class="pp-wait">불러오는 중…</p></main>`;
   const deckCard = (x, ic) => `<article class="pc-c"><span class="pp-ic">${ic}</span><div class="pp-n"><b>${E(x.title)}</b><small>${x.slides ? x.slides + '장' : ''}${x.modified ? ' · ' + dayS(x.modified) : ''}</small></div>
         <div class="pc-b"><a class="pc-go" href="play.html?deck=${encodeURIComponent(x.id)}" data-go>▶ 발표</a><a class="pc-ed" href="studio.html?deck=${encodeURIComponent(x.id)}" data-go>편집</a></div></article>`;
@@ -344,7 +344,7 @@
       + (A && A.isSet && st === 'admin' ? toolTile('pw', IC.key, '관리자 비밀번호 바꾸기', '다른 기기에는 1~2분 뒤부터') : '')
       + (A && !A.isSet ? toolTile('pwset', IC.key, '관리자 비밀번호 정하기', '아직 비밀번호가 없습니다') : '')
       + toolTile('inst', IC.down, '앱 설치', '바탕화면 · 홈 화면에 추가')
-      + toolTile('first', IC.home, '처음 화면', '게스트 · 관리자 고르기로')
+      + toolTile('first', IC.home, '로그인 화면', '게스트 · 관리자 고르기로')
       + (st === 'admin' ? toolTile('out', IC.out, '로그아웃', '이 기기에서 관리자 나가기') : '');
     const S = { dev: () => { done(); location.href = 'device.html'; }, gh: () => enter(tap('#btGh')), inst: () => enter(tap('#btInstall')), first: showPick,
       pw: () => A.askSet('change', () => {}), pwset: () => A.askSet('first', () => location.reload()), out: () => A.askLogout({}, () => { ss(null); location.reload(); }) };
