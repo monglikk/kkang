@@ -115,7 +115,7 @@
     /* 1.8초마다 1~3개가 조금씩 시차를 두고 함께 떨어진다 */
     const burst = () => { const k = Math.random() < .4 ? 1 : Math.random() < .6 ? 2 : 3; for (let i = 0; i < k; i++) setTimeout(fall, i ? 180 + Math.random() * 520 * i : 0); };
     burst(); metT = setInterval(burst, 1800);
-    if (boltStop) boltStop(); boltStop = window.KKBolt ? KKBolt(bg, null, '.st-nic, .st-main-ic, .st-node b, .st-main b, .st-agent, .ag-face, .st-top button, .st-act, .st-card, .st-note, .st-wx, .st-time, .st-date, .st-brand, .st-title, .st-hint, .st-pick-emb') : null; // 가끔 번쩍하는 번개
+    if (boltStop) boltStop(); boltStop = window.KKBolt ? KKBolt(bg) : null; // 가끔 치는 번개
   }
   function fireFx() {
     cancelAnimationFrame(fireRaf); const bg = box.querySelector('.st-bg'); if (!bg || (view !== 'pick' && view !== 'dash')) return;

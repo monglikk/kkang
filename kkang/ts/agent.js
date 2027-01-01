@@ -160,11 +160,11 @@ const KKAgent = (() => {
   /* ── 대화창 ── */
   function open(th) {
     th = th === 'fantasy' ? 'fantasy' : th === 'fire' || !panel ? 'fire' : theme;
-    if (panel && th !== theme) { try { three && three.stop(); } catch (e) { } panel.remove(); panel = null; three = null; fig = null; }
+    if (panel && th !== theme) { try { three && three.stop(); } catch (e) { } bgStop.forEach(f => f()); bgStop = []; panel.remove(); panel = null; three = null; fig = null; }
     theme = th;
     if (panel) { panel.hidden = false; document.body.classList.add('ag-on'); emoLoop(); setTimeout(wave, 300); focusIn(); return; }
     panel = document.createElement('section'); panel.className = 'ag-full' + (theme === 'fantasy' ? ' ag-fantasy' : ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '에이전트 대화');
-    panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div><div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div><div class="kk-gold b" aria-hidden="true"><i class="r"></i><i class="l"></i></div>
+    panel.innerHTML = `<div class="ag-bg" aria-hidden="true"><i class="ag-grid"></i><i class="ag-glow"></i><i class="ag-dust"></i><div class="ag-logo" aria-hidden="true"><img src="home-bg-warm.webp" alt=""></div></div><div class="ag-fx" aria-hidden="true"></div><div class="kk-gold" aria-hidden="true"><i class="r"></i><i class="l"></i></div><div class="kk-gold b" aria-hidden="true"><i class="r"></i><i class="l"></i></div>
       <header class="ag-top"><i class="ag-live"></i><div class="ag-who"><b>${NAME} <small>${theme === 'fantasy' ? '케릭에이전트' : 'KKANG 에이전트'}</small></b><span id="agSt">무엇을 도와 드릴까요?</span></div>
         ${theme === 'fantasy' ? '<button class="ag-sw" id="agSw" title="KKANG 에이전트로 바로 가기" aria-label="에이전트로 바꾸기"><img src="media/agent-emblem.webp" alt=""><span>에이전트</span></button>' : '<button class="ag-sw" id="agSw" title="케릭에이전트로 바로 가기" aria-label="케릭에이전트로 바꾸기"><img src="kk-icon-128.png" alt=""><span>케릭에이전트</span></button>'}<button class="ag-ib" id="agHist" title="지난 대화 보기">${IC.hist}</button><button class="ag-ib" id="agVoice" title="소리로 대답 켜기 · 끄기">${speak ? IC.vol : IC.mute}</button><button class="ag-ib" id="agX" aria-label="닫기">${IC.x}</button></header>
       <div class="ag-chips ag-chips-top" id="agChips"></div>
@@ -173,6 +173,8 @@ const KKAgent = (() => {
       <div class="ag-bottom">
         <form class="ag-in" id="agForm"><button type="button" class="ag-mic" id="agMic" title="말로 묻기" hidden>${IC.mic}<span>말하기</span></button><input id="agQ" autocomplete="off" enterkeyhint="send" placeholder="깡이에게 물어보세요 — 예) 응급처치 교안 찾아줘"><button class="ag-ib send" aria-label="보내기">${IC.send}</button></form></div>
       <aside class="ag-hist" id="agHistBox" hidden><header><b>대화 기록</b><button class="ag-ib" id="agHistX" aria-label="기록 닫기">${IC.x}</button></header><div class="ag-log" id="agLog"></div></aside>`;
+    { const agb = panel.querySelector('.ag-fx'), on = () => panel && !panel.hidden; /* 다른 화면과 같은 바탕: 유성 · 번개 — 3D 방(벽 · 바닥)보다 위, 캐릭터 · 말풍선 · 단추보다 아래 층 */
+      if (agb && window.KKMeteor) bgStop = [KKMeteor(agb, on), KKBolt(agb, on)]; }
     document.body.appendChild(panel); document.body.classList.add('ag-on'); log = panel.querySelector('#agLog');
     const fw = document.createElement('div'); fw.innerHTML = coreHTML(); fig = fw.firstChild; panel.querySelector('#agFigWrap').appendChild(fig);
     fig.addEventListener('click', () => { wave(); talk('네, 부르셨어요?'); });
@@ -192,6 +194,7 @@ const KKAgent = (() => {
     say(`${hi}. 저는 KKANG 에이전트 <b>${NAME}</b>예요.<br>이 앱의 기능 · 교안 · 일정 · 메모 · 사진을 찾아서 열어 드려요. 아래 단추를 누르거나 편하게 말씀해 주세요.`, chipsHome(), `${hi}. 저는 KKANG 에이전트 ${NAME}예요. 무엇을 도와 드릴까요?`);
     focusIn();
   }
+  let bgStop = [];
   function close() { if (!panel) return; clearTimeout(emoT); panel.hidden = true; document.body.classList.remove('ag-on'); if (window.speechSynthesis) speechSynthesis.cancel(); stopMic(); }
   const focusIn = () => { if (matchMedia('(pointer: fine)').matches) setTimeout(() => panel.querySelector('#agQ').focus(), 80); };
   /* 기록에 한 줄 + (내 말이면) 무대 위에 '나:' 로 보여 줌 */
