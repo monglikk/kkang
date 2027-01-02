@@ -156,12 +156,12 @@ body.fl-dragging::after { content: '여기에 놓으면 올라갑니다'; positi
 .ot-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 18px; margin-bottom: 16px; }
 .ot-card h2 { margin: 0 0 12px; font-size: 20px; } .ot-card h2 small { font-size: 15px; color: #FFB27A; font-weight: 700; }
 .ot-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 12px; } .ot-f.w { grid-column: 1 / -1; }
-.ot-f select, .ot-row input, .ot-li input, .ot-pic input, .ot-pic select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--tx); color-scheme: dark; min-width: 0; }
+.ot-f select, .ot-row input, .ot-row textarea, .ot-li input, .ot-pic input, .ot-pic select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--tx); color-scheme: dark; min-width: 0; }
 .ot-tot { align-self: end; margin: 0 0 18px; font-size: 16px; } .ot-tot b { color: #FFB27A; }
-.ot-lab { display: block; font-size: 14px; font-weight: 700; color: #D6DBE6; margin: 6px 0; }
-.ot-row { padding: 10px; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 8px; display: grid; gap: 8px; } .ot-row .grow { flex: 1; } .ot-row input[type=time] { width: 124px; }
+.ot-lab { display: block; font-size: 18px; font-weight: 800; color: #D6DBE6; margin: 6px 0; }
+.ot-row { padding: 10px; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 8px; display: grid; gap: 8px; } .ot-row .grow { flex: 1; } .ot-row textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px; line-height: 1.5; } .ot-row input[type=time] { width: 124px; }
 .ot-li { margin-bottom: 8px; } .ot-li input { flex: 1; } .ot-list { margin-bottom: 10px; } .ot-add { margin-left: 0 !important; }
-.ot-help { color: #B8BFCC; font-size: 14px; margin: 0 0 12px; line-height: 1.55; }
+.ot-help { color: #B8BFCC; font-size: 15px; margin: 0 0 12px; line-height: 1.55; }
 .ot-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
 .ot-pic { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .3); } .ot-pic img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .ot-pic figcaption { display: grid; gap: 6px; padding: 8px; } .ot-pic .my-btn { margin-left: 0; }

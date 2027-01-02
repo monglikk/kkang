@@ -1,7 +1,7 @@
 /* KKANG 초과근무 결과 보고(가족의 날 · 주말) 서식 채우기
-   · 바탕: 비공개 보관함의 templates/overtime-base.hwpx (사용자가 고친 보고서 — 내 스타일)
+   · 바탕: 비공개 보관함의 templates/overtime-base2.hwpx (2027. 1. 2. 사용자가 고친 약식 보고서)
    · 칸을 채우고 [한글 파일 만들기] → 파일 보관함 '업무보고 / 초과근무' 에 저장 + 내려받기
-   · 만드는 순서는 보고서 규칙(비공개)의 서식 순서를 따른다: Ⅰ 개요 → Ⅱ 초과근무 내용 → Ⅲ 향후 계획 → 붙임 1 증빙 사진 · 붙임 2 결과물
+   · 약식 순서: □ 관련 근거 → □ 근무 개요 → □ 근무 내용 → □ 근무 결과 → □ 후속 조치 → □ 특이사항 → 붙임(한 붙임에 그림 한 장이면 크게)
    · 작성자 이름 같은 개인정보는 이 공개 코드에 적지 않는다(바탕 파일에서 읽어 온다) */
 'use strict';
 const KKOT = (() => {
@@ -38,33 +38,38 @@ const KKOT = (() => {
   const X = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const wid = s => [...s].reduce((a, c) => a + (c.codePointAt(0) > 0x2000 ? 1 : .55), 0);
   const pyRound = x => { const f = Math.floor(x), r = x - f; return Math.abs(r - .5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); };
-  function wrap(s, lim) { const out = []; let cur = ''; for (const w of String(s).split(' ')) { const t = cur ? cur + ' ' + w : w; if (wid(t) > lim && cur) { out.push(cur); cur = w; } else cur = t; } out.push(cur); return out; }
+  function wrap(s, lim) { const out = []; let cur = ''; for (const w of String(s).split(' ')) { const t = cur ? cur + ' ' + w : w; if (wid(t) > lim && cur) { out.push(cur); cur = w; } else cur = t; } out.push(cur);
+    if (out.length > 1 && wid(out[out.length - 1]) <= 4) { const t = out.pop(); out[out.length - 1] += ' ' + t; } /* 두세 글자만 다음 줄로 넘어가지 않게 */ return out; }
   const p2 = n => String(n).padStart(2, '0');
   const DW = '일월화수목금토';
   const dayK = k => { if (!k) return '20○○. ○. ○.(○)'; const d = new Date(k + 'T00:00'); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.(${DW[d.getDay()]})`; };
   const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number); let m = h2 * 60 + m2 - (h1 * 60 + m1); if (m < 0) m += 1440; return m; };
   const dur = m => m ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + p2(m % 60) + '분' : ''}` : '○시간 ○○분';
-  /* ── 한글 파일 만들기 ── src: 바탕 hwpx 바이트, f: 채운 칸, pics: [{ id, data(Uint8Array), w, h, ext }] ── */
+  /* ── 한글 파일 만들기 (약식 · 2027. 1. 2. 사용자가 고친 보고서가 바탕) ──
+     src: 바탕 hwpx(templates/overtime-base2.hwpx), f: 채운 칸, pics: [{ data, w, h, ext, att(붙임 번호), cap }]
+     바탕 문단 번호: 0 로고 · 1 제목 · 2 작성일 · 작성자 · 3 빈 줄 · 4 첫 □ · 5 ○ · 7 이어지는 줄 · 15 빈 줄 · 18 ― · 23 ― 이어지는 줄
+                     25 □ · 31 '-' 이어지는 줄 · 41 · 42 붙임 목록 · 43 붙임 제목(쪽 나눔) · 44 그림 + 설명 · 47 그림 */
+  const splitTops = x => { const i = x.indexOf('<hp:p '), tops = []; let depth = 0, st = 0, m; const re = /<hp:p[ >]|<\/hp:p>/g; re.lastIndex = i;
+    while ((m = re.exec(x))) { if (m[0].startsWith('<hp:p')) { if (depth === 0) st = m.index; depth++; } else { depth--; if (depth === 0) tops.push(x.slice(st, m.index + 7)); } } return { head: x.slice(0, i), tops, tail: x.slice(x.lastIndexOf('</hp:p>') + 7) }; };
+  const textOf = p => [...(p || '').matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join('').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   async function build(src, f, pics) {
     const files = await unzip(src), get = n => files.find(x => x.name === n), x = td.decode(get('Contents/section0.xml').data);
-    const i = x.indexOf('<hp:p '), head = x.slice(0, i), tops = []; let depth = 0, st = 0; const re = /<hp:p[ >]|<\/hp:p>/g; re.lastIndex = i; let m;
-    while ((m = re.exec(x))) { if (m[0].startsWith('<hp:p')) { if (depth === 0) st = m.index; depth++; } else { depth--; if (depth === 0) tops.push(x.slice(st, m.index + 7)); } }
-    const tail = x.slice(x.lastIndexOf('</hp:p>') + 7), P = k => tops[k];
-    const last = (p, nw) => { const ts = [...p.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)], t = ts[ts.length - 1]; return p.slice(0, t.index) + '<hp:t>' + X(nw) + '</hp:t>' + p.slice(t.index + t[0].length); };
-    const cont = t => last(P(6), t);
-    const sq = t => [(P(4).match(/<hp:t>/g) || []).length === 1 ? last(P(4), ' □ ' + t) : last(P(4), t)];
-    const ci = t => { const L = wrap(t, 35); return [last(P(5), L[0])].concat(L.slice(1).map(l => cont('     ' + l))); };
-    const da = t => { const L = wrap(t, 34), q = P(21).replace('<hp:t>   ― 도입: </hp:t>', '<hp:t>   ― </hp:t>'); return [last(q, L[0])].concat(L.slice(1).map(l => cont('      ' + l))); };
-    const bar = (num, title, right) => {
-      if (right == null) { let p = P(3); const ts = p.match(/<hp:t>[^<]*<\/hp:t>/g); p = p.replace(ts[0], '<hp:t>' + num + '</hp:t>').replace(ts[1], '<hp:t> ' + X(title) + '</hp:t>'); return [p]; }
-      let p = P(15); const ts = p.match(/<hp:t>[^<]*<\/hp:t>/g), pad = ' '.repeat(Math.max(2, 39 - pyRound(wid(title) * 2)));
-      p = p.replace(ts[0], '<hp:t>' + num + '</hp:t>').replace(ts[1], '<hp:t> ' + X(title) + pad + '</hp:t>').replace(ts[2], '<hp:t>' + X(right) + '</hp:t>'); return [p];
-    };
-    const blank = [P(13)], plain = t => [last(P(56), t)];
-    const ATT = P(58).replace(/<hp:pic\b[\s\S]*?<\/hp:pic>/g, ''), att = t => [last(ATT, t)];
-    const PIC = P(62).match(/<hp:pic\b[^>]*>[\s\S]*?<\/hp:pic>/)[0]; let pid = 800000;
-    const pic = (bid, W, H, ww, note) => {
-      const hh = pyRound(ww * H / W), dw = W * 75, dh = H * 75; pid++; let q = PIC;
+    const { head, tops, tail } = splitTops(x), P = k => tops[k];
+    /* 마지막 글자 칸만 남기고 나머지 글자 칸은 비운 뒤 글을 넣는다 */
+    const put = (p, nw) => { const ts = [...p.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)]; if (!ts.length) return p; let out = '', at = 0;
+      ts.forEach((t, k) => { out += p.slice(at, t.index) + '<hp:t>' + (k === 0 ? X(nw) : '') + '</hp:t>'; at = t.index + t[0].length; }); return out + p.slice(at); };
+    const cont = (t, k) => put(P(k || 7), t);
+    const sq = (t, first) => [put(P(first ? 4 : 25), (first ? '□ ' : ' □ ') + t)];
+    const ci = t => { const L = wrap(t, 35); return [put(P(5), '  ○ ' + L[0])].concat(L.slice(1).map(l => cont('     ' + l))); };
+    const da = t => { const L = wrap(t, 34); return [put(P(18), '   ― ' + L[0])].concat(L.slice(1).map(l => cont('      ' + l, 23))); };
+    const sub = t => { const L = wrap(t, 33); return [put(P(31), '     - ' + L[0])].concat(L.slice(1).map(l => put(P(31), '       ' + l))); };
+    const note = t => { const L = wrap(t, 33); return [cont('      ' + L[0])].concat(L.slice(1).map(l => cont('        ' + l))); };
+    const blank = [P(15)];
+    let tid = 900000; const ATT = t => P(43).replace(/(<hp:tbl id=")\d+"/g, (_, a) => a + (++tid) + '"');
+    const PIC = P(47).match(/<hp:pic\b[^>]*>[\s\S]*?<\/hp:pic>/)[0]; let pid = 800000;
+    const pic = (bid, W, H, ww) => {
+      let hh = pyRound(ww * H / W); if (hh > 58000) { ww = pyRound(ww * 58000 / hh); hh = 58000; }
+      const dw = W * 75, dh = H * 75; pid++; let q = PIC;
       q = q.replace(/<hp:pic id="\d+"/, `<hp:pic id="${pid}"`).replace(/instid="\d+"/, `instid="${pid + 5000}"`).replace(/binaryItemIDRef="\w+"/g, `binaryItemIDRef="${bid}"`)
         .replace(/<hp:offset [^>]*\/>/g, '<hp:offset x="0" y="0"/>').replace(/<hp:orgSz [^>]*\/>/g, `<hp:orgSz width="${ww}" height="${hh}"/>`).replace(/<hp:curSz [^>]*\/>/g, '<hp:curSz width="0" height="0"/>')
         .replace(/centerX="\d+" centerY="\d+"/g, `centerX="${Math.floor(ww / 2)}" centerY="${Math.floor(hh / 2)}"`)
@@ -73,56 +78,60 @@ const KKOT = (() => {
         .replace(/<hp:imgClip [^>]*\/>/g, `<hp:imgClip left="0" right="${dw}" top="0" bottom="${dh}"/>`).replace(/<hp:imgDim [^>]*\/>/g, `<hp:imgDim dimwidth="${dw}" dimheight="${dh}"/>`)
         .replace(/<hp:sz width="\d+" widthRelTo="ABSOLUTE" height="\d+"/g, `<hp:sz width="${ww}" widthRelTo="ABSOLUTE" height="${hh}"`)
         .replace(/<hp:pos [^>]*\/>/g, '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>')
-        .replace(/textWrap="\w+"/, 'textWrap="TOP_AND_BOTTOM"').replace(/<hp:shapeComment>[\s\S]*?<\/hp:shapeComment>/g, `<hp:shapeComment>${X(note)}</hp:shapeComment>`);
+        .replace(/textWrap="\w+"/, 'textWrap="TOP_AND_BOTTOM"').replace(/<hp:shapeComment>[\s\S]*?<\/hp:shapeComment>/g, '<hp:shapeComment>붙임 그림</hp:shapeComment>');
       return q;
     };
-    const picrow = items => { const p = P(62).replace('paraPrIDRef="29"', 'paraPrIDRef="3"'), inner = items.map((a, k) => pic(...a) + (k < items.length - 1 ? '<hp:t>   </hp:t>' : '')).join('');
-      return [p.replace(/<hp:run charPrIDRef="(\d+)">[\s\S]*<\/hp:run>/, (_, c) => `<hp:run charPrIDRef="${c}">${inner}<hp:t/></hp:run>`)]; };
-    const cap = t => [last(P(56).replace('paraPrIDRef="29"', 'paraPrIDRef="3"'), t)];
+    const picrow = items => { const inner = items.map((a, k) => pic(...a) + (k < items.length - 1 ? '<hp:t>   </hp:t>' : '')).join('');
+      return [P(47).replace(/<hp:run charPrIDRef="(\d+)">[\s\S]*<\/hp:run>/, (_, c) => `<hp:run charPrIDRef="${c}">${inner}<hp:t/></hp:run>`)]; };
+    const CAP = P(44).replace(/<hp:pic\b[\s\S]*?<\/hp:pic>/g, ''), cap = t => [put(CAP, t)];
     /* 채운 칸 → 문단 */
-    const o = f || {}, q = (v, d) => (v == null || String(v).trim() === '') ? d : String(v).trim();
+    const o = f || {}, q = (v, d) => (v == null || String(v).trim() === '') ? d : String(v).trim(), lines = a => (a || []).map(v => String(v == null ? '' : v).trim()).filter(Boolean);
     const TT = q(o.title, '가족의 날 · 주말 초과근무 결과 보고'), total = mins(o.from, o.to);
-    let title = P(1).replace(/(<hp:t>)현장지휘관[^<]*(<\/hp:t>)/, (_, a, b) => a + X(TT) + b); if (title === P(1)) title = last(P(1), TT);
-    const L = [P(0), title, last(P(2), `${dayK(o.writeDate)} ${q(o.author, '')}`.trim())];
-    L.push(...bar('Ⅰ', '개요'), ...sq('근무 개요'));
-    L.push(...ci(`일    시: ${dayK(o.date)} ${q(o.from, '○○:○○')}~${q(o.to, '○○:○○')}(${dur(total)})`));
-    L.push(...ci(`장    소: ${q(o.place, '○○○')}`), ...ci(`인    원: ${q(o.people, '○명')}`), ...ci(`구    분: ${q(o.kind, '가족의 날 / 주말')}`), ...ci(`내    용: ${q(o.summary, '○○○○')}`));
-    L.push(...sq('근무 사유'), ...ci(q(o.reason, '○○○○을(를) 마쳐야 하나, 근무시간 안에 끝내기 어려워 초과근무를 실시함')));
-    if (q(o.basis, '')) L.push(...ci('근거: ' + q(o.basis, '')));
-    L.push(...blank, ...bar('Ⅱ', '초과근무 내용'), ...sq('시간대별 근무 내용'));
-    const rows = (o.rows || []).filter(r => q(r.what, '') || q(r.detail, '')); (rows.length ? rows : [{}]).forEach(r => { L.push(...ci(`${q(r.from, '○○:○○')}~${q(r.to, '○○:○○')}  ${q(r.what, '○○○○○○')}`)); if (q(r.detail, '')) L.push(...da(q(r.detail, ''))); });
-    const lines = a => (a || []).map(s => String(s).trim()).filter(Boolean);
-    L.push(...sq('근무 결과')); (lines(o.results).length ? lines(o.results) : ['○○○○ 완료']).forEach(t => L.push(...ci(t)));
-    L.push(...blank, ...bar('Ⅲ', '향후 계획'), ...sq('후속 조치')); (lines(o.follow).length ? lines(o.follow) : ['○○○○ 마무리 예정']).forEach(t => L.push(...ci(t)));
+    const L = [P(0), put(P(1), TT), put(P(2), `${dayK(o.writeDate)} ${q(o.author, '')}`.trim()), P(3)];
+    const basis = lines(o.basis); if (basis.length) { L.push(...sq('관련 근거', 1)); basis.forEach(t => L.push(...ci(t))); }
+    L.push(...sq('근무 개요', !basis.length));
+    L.push(...ci(`일    시: ${dayK(o.date)} ${q(o.from, '○○:○○')}~${q(o.to, '○○:○○')} (${dur(total)})`), ...ci(`장    소: ${q(o.place, '○○○')}`), ...ci(`인    원: ${q(o.people, '○○○')}`), ...ci(`구    분: ${q(o.kind, '가족의 날 / 주말')}`), ...ci(`내    용: ${q(o.summary, '○○○○')}`));
+    L.push(...blank, ...sq('근무 내용'));
+    const rows = (o.rows || []).filter(r => q(r.what, '') || q(r.detail, '')); (rows.length ? rows : [{}]).forEach(r => { L.push(...ci(q(r.what, '○○○○'))); lines(String(r.detail || '').split('\n')).forEach(t => L.push(...da(t))); });
+    L.push(...sq('근무 결과')); const res = (o.results || []).filter(r => q(r.what, '') || q(r.more, ''));
+    (res.length ? res : [{}]).forEach(r => { L.push(...ci(q(r.what, '○○○○'))); if (q(r.more, '')) L.push(...sub(q(o.moreLabel, '추가 제작사항') + ': ' + q(r.more, ''))); });
+    L.push(...blank, ...sq('후속 조치')); (lines(o.follow).length ? lines(o.follow) : ['○○○○ 예정']).forEach(t => /^[*※]/.test(t) ? L.push(...note('* ' + t.replace(/^[*※]\s*/, ''))) : L.push(...ci(t)));
     L.push(...sq('특이사항'));
-    const ev = (pics || []).filter(p => p.kind !== 'out'), out = (pics || []).filter(p => p.kind === 'out'), has1 = ev.length > 0, has2 = out.length > 0;
+    const atts = (o.atts || []).map((a, k) => ({ name: q(a, ''), k: k + 1, pics: (pics || []).filter(p => (+p.att || 1) === k + 1) })).filter(a => a.name || a.pics.length);
     const notes = lines(o.notes).length ? lines(o.notes) : ['없음'];
-    notes.forEach((t, k) => L.push(...ci(t + (!has1 && !has2 && k === notes.length - 1 ? '  끝.' : ''))));
-    if (has1 || has2) { L.push(...blank); const at = []; if (has1) at.push('초과근무 증빙 사진 1부.'); if (has2) at.push('근무 결과물 1부.');
-      at.forEach((t, k) => L.push(...plain((k ? '      ' : '붙임  ') + (at.length > 1 ? (k + 1) + '. ' : '') + t + (k === at.length - 1 ? '  끝.' : '')))); }
-    /* 붙임 — 사진 파일 이름은 image11, image12 … */
+    notes.forEach((t, k) => L.push(...ci(t + (!atts.length && k === notes.length - 1 ? '  끝.' : ''))));
     const bins = []; let bn = 10; const addBin = p => { bn++; const id = 'image' + bn; bins.push({ id, p }); return id; };
-    const capOf = p => q(p.cap, '사진') + (q(p.time, '') ? ` (${q(p.time, '')})` : '');
-    let no = 1;
-    if (has1) { L.push(...att((has2 ? '붙임 1' : '붙임') + '  초과근무 증빙 사진'));
-      for (let k = 0; k < ev.length; k += 2) { const two = ev.slice(k, k + 2); L.push(...picrow(two.map(p => [addBin(p), p.w, p.h, two.length === 1 ? 30000 : 23000, '초과근무 증빙 사진'])));
-        L.push(...cap(two.map(p => `사진 ${no++}. ${capOf(p)}`).join('        '))); } }
-    if (has2) { L.push(...att((has1 ? '붙임 2' : '붙임') + '  근무 결과물'));
-      out.forEach(p => { L.push(...picrow([[addBin(p), p.w, p.h, 46000, '근무 결과물']]), ...cap(capOf(p))); }); }
+    if (atts.length) {
+      L.push(...blank);
+      atts.forEach((a, k) => L.push(cont((k ? '      ' : '붙임  ') + (atts.length > 1 ? (k + 1) + '. ' : '') + q(a.name, '○○○○') + ' 1부.' + (k === atts.length - 1 ? '  끝.' : ''), 41)));
+      atts.forEach((a, k) => {
+        const t = ATT(); const ts = [...t.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)];
+        let pg = t.slice(0, ts[0].index) + '<hp:t>' + (atts.length > 1 ? `붙임 ${k + 1} ` : '붙임 ') + '</hp:t>' + t.slice(ts[0].index + ts[0][0].length, ts[1].index) + '<hp:t> ' + X(q(a.name, '○○○○').replace(/\s*1부\.?$/, '')) + '</hp:t>' + t.slice(ts[1].index + ts[1][0].length);
+        L.push(pg);
+        if (a.pics.length === 1) { const p = a.pics[0]; L.push(...picrow([[addBin(p), p.w, p.h, 47385]])); if (q(p.cap, '')) L.push(...cap(`(${q(p.cap, '')})`)); }
+        else for (let j = 0; j < a.pics.length; j += 2) { const two = a.pics.slice(j, j + 2); L.push(...picrow(two.map(p => [addBin(p), p.w, p.h, two.length === 1 ? 30000 : 23500])));
+          const cs = two.map(p => q(p.cap, '')).filter(Boolean); if (cs.length) L.push(...cap(cs.map(c => `(${c})`).join('        '))); }
+      });
+    }
     const newx = head + L.map(s => s.replace(/<hp:linesegarray>[\s\S]*?<\/hp:linesegarray>/g, '')).join('') + tail;
-    const MT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
-    const res = [];
+    const MT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }, OLD = /^BinData\/image[23]\.\w+$/;
+    const res2 = [];
     for (const it of files) {
-      if (it.name === 'BinData/image2.bmp' || it.name === 'BinData/image3.bmp') continue;
+      if (OLD.test(it.name)) continue;
       let d = it.data;
       if (it.name === 'Contents/section0.xml') d = te.encode(newx);
       if (it.name === 'Contents/content.hpf') { let t = td.decode(d).replace(/<opf:item id="image[23]"[^>]*\/>/g, ''); t = t.replace('<opf:item id="section0"', bins.map(b => `<opf:item id="${b.id}" href="BinData/${b.id}.${b.p.ext}" media-type="${MT[b.p.ext] || 'image/jpeg'}" isEmbeded="1"/>`).join('') + '<opf:item id="section0"'); d = te.encode(t); }
-      if (it.name === 'Preview/PrvText.txt') d = te.encode(TT + '\r\n' + L.slice(2).map(b => [...b.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join('')).join('\r\n'));
-      res.push({ name: it.name, data: d, store: it.method === 0 });
+      if (it.name === 'Preview/PrvText.txt') d = te.encode(TT + '\r\n' + L.slice(2).map(textOf).filter(s => s.trim()).join('\r\n'));
+      res2.push({ name: it.name, data: d, store: it.method === 0 });
     }
-    bins.forEach(b => res.push({ name: `BinData/${b.id}.${b.p.ext}`, data: b.p.data, store: true }));
-    return { bytes: await zip(res), xml: newx, text: L.slice(1).map(b => [...b.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join('')).filter(s => s.trim()) };
+    bins.forEach(b => res2.push({ name: `BinData/${b.id}.${b.p.ext}`, data: b.p.data, store: true }));
+    return { bytes: await zip(res2), xml: newx, text: L.slice(1).map(textOf).filter(s => s.trim()) };
   }
+  /* 바탕 파일에서 지난번에 쓴 관련 근거 · 장소 · 인원을 읽어 칸의 처음 값으로 쓴다 */
+  async function defaultsOf(src) { try { const files = await unzip(src), { tops } = splitTops(td.decode(files.find(f => f.name === 'Contents/section0.xml').data)), T = tops.map(textOf);
+      const basis = []; for (let k = 5; k < T.length && !/^\s*□/.test(T[k]); k++) { const t = T[k]; if (/^\s*○/.test(t)) basis.push(t.replace(/^\s*○\s*/, '')); else if (t.trim() && basis.length) basis[basis.length - 1] += ' ' + t.trim(); }
+      const pick = lab => { const t = T.find(s => new RegExp('○\\s*' + lab).test(s)); return t ? t.replace(/^.*?:\s*/, '').trim() : ''; };
+      return { basis, place: pick('장\\s*소'), people: pick('인\\s*원') }; } catch (e) { return {}; } }
   /* 바탕 파일의 작성일 · 작성자 줄에서 작성자(날짜 뒤)만 읽어 온다 */
   /* 작성자 줄에는 계급을 쓰지 않는다(사용자 서식 2027. 1. 2.) — '지휘역량강화센터 소방장 ○○○' → '지휘역량강화센터 ○○○' */
   const noRank = t => String(t || '').replace(/\s*(소방(사시보|사|교|장|위|경|령|정|준감|감|정감|총감))(?=\s)/g, '').replace(/\s+/g, ' ').trim();
@@ -130,47 +139,49 @@ const KKOT = (() => {
       while ((m = re.exec(x)) && tops.length < 4) { if (m[0].startsWith('<hp:p')) { if (depth === 0) st = m.index; depth++; } else { depth--; if (depth === 0) tops.push(x.slice(st, m.index + 7)); } }
       const t = [...(tops[2] || '').matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join(''); const mm = /^\s*(?:\d{4}|20○○)\.\s*[\d○]{1,2}\.\s*[\d○]{1,2}\.\s*(\([^)]*\))?\s*(.+)$/.exec(t); return mm ? noRank(mm[2].replace(/&amp;/g, '&')) : ''; } catch (e) { } return ''; }
   const fileName = f => { const d = (f.writeDate || '').replace(/-/g, '') || '00000000'; return `초과근무${d} 초과근무 결과 보고.hwpx`; }; /* 파일 이름 통일(사용자 2027. 1. 2.) */
-  return { build, unzip, zip, authorOf, noRank, fileName, dur, mins, dayK };
+  return { build, unzip, zip, authorOf, defaultsOf, noRank, fileName, dur, mins, dayK };
 })();
 if (typeof module !== 'undefined') module.exports = KKOT;
 
 /* ── 화면 ── */
 if (typeof document !== 'undefined' && document.body && document.body.dataset.page === 'overtime') (() => {
   const $ = id => document.getElementById(id), main = $('my'), E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const BASE = 'templates/overtime-base.hwpx', FOLDER = '업무보고 / 초과근무', DRAFT = 'kkang:otDraft';
+  const BASE = 'templates/overtime-base2.hwpx', FOLDER = '업무보고 / 초과근무', DRAFT = 'kkang:otDraft2';
   const p2 = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   let src = null, pics = [], busy = false;
   let tt = 0; function toast(t, bad) { let el = $('myToast'); if (!el) { el = document.createElement('div'); el.id = 'myToast'; el.className = 'my-toast'; document.body.appendChild(el); } el.textContent = t; el.classList.toggle('bad', !!bad); el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, bad ? 5000 : 2600); }
   const draft = () => { try { return JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { return null; } };
-  const D = Object.assign({ title: '가족의 날 · 주말 초과근무 결과 보고', writeDate: today(), author: '', kind: '가족의 날', date: today(), from: '18:00', to: '21:00', place: '', people: '', summary: '', reason: '', basis: '', rows: [{ from: '', to: '', what: '', detail: '' }], results: [''], follow: [''], notes: ['없음'] }, draft() || {}); if (!D.v2) { D.author = KKOT.noRank(D.author); D.v2 = 1; } /* 전에 기억한 작성자에서 계급 빼기 */
+  const kindOf = d => { const w = new Date(d + 'T00:00').getDay(); return w === 6 ? '주말(토요일)' : w === 0 ? '주말(일요일)' : '가족의 날'; };
+  const D = Object.assign({ title: '가족의 날 · 주말 초과근무 결과 보고', writeDate: today(), author: '', kind: kindOf(today()), date: today(), from: '09:00', to: '15:00', place: '', people: '', summary: '', basis: [''], rows: [{ what: '', detail: '' }], results: [{ what: '', more: '' }], follow: [''], notes: ['없음'], atts: [''] }, draft() || {});
   const fld = (k, lab, type, ph, wide) => `<label class="my-f ot-f${wide ? ' w' : ''}"><span>${lab}</span><input type="${type || 'text'}" data-k="${k}" value="${E(D[k])}" placeholder="${E(ph || '')}"></label>`;
-  const area = (k, lab, ph) => `<label class="my-f ot-f w"><span>${lab}</span><textarea data-k="${k}" rows="2" placeholder="${E(ph || '')}">${E(D[k])}</textarea></label>`;
-  const listF = (k, lab, ph) => `<div class="ot-list" data-l="${k}"><span class="ot-lab">${lab}</span>${D[k].map((v, i) => `<div class="my-row ot-li"><input data-li="${i}" value="${E(v)}" placeholder="${E(ph)}"><button class="my-btn ghost" data-del="${i}" aria-label="이 줄 지우기">×</button></div>`).join('')}<button class="my-btn ot-add" data-add="${k}">+ 줄 더하기</button></div>`;
+  const listF = (k, lab, ph, help) => `<div class="ot-list" data-l="${k}"><span class="ot-lab">${lab}</span>${help ? `<p class="ot-help">${help}</p>` : ''}${D[k].map((v, i) => `<div class="my-row ot-li"><input data-li="${i}" value="${E(v)}" placeholder="${E(ph)}"><button class="my-btn ghost" data-del="${i}" aria-label="이 줄 지우기">×</button></div>`).join('')}<button class="my-btn ot-add" data-add="${k}">+ 줄 더하기</button></div>`;
+  const pairF = (k, lab, a, b, pa, pb, area) => `<div class="ot-list" data-pl="${k}"><span class="ot-lab">${lab}</span>${D[k].map((r, i) => `<div class="ot-row" data-r="${i}"><div class="my-row"><input data-rk="${a}" value="${E(r[a])}" placeholder="${E(pa)}" class="grow"><button class="my-btn ghost" data-rdel="${i}" aria-label="이 항목 지우기">×</button></div>${area ? `<textarea data-rk="${b}" rows="2" class="ot-det" placeholder="${E(pb)}">${E(r[b])}</textarea>` : `<input data-rk="${b}" value="${E(r[b])}" placeholder="${E(pb)}" class="ot-det">`}</div>`).join('')}<button class="my-btn ot-add" data-padd="${k}">+ 항목 더하기</button></div>`;
   function paint() {
-    const total = KKOT.dur(KKOT.mins(D.from, D.to));
-    main.innerHTML = `<section class="ot-card"><h2>Ⅰ 개요</h2>
-        <div class="ot-g">${fld('title', '보고서 제목', 'text', '', 1)}${fld('writeDate', '작성일', 'date')}${fld('author', '작성자 (부서 · 이름)', 'text', '예) ○○센터 소방장 ○○○')}
-        <label class="my-f ot-f"><span>구분</span><select data-k="kind">${['가족의 날', '토요일', '일요일', '공휴일', '주말(토 · 일)'].map(v => `<option${v === D.kind ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-        ${fld('date', '근무한 날', 'date')}${fld('from', '시작 시각', 'time')}${fld('to', '끝난 시각', 'time')}<p class="ot-tot">근무 시간 <b id="otTot">${total}</b></p>
-        ${fld('place', '장소', 'text', '예) 인천소방학교 ○○동 ○층 ○○실', 1)}${fld('people', '인원', 'text', '예) 1명 (○○센터 소방장 ○○○)', 1)}${fld('summary', '내용 (한 줄 요약 · 파일 이름에도 씀)', 'text', '예) 현장지휘관 자격인증제 교육 교안 제작', 1)}
-        ${area('reason', '근무 사유', '예) ○○○○을 ○. ○.까지 마쳐야 하나, 근무시간 안에 끝내기 어려워 초과근무를 실시함')}${fld('basis', '근거 문서 (없으면 비워 두기)', 'text', '예) ○○과-1234(2027. 1. 2.)호「○○ 계획」', 1)}</div></section>
-      <section class="ot-card"><h2>Ⅱ 초과근무 내용 <small>(총 <span id="otTot2">${total}</span>)</small></h2><span class="ot-lab">시간대별 근무 내용</span>
-        ${D.rows.map((r, i) => `<div class="ot-row" data-r="${i}"><div class="my-row"><input type="time" data-rk="from" value="${E(r.from)}" aria-label="시작"><span>~</span><input type="time" data-rk="to" value="${E(r.to)}" aria-label="끝"><input data-rk="what" value="${E(r.what)}" placeholder="한 일 (예: 운영규정 교안 20장 작성)" class="grow"><button class="my-btn ghost" data-rdel="${i}" aria-label="이 시간대 지우기">×</button></div><input data-rk="detail" value="${E(r.detail)}" placeholder="세부 내용 (없으면 비워 두기)" class="ot-det"></div>`).join('')}
-        <button class="my-btn ot-add" id="otRowAdd">+ 시간대 더하기</button>
-        ${listF('results', '근무 결과', '예) 운영규정 교안 30% 작성 (붙임 2)')}</section>
-      <section class="ot-card"><h2>Ⅲ 향후 계획</h2>${listF('follow', '후속 조치', '예) 남은 교안 ○. ○.까지 마무리 예정')}${listF('notes', '특이사항', '없음')}</section>
-      <section class="ot-card"><h2>붙임 — 사진</h2><p class="ot-help">증빙 사진은 한 줄에 2장씩 들어갑니다(근무 장소 · 근무 모습 · 출퇴근 기록 화면 등). 결과물은 작성 화면 사진 등. 사진은 이 기기에서 줄여서 넣습니다.</p>
-        <div class="ot-pics">${pics.map((p, i) => `<figure class="ot-pic"><img src="${p.url}" alt=""><figcaption><select data-pk="kind" data-p="${i}"><option value="ev"${p.kind !== 'out' ? ' selected' : ''}>증빙 사진</option><option value="out"${p.kind === 'out' ? ' selected' : ''}>결과물</option></select><input data-pk="cap" data-p="${i}" value="${E(p.cap)}" placeholder="설명 (예: 근무 모습)"><input data-pk="time" data-p="${i}" value="${E(p.time)}" placeholder="촬영 시각 (예: 19:30)"><button class="my-btn ghost" data-pdel="${i}">지우기</button></figcaption></figure>`).join('')}</div>
+    const total = KKOT.dur(KKOT.mins(D.from, D.to)), nA = Math.max(1, D.atts.length);
+    main.innerHTML = `<section class="ot-card"><h2>보고서</h2>
+        <div class="ot-g">${fld('title', '보고서 제목', 'text', '', 1)}${fld('writeDate', '작성일', 'date')}${fld('author', '작성자 (부서 · 이름)', 'text', '예) ○○센터 ○○○')}</div>
+        ${listF('basis', '□ 관련 근거', '예) ○○과-1234(2027. 1. 2.)호「○○ 계획」', '공문 · 규정 · 매뉴얼. 비워 둔 줄은 빠집니다.')}</section>
+      <section class="ot-card"><h2>□ 근무 개요</h2><div class="ot-g">
+        ${fld('date', '근무한 날', 'date')}<label class="my-f ot-f"><span>구분</span><select data-k="kind">${['가족의 날', '주말(토요일)', '주말(일요일)', '공휴일'].map(v => `<option${v === D.kind ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        ${fld('from', '시작 시각', 'time')}${fld('to', '끝난 시각', 'time')}<p class="ot-tot">근무 시간 <b id="otTot">${total}</b></p>
+        ${fld('place', '장소', 'text', '예) 지휘역량강화센터 사무실 등', 1)}${fld('people', '인원', 'text', '예) 소방장 ○○○', 1)}${fld('summary', '내용 (한 줄)', 'text', '예) ○○ 교안 2종 제작 등(진행률 약 60%)', 1)}</div></section>
+      <section class="ot-card">${pairF('rows', '□ 근무 내용', 'what', 'detail', '한 일 (예: ○○ 교안 제작)', '세부 내용 ― 한 줄에 하나씩 (없으면 비워 두기)', 1)}</section>
+      <section class="ot-card">${pairF('results', '□ 근무 결과', 'what', 'more', '결과 (예: ○○ 교안 진행률: 60%)', '추가 제작사항 (없으면 비워 두기)')}</section>
+      <section class="ot-card">${listF('follow', '□ 후속 조치', '예) 교안 제작 완료 후 교직원 공유·검토를 거쳐 교육에 반영 예정', '* 로 시작하면 바로 위 줄의 참고 줄(* 필요 시 …)로 들어갑니다.')}${listF('notes', '□ 특이사항', '없음')}</section>
+      <section class="ot-card">${listF('atts', '붙임 (한 줄이 붙임 하나)', '예) ○○ 교안 진행 사항')}
+        <p class="ot-help">사진마다 몇 번째 붙임에 넣을지 고릅니다. 한 붙임에 한 장이면 크게, 여러 장이면 한 줄에 2장씩 들어갑니다. 교안 그림에는 장 수 · 진행 문구를 넣지 않습니다.</p>
+        <div class="ot-pics">${pics.map((p, i) => `<figure class="ot-pic"><img src="${p.url}" alt=""><figcaption><select data-pk="att" data-p="${i}">${Array.from({ length: nA }, (_, k) => `<option value="${k + 1}"${(+p.att || 1) === k + 1 ? ' selected' : ''}>붙임 ${k + 1}</option>`).join('')}</select><input data-pk="cap" data-p="${i}" value="${E(p.cap)}" placeholder="그림 아래 설명 (없으면 비워 두기)"><button class="my-btn ghost" data-pdel="${i}">지우기</button></figcaption></figure>`).join('')}</div>
         <label class="my-btn ot-up">+ 사진 넣기<input type="file" id="otFile" accept="image/*" multiple hidden></label></section>
       <div class="ot-go"><button class="my-btn" id="otPrev">미리 보기</button><button class="my-btn pri" id="otMake">한글 파일 만들기</button></div><div id="otOut"></div>`;
     bind();
   }
   const save = () => { try { localStorage.setItem(DRAFT, JSON.stringify(D)); } catch (e) { } };
   function bind() {
-    main.querySelectorAll('[data-k]').forEach(el => { el.oninput = el.onchange = () => { D[el.dataset.k] = el.value; save(); if (el.dataset.k === 'from' || el.dataset.k === 'to') { const t = KKOT.dur(KKOT.mins(D.from, D.to)); $('otTot').textContent = t; $('otTot2').textContent = t; } }; });
-    main.querySelectorAll('.ot-row').forEach(r => { const i = +r.dataset.r; r.querySelectorAll('[data-rk]').forEach(el => { el.oninput = () => { D.rows[i][el.dataset.rk] = el.value; save(); }; }); });
-    main.querySelectorAll('[data-rdel]').forEach(b => { b.onclick = () => { D.rows.splice(+b.dataset.rdel, 1); if (!D.rows.length) D.rows.push({ from: '', to: '', what: '', detail: '' }); save(); paint(); }; });
-    $('otRowAdd').onclick = () => { const l = D.rows[D.rows.length - 1] || {}; D.rows.push({ from: l.to || '', to: '', what: '', detail: '' }); save(); paint(); };
+    main.querySelectorAll('[data-k]').forEach(el => { el.oninput = el.onchange = () => { D[el.dataset.k] = el.value; if (el.dataset.k === 'date') { D.kind = kindOf(el.value); const k = main.querySelector('[data-k="kind"]'); if (k) k.value = D.kind; } save(); if (el.dataset.k === 'from' || el.dataset.k === 'to') $('otTot').textContent = KKOT.dur(KKOT.mins(D.from, D.to)); }; });
+    main.querySelectorAll('[data-pl]').forEach(w => { const k = w.dataset.pl, blankOf = () => k === 'rows' ? { what: '', detail: '' } : { what: '', more: '' };
+      w.querySelectorAll('.ot-row').forEach(r => { const i = +r.dataset.r; r.querySelectorAll('[data-rk]').forEach(el => { el.oninput = () => { D[k][i][el.dataset.rk] = el.value; save(); }; }); });
+      w.querySelectorAll('[data-rdel]').forEach(b => { b.onclick = () => { D[k].splice(+b.dataset.rdel, 1); if (!D[k].length) D[k].push(blankOf()); save(); paint(); }; });
+      w.querySelector('[data-padd]').onclick = () => { D[k].push(blankOf()); save(); paint(); }; });
     main.querySelectorAll('[data-l]').forEach(w => { const k = w.dataset.l; w.querySelectorAll('[data-li]').forEach(el => { el.oninput = () => { D[k][+el.dataset.li] = el.value; save(); }; });
       w.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { D[k].splice(+b.dataset.del, 1); if (!D[k].length) D[k].push(''); save(); paint(); }; }); w.querySelector('[data-add]').onclick = () => { D[k].push(''); save(); paint(); }; });
     main.querySelectorAll('[data-pk]').forEach(el => { el.oninput = el.onchange = () => { pics[+el.dataset.p][el.dataset.pk] = el.value; }; });
@@ -178,12 +189,12 @@ if (typeof document !== 'undefined' && document.body && document.body.dataset.pa
     $('otFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; for (const f of fs) { try { pics.push(await shrink(f)); } catch (er) { toast('사진을 읽지 못했습니다: ' + f.name, true); } } paint(); };
     $('otPrev').onclick = () => make(true); $('otMake').onclick = () => make(false);
   }
-  /* 사진 줄이기: 긴 쪽 1600px · JPEG */
+  /* 사진 줄이기: 긴 쪽 2000px · JPEG (교안 모음 그림이 인쇄해도 흐리지 않게) */
   async function shrink(f) {
-    const bm = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), w = Math.round(bm.width * k), h = Math.round(bm.height * k);
+    const bm = await createImageBitmap(f), k = Math.min(1, 2000 / Math.max(bm.width, bm.height)), w = Math.round(bm.width * k), h = Math.round(bm.height * k);
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bm, 0, 0, w, h); if (bm.close) bm.close();
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); const d = new Date(f.lastModified || Date.now());
-    return { data: new Uint8Array(await b.arrayBuffer()), w, h, ext: 'jpg', url: URL.createObjectURL(b), kind: pics.filter(p => p.kind !== 'out').length >= 4 ? 'out' : 'ev', cap: '', time: `${p2(d.getHours())}:${p2(d.getMinutes())}` };
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    return { data: new Uint8Array(await b.arrayBuffer()), w, h, ext: 'jpg', url: URL.createObjectURL(b), att: pics.length ? pics[pics.length - 1].att || 1 : 1, cap: '' };
   }
   async function base() {
     if (src) return src; const st = await KKFiles.state(); if (st !== 'ok') throw new Error(st === 'notoken' ? '이 기기에 GitHub 연결(열쇠)이 없습니다. 설정 → GitHub 연결 후 다시 해 주세요.' : '지금 열쇠로는 비공개 보관함을 열 수 없습니다.');
@@ -210,6 +221,8 @@ if (typeof document !== 'undefined' && document.body && document.body.dataset.pa
     $('myTools').innerHTML = '<button class="my-btn ghost" id="otReset" title="칸을 모두 비우기">새로 쓰기</button>';
     $('otReset').onclick = () => { if (!confirm('적은 내용을 모두 지우고 새로 쓸까요?')) return; try { localStorage.removeItem(DRAFT); } catch (e) { } location.reload(); };
     paint();
-    try { const s = await base(); if (!D.author) { D.author = await KKOT.authorOf(s); save(); const a = main.querySelector('[data-k="author"]'); if (a && !a.value) a.value = D.author; } } catch (e) { }
+    try { const s = await base(); const fresh = !draft(); let ch = false; if (!D.author) { D.author = await KKOT.authorOf(s); ch = true; }
+      if (fresh) { const d = await KKOT.defaultsOf(s); if (d.basis && d.basis.length) D.basis = d.basis.map(t => t.trim()); if (d.place) D.place = d.place; if (d.people) D.people = d.people; ch = true; } /* 처음 쓸 때: 지난 보고서의 관련 근거 · 장소 · 인원 */
+      if (ch) { save(); paint(); } } catch (e) { }
   })();
 })();
