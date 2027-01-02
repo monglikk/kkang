@@ -398,7 +398,7 @@
       CX = 50; CY = (top + rh / 2) / H * 100; RX = 46.5 * rw / W; RY = rh * 113 / 300 / H * 100 * 1.22; /* 단추는 점선보다 조금 바깥 타원 */ if (mainB) mainB.style.top = CY + '%'; };
     geo(); const onRs = () => { geo(); place(); }; addEventListener('resize', onRs);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = Date.now() - 9000, hover = false, ptrAt = 0, hoverNode = false, autoRaf = 0, autoT = 0;
+    let ang = 0, target = 0, raf = 0, drag = null, moved = false, last = Date.now() - 9000, hover = false, ptrAt = 0, hoverNode = false, autoRaf = 0, autoT = 0, mouseAt = 0;
     const place = () => els.forEach((el, i) => {
       const th = BASE + (i - ang) * STEP, sn = Math.sin(th), t = (sn + 1) / 2;
       /* 픽셀 단위로 끊기지 않게(흔들림 없이) 소수점 자리까지 transform 으로 옮긴다 */
@@ -427,15 +427,17 @@
       if (Math.abs(wAcc) >= 40 && now - wAt > 160) { wAt = now; last = now; go(Math.round(target) + (wAcc > 0 ? 1 : -1)); wAcc = 0; }
       clearTimeout(wheel.t); wheel.t = setTimeout(() => { wAcc = 0; }, 220); };
     stage.addEventListener('wheel', wheel, { passive: false });
-    /* 5초 동안 손대지 않으면 저절로 천천히 돈다(끌기 · 휠 · 키 · 단추 위에 마우스를 올리면 멈춤) */
+    /* 관리자 화면에 들어오면 바로 돈다. 마우스를 움직이면 멈추고, 멈춘 뒤 1초가 지나면 다시 돈다.
+       끌기 · 휠 · 키로 돌렸을 때는 3초 뒤, 폴더 단추 위에 마우스를 올려 두면 그동안 멈춘다 */
+    const mouse = e => { if (e.pointerType === 'mouse') mouseAt = Date.now(); }; document.addEventListener('pointermove', mouse, { passive: true });
     els.forEach(el => { el.addEventListener('pointerenter', () => { hoverNode = true; }); el.addEventListener('pointerleave', () => { hoverNode = false; last = Date.now(); }); });
     stage.addEventListener('pointerdown', () => { last = Date.now(); });
     const auto = now => { if (!stage.isConnected) return; const dt = Math.min(.05, (now - (autoT || now)) / 1000); autoT = now;
-      if (!calm && !(window.KKFX && !KKFX.on()) && !(window.KKScroll && KKScroll.busy()) && !drag && !hoverNode && !raf && Date.now() - last > 3000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (Date.now() - last - 3000) / 1500); ang -= .09 * k * dt; target = ang; place(); }
+      const nw = Date.now(); if (!calm && !(window.KKFX && !KKFX.on()) && !(window.KKScroll && KKScroll.busy()) && !drag && !hoverNode && !raf && nw - last > 3000 && nw - mouseAt > 1000 && document.visibilityState !== 'hidden') { const k = Math.min(1, (nw - last - 3000) / 1500, (nw - mouseAt - 1000) / 400); ang -= .135 * k * dt; target = ang; place(); }
       autoRaf = requestAnimationFrame(auto); };
     autoRaf = requestAnimationFrame(auto);
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); stage.addEventListener('pointerleave', () => { hover = false; });
-    orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(autoRaf); };
+    orbitStop = () => { removeEventListener('resize', onRs); document.removeEventListener('keydown', key); document.removeEventListener('pointermove', mouse); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(autoRaf); };
   }
   async function paint() {
     const st = A ? A.state : 'unset', adm = st === 'admin' || st === 'unset', guest = A && A.isGuest;
