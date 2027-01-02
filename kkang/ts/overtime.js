@@ -89,7 +89,7 @@ const KKOT = (() => {
     L.push(...ci(`장    소: ${q(o.place, '○○○')}`), ...ci(`인    원: ${q(o.people, '○명')}`), ...ci(`구    분: ${q(o.kind, '가족의 날 / 주말')}`), ...ci(`내    용: ${q(o.summary, '○○○○')}`));
     L.push(...sq('근무 사유'), ...ci(q(o.reason, '○○○○을(를) 마쳐야 하나, 근무시간 안에 끝내기 어려워 초과근무를 실시함')));
     if (q(o.basis, '')) L.push(...ci('근거: ' + q(o.basis, '')));
-    L.push(...blank, ...bar('Ⅱ', '초과근무 내용', `(총 ${dur(total)})`), ...sq('시간대별 근무 내용'));
+    L.push(...blank, ...bar('Ⅱ', '초과근무 내용'), ...sq('시간대별 근무 내용'));
     const rows = (o.rows || []).filter(r => q(r.what, '') || q(r.detail, '')); (rows.length ? rows : [{}]).forEach(r => { L.push(...ci(`${q(r.from, '○○:○○')}~${q(r.to, '○○:○○')}  ${q(r.what, '○○○○○○')}`)); if (q(r.detail, '')) L.push(...da(q(r.detail, ''))); });
     const lines = a => (a || []).map(s => String(s).trim()).filter(Boolean);
     L.push(...sq('근무 결과')); (lines(o.results).length ? lines(o.results) : ['○○○○ 완료']).forEach(t => L.push(...ci(t)));
@@ -124,11 +124,13 @@ const KKOT = (() => {
     return { bytes: await zip(res), xml: newx, text: L.slice(1).map(b => [...b.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join('')).filter(s => s.trim()) };
   }
   /* 바탕 파일의 작성일 · 작성자 줄에서 작성자(날짜 뒤)만 읽어 온다 */
+  /* 작성자 줄에는 계급을 쓰지 않는다(사용자 서식 2027. 1. 2.) — '지휘역량강화센터 소방장 ○○○' → '지휘역량강화센터 ○○○' */
+  const noRank = t => String(t || '').replace(/\s*(소방(사시보|사|교|장|위|경|령|정|준감|감|정감|총감))(?=\s)/g, '').replace(/\s+/g, ' ').trim();
   async function authorOf(src) { try { const files = await unzip(src), x = td.decode(files.find(f => f.name === 'Contents/section0.xml').data); const tops = []; let depth = 0, st = 0, m; const re = /<hp:p[ >]|<\/hp:p>/g; re.lastIndex = x.indexOf('<hp:p ');
       while ((m = re.exec(x)) && tops.length < 4) { if (m[0].startsWith('<hp:p')) { if (depth === 0) st = m.index; depth++; } else { depth--; if (depth === 0) tops.push(x.slice(st, m.index + 7)); } }
-      const t = [...(tops[2] || '').matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join(''); const mm = /^\s*(?:\d{4}|20○○)\.\s*[\d○]{1,2}\.\s*[\d○]{1,2}\.\s*(\([^)]*\))?\s*(.+)$/.exec(t); return mm ? mm[2].replace(/&amp;/g, '&').trim() : ''; } catch (e) { } return ''; }
+      const t = [...(tops[2] || '').matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join(''); const mm = /^\s*(?:\d{4}|20○○)\.\s*[\d○]{1,2}\.\s*[\d○]{1,2}\.\s*(\([^)]*\))?\s*(.+)$/.exec(t); return mm ? noRank(mm[2].replace(/&amp;/g, '&')) : ''; } catch (e) { } return ''; }
   const fileName = f => { const d = (f.writeDate || '').replace(/-/g, '') || '00000000', t = String(f.summary || f.title || '초과근무_결과보고').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '_').slice(0, 60); return `초과근무${d}${t}.hwpx`; };
-  return { build, unzip, zip, authorOf, fileName, dur, mins, dayK };
+  return { build, unzip, zip, authorOf, noRank, fileName, dur, mins, dayK };
 })();
 if (typeof module !== 'undefined') module.exports = KKOT;
 
@@ -140,14 +142,14 @@ if (typeof document !== 'undefined' && document.body && document.body.dataset.pa
   let src = null, pics = [], busy = false;
   let tt = 0; function toast(t, bad) { let el = $('myToast'); if (!el) { el = document.createElement('div'); el.id = 'myToast'; el.className = 'my-toast'; document.body.appendChild(el); } el.textContent = t; el.classList.toggle('bad', !!bad); el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, bad ? 5000 : 2600); }
   const draft = () => { try { return JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { return null; } };
-  const D = Object.assign({ title: '가족의 날 · 주말 초과근무 결과 보고', writeDate: today(), author: '', kind: '가족의 날', date: today(), from: '18:00', to: '21:00', place: '', people: '', summary: '', reason: '', basis: '', rows: [{ from: '', to: '', what: '', detail: '' }], results: [''], follow: [''], notes: ['없음'] }, draft() || {});
+  const D = Object.assign({ title: '가족의 날 · 주말 초과근무 결과 보고', writeDate: today(), author: '', kind: '가족의 날', date: today(), from: '18:00', to: '21:00', place: '', people: '', summary: '', reason: '', basis: '', rows: [{ from: '', to: '', what: '', detail: '' }], results: [''], follow: [''], notes: ['없음'] }, draft() || {}); if (!D.v2) { D.author = KKOT.noRank(D.author); D.v2 = 1; } /* 전에 기억한 작성자에서 계급 빼기 */
   const fld = (k, lab, type, ph, wide) => `<label class="my-f ot-f${wide ? ' w' : ''}"><span>${lab}</span><input type="${type || 'text'}" data-k="${k}" value="${E(D[k])}" placeholder="${E(ph || '')}"></label>`;
   const area = (k, lab, ph) => `<label class="my-f ot-f w"><span>${lab}</span><textarea data-k="${k}" rows="2" placeholder="${E(ph || '')}">${E(D[k])}</textarea></label>`;
   const listF = (k, lab, ph) => `<div class="ot-list" data-l="${k}"><span class="ot-lab">${lab}</span>${D[k].map((v, i) => `<div class="my-row ot-li"><input data-li="${i}" value="${E(v)}" placeholder="${E(ph)}"><button class="my-btn ghost" data-del="${i}" aria-label="이 줄 지우기">×</button></div>`).join('')}<button class="my-btn ot-add" data-add="${k}">+ 줄 더하기</button></div>`;
   function paint() {
     const total = KKOT.dur(KKOT.mins(D.from, D.to));
     main.innerHTML = `<section class="ot-card"><h2>Ⅰ 개요</h2>
-        <div class="ot-g">${fld('title', '보고서 제목', 'text', '', 1)}${fld('writeDate', '작성일', 'date')}${fld('author', '작성자 (부서 · 계급 · 이름)', 'text', '예) ○○센터 소방장 ○○○')}
+        <div class="ot-g">${fld('title', '보고서 제목', 'text', '', 1)}${fld('writeDate', '작성일', 'date')}${fld('author', '작성자 (부서 · 이름)', 'text', '예) ○○센터 소방장 ○○○')}
         <label class="my-f ot-f"><span>구분</span><select data-k="kind">${['가족의 날', '토요일', '일요일', '공휴일', '주말(토 · 일)'].map(v => `<option${v === D.kind ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
         ${fld('date', '근무한 날', 'date')}${fld('from', '시작 시각', 'time')}${fld('to', '끝난 시각', 'time')}<p class="ot-tot">근무 시간 <b id="otTot">${total}</b></p>
         ${fld('place', '장소', 'text', '예) 인천소방학교 ○○동 ○층 ○○실', 1)}${fld('people', '인원', 'text', '예) 1명 (○○센터 소방장 ○○○)', 1)}${fld('summary', '내용 (한 줄 요약 · 파일 이름에도 씀)', 'text', '예) 현장지휘관 자격인증제 교육 교안 제작', 1)}
