@@ -1945,3 +1945,12 @@ html.fx-off .st-bg *, html.fx-off .kkx *, html.fx-off .ag-bg *, html.fx-off .st-
 .st-emblem img, .start.is-ppt .pp-emb img, .kkx-emb img { will-change: transform; }
 html.kk-scroll .st-bg *, html.kk-scroll .kkx *, html.kk-scroll .pp-emb *, html.kk-scroll .st-emblem *, html.kk-scroll .st-sweep, html.kk-scroll .kk-gold > i::after, html.kk-scroll .kk-bolt, html.kk-scroll .kk-bolt * { animation-play-state: paused !important; }
 html, body, html.at-start .start { overscroll-behavior: none; }
+/* 관리자 첫 화면 폴더 원판 — 레이저 고리 (에이전트 화면의 도는 고리처럼) */
+.st-ring .st-lz.in { opacity: .75; }
+.st-ring .st-tick { animation: stLzRun 60s linear infinite reverse; }
+.st-ring .st-run path { stroke-dasharray: 150 350; stroke-linecap: round; animation: stLzRun 9s linear infinite; }
+.st-ring .st-run2 path { stroke-dasharray: 70 180 30 220; stroke-linecap: round; animation: stLzRun 6.5s linear infinite reverse; }
+.st-ring .st-run3 path { stroke-dasharray: 90 410; stroke-linecap: round; animation: stLzRun 5s linear infinite; }
+@keyframes stLzRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
+html.fx-off .st-ring *, html.kk-scroll .st-ring * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .st-ring * { animation: none !important; } }
