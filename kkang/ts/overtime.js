@@ -129,7 +129,7 @@ const KKOT = (() => {
   async function authorOf(src) { try { const files = await unzip(src), x = td.decode(files.find(f => f.name === 'Contents/section0.xml').data); const tops = []; let depth = 0, st = 0, m; const re = /<hp:p[ >]|<\/hp:p>/g; re.lastIndex = x.indexOf('<hp:p ');
       while ((m = re.exec(x)) && tops.length < 4) { if (m[0].startsWith('<hp:p')) { if (depth === 0) st = m.index; depth++; } else { depth--; if (depth === 0) tops.push(x.slice(st, m.index + 7)); } }
       const t = [...(tops[2] || '').matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].map(y => y[1]).join(''); const mm = /^\s*(?:\d{4}|20○○)\.\s*[\d○]{1,2}\.\s*[\d○]{1,2}\.\s*(\([^)]*\))?\s*(.+)$/.exec(t); return mm ? noRank(mm[2].replace(/&amp;/g, '&')) : ''; } catch (e) { } return ''; }
-  const fileName = f => { const d = (f.writeDate || '').replace(/-/g, '') || '00000000', t = String(f.summary || f.title || '초과근무_결과보고').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '_').slice(0, 60); return `초과근무${d}${t}.hwpx`; };
+  const fileName = f => { const d = (f.writeDate || '').replace(/-/g, '') || '00000000'; return `초과근무${d} 초과근무 결과 보고.hwpx`; }; /* 파일 이름 통일(사용자 2027. 1. 2.) */
   return { build, unzip, zip, authorOf, noRank, fileName, dur, mins, dayK };
 })();
 if (typeof module !== 'undefined') module.exports = KKOT;
